@@ -7,7 +7,7 @@ experiment:
 
 hardware:
   device: "cuda"
-  amp_dtype: "bfloat16"   # Native Blackwell (sm_120) support; stable for FFT/log losses
+  amp_dtype: "float32"   # Native Blackwell (sm_120) support; stable for FFT/log losses
   num_workers: 4
   pin_memory: true
 
@@ -16,7 +16,7 @@ data:
   kligler_root: "data/kligler"
   jung_root: "data/jung"
   ocr_stress_root: "data/ocr_stress_30"
-  train_crop_size: 512
+  train_crop_size: 256
   eval_max_side: 1024     # Full-res or tile-based eval option
   augment:
     hflip: true
@@ -37,7 +37,7 @@ loss:
 
 train:
   epochs: 120
-  batch_size: 8
+  batch_size: 4
   grad_accum_steps: 1
   optimizer: "adamw"
   lr: 3.0e-4
