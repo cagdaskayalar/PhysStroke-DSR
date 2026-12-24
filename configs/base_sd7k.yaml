@@ -1,0 +1,48 @@
+# PhysStroke-DSR — RTX 5080 (16 GB VRAM) Base Configuration
+experiment:
+  name: "A4_PhysStroke_DSR_full"
+  seeds: [42, 123, 2026]
+  output_dir: "results/runs"
+  checkpoint_dir: "checkpoints"
+
+hardware:
+  device: "cuda"
+  amp_dtype: "bfloat16"   # Native Blackwell (sm_120) support; stable for FFT/log losses
+  num_workers: 4
+  pin_memory: true
+
+data:
+  sd7k_root: "data/sd7k"
+  kligler_root: "data/kligler"
+  jung_root: "data/jung"
+  ocr_stress_root: "data/ocr_stress_30"
+  train_crop_size: 512
+  eval_max_side: 1024     # Full-res or tile-based eval option
+  augment:
+    hflip: true
+    vflip: true
+    rot90: true
+
+model:
+  base_channels: 32
+  num_blocks: [2, 2, 4, 2]
+  use_illum_field: true       # A1: Multiplicative log-illumination branch
+  use_gated_stroke: true      # A2: Gated high-frequency stroke-residual branch
+
+loss:
+  charbonnier_weight: 1.0
+  ssim_weight: 0.2
+  fft_weight: 0.05            # A3: Frequency consistency loss
+  stroke_pol_weight: 0.10     # A4: Mask-free signed stroke-polarity loss
+
+train:
+  epochs: 120
+  batch_size: 8
+  grad_accum_steps: 1
+  optimizer: "adamw"
+  lr: 3.0e-4
+  min_lr: 1.0e-6
+  weight_decay: 1.0e-4
+  grad_clip_norm: 1.0
+  val_every_epochs: 5
+  save_top_k: 2
