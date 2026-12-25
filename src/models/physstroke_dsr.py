@@ -12,11 +12,9 @@ class LayerNorm2d(nn.Module):
         self.eps = eps
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
-        x_f = x.float()
-        mean = x_f.mean(dim=1, keepdim=True)
-        var = (x_f - mean).pow(2).mean(dim=1, keepdim=True)
-        out = (x_f - mean) / torch.sqrt(var + self.eps)
-        return (out * self.weight.float() + self.bias.float()).to(dtype=x.dtype)
+        mean = x.mean(dim=1, keepdim=True)
+        var = (x - mean).pow(2).mean(dim=1, keepdim=True)
+        return (x - mean) / torch.sqrt(var + self.eps) * self.weight + self.bias
 
 
 class SimpleGate(nn.Module):
@@ -46,8 +44,8 @@ class NAFBlock(nn.Module):
         self.conv4 = nn.Conv2d(channels, ffn_ch, 1)
         self.conv5 = nn.Conv2d(ffn_ch // 2, channels, 1)
 
-        self.beta = nn.Parameter(torch.full((1, channels, 1, 1), 0.1))
-        self.gamma = nn.Parameter(torch.full((1, channels, 1, 1), 0.1))
+        self.beta = nn.Parameter(torch.zeros(1, channels, 1, 1))
+        self.gamma = nn.Parameter(torch.zeros(1, channels, 1, 1))
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         y = self.norm1(x)

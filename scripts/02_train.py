@@ -71,7 +71,7 @@ def evaluate(model, loader, device, amp_dtype, preview_dir: Path = None, epoch: 
         orig_h = int(batch["orig_h"][0])
         orig_w = int(batch["orig_w"][0])
 
-        with torch.amp.autocast("cuda", dtype=(amp_dtype or torch.float16), enabled=(amp_dtype is not None and device.type == "cuda")):
+        with torch.amp.autocast("cuda", dtype=amp_dtype, enabled=(device.type == "cuda")):
             out = model(x)["pred"]
 
         pred = out[0, :, :orig_h, :orig_w].float().clamp(0, 1).cpu()
@@ -126,10 +126,7 @@ def main():
     if device.type == "cuda":
         torch.backends.cudnn.benchmark = True
         torch.set_float32_matmul_precision("high")
-    amp_mode = cfg["hardware"].get("amp_dtype", "float32")
-    use_amp = (device.type == "cuda") and (amp_mode in ("float16", "bfloat16"))
-    amp_dtype = torch.bfloat16 if amp_mode == "bfloat16" else torch.float16
-    scaler = torch.amp.GradScaler("cuda", enabled=(use_amp and amp_mode == "float16"))
+    amp_dtype = torch.bfloat16 if cfg["hardware"].get("amp_dtype", "bfloat16") == "bfloat16" else torch.float16
 
     tag = f"{args.ablation}_seed{args.seed}" + (f"_debug{args.debug_overfit}" if args.debug_overfit else "")
     run_dir = Path(cfg["experiment"]["output_dir"]) / tag
@@ -231,15 +228,13 @@ def main():
             y = batch["target"].to(device, non_blocking=True)
 
             optimizer.zero_grad(set_to_none=True)
-            with torch.amp.autocast("cuda", dtype=amp_dtype, enabled=use_amp):
+            with torch.amp.autocast("cuda", dtype=amp_dtype, enabled=(device.type == "cuda")):
                 outputs = model(x)
                 loss, parts = criterion(outputs, y)
 
-            scaler.scale(loss).backward()
-            scaler.unscale_(optimizer)
+            loss.backward()
             torch.nn.utils.clip_grad_norm_(model.parameters(), float(cfg["train"]["grad_clip_norm"]))
-            scaler.step(optimizer)
-            scaler.update()
+            optimizer.step()
 
             running_loss += loss.item()
             for k, v in parts.items():
@@ -255,7 +250,7 @@ def main():
         t_val = 0.0
         if epoch == 1 or epoch % val_every == 0 or epoch == epochs:
             tv0 = time.perf_counter()
-            metrics = evaluate(model, val_loader, device, amp_dtype if use_amp else None, preview_dir=run_dir / "previews", epoch=epoch)
+            metrics = evaluate(model, val_loader, device, amp_dtype, preview_dir=run_dir / "previews", epoch=epoch)
             val_psnr, val_ssim, val_rmse = metrics["psnr"], metrics["ssim"], metrics["rmse"]
             t_val = time.perf_counter() - tv0
             if val_psnr > best_psnr:
