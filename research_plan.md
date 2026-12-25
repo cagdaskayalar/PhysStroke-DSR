@@ -109,9 +109,31 @@ PhysStroke-DSR/
 
 ## 7. Aşamalı İlerleme Takvimi (Execution Roadmap)
 
-- [ ] **Faz 0 — Repo & Ortam Kurulumu:** `PhysStroke-DSR` reposunu oluşturma, `.gitignore` + `requirements.txt` + `RESEARCH_PLAN.md` commit etme, GPU/CUDA/PyTorch ortamını doğrulama.
-- [ ] **Faz 1 — Veri Seti Organizasyonu:** SD7K (9 GB sıkıştırılmış 2K sürümü), Kligler ve Jung veri setlerini indirme; `01_verify_datasets.py` ile eşleşmeleri ve bölünmeleri doğrulama.
-- [ ] **Faz 2 — Taban Model (A0) & Hızlı Doğrulama:** Küçük bir alt kümede (ör. 200 görüntü) pipeline'ı aşırı uydurma (*overfit*) testiyle doğrulayıp tam SD7K üzerinde **A0** taban skorlarını alma.
-- [ ] **Faz 3 — Önerilen Mimari (`PhysStroke-DSR`) & Ablation (A1–A4):** Her modülü kontrollü olarak ekleyip SD7K test + Jung/Kligler üzerinde kazanımı ölçme.
-- [ ] **Faz 4 — SOTA Kıyaslama, OCR & İstatistik:** FSENet / BGShadowNet / BEDSR-Net çıktılarıyla görsel + OCR + hız + Wilcoxon istatistik tablosunu üretme.
-- [ ] **Faz 5 — Makale Yazımı & Paketleme:** 300 DPI figürler, LaTeX/Word taslağı, kapak mektubu ve açık kaynak sürüm etiketi (`v1.0`).
+### Tamamlanan Fazlar
+- [x] **Faz 0 — Repo & Ortam Kurulumu:** `.venv`, PyTorch `2.14.1+cu130` (RTX 5080), `.gitignore`, GitHub reposu ve Tesseract CLI kuruldu.
+- [x] **Faz 1 — Veri Seti Organizasyonu:** SD7K (`6.478` train / `760` test + `1024px` önbellek), Kligler (`300` çift) ve Jung (`87` çift) doğrulandı.
+- [x] **Faz 2 — Taban Model (`A0`) & Doğrulama:** `A0_seed42` (50 epoch) tamamlandı (`31.26 dB` PSNR / `0.9711` SSIM / `7.22` RMSE / `0.0170` LPIPS).
+
+### Aktif ve Kalan Fazlar
+
+#### Faz 3 — Önerilen Mimari (`PhysStroke-DSR`) & Ablasyon
+- [x] **Adım 3.0 — Mimari Kilit & İlk Kanıt:** `log_gain = 3.0` fiziksel kazanç tavanı doğrulandı (`A4_v4_ft_seed42` ile SD7K + Kligler + Jung'da `%99.83` SSIM galibiyeti ve Kligler OCR'da $p = 4.97 \times 10^{-4}$).
+- [ ] **Adım 3.1 — Temiz 50-Epoch `A4` Eğitimi (`A4_clean_seed42`):** `A0` ile birebir adil (50 vs 50 epoch) kıyaslama için sıfırdan eğitim (~2.7 saat).
+  - *B Planı:* Sıfırdan 50 epoch `31.38 dB`'nin hafif altında kalırsa, `A0`'a da aynı 15 epochluk ince ayar (`lr=1e-4`) uygulanır ve makalede ana kıyaslama **65 vs 65 epoch** olarak eşitlenir.
+- [ ] **Adım 3.2 — Ablasyon Serisi (`A1`, `A2`, `A3` — her biri 50 epoch):** Her bileşenin tekil katkısını ölçme (~2.7 saat × 3 ≈ 8 saat; tek komutla gece kuyruğuna konulabilir).
+  - *B Planı:* Herhangi bir ara modül (ör. `A3` FFT) tek başına küçük veya nötr etki gösterirse gizlenmez; makalede `StrokePolarity` ile oluşturduğu sinerji şeffafça raporlanır.
+- [ ] **Adım 3.3 — Nihai 50-Epoch `A4` ile Tam Görsel Kıyaslama:** SD7K (`760`), Kligler (`300`) ve Jung (`87`) üzerinde `03_eval_compare.py` (~6 dk).
+- [ ] **Adım 3.4 — Çoklu Tohum Doğrulaması *(İsteğe bağlı Q2 güçlendirici)*:** `A0` ve `A4` için `seed=123` ve `seed=2026` (~10.5 saat).
+  - *B Planı:* Süre kısıtlıysa `seed=42` + `1.147` görüntülük eşleştirilmiş Wilcoxon testi ve `%95` Bootstrap CI ile devam edilir.
+
+#### Faz 4 — SOTA Kıyaslama, OCR & Verimlilik
+- [x] **Adım 4.0 — OCR Boru Hattı (`04_eval_ocr.py`):** SD7K (`N=325`), Kligler (`N=114`) ve Jung (`N=9`) test edildi.
+- [ ] **Adım 4.1 — Hız, Bellek ve FLOPs Testi (`05_benchmark_speed.py`):** RTX 5080'de `1024px` ms/görüntü, tepe VRAM (MB), Parametre (`2.17M`) ve GMACs (~30 sn).
+- [ ] **Adım 4.2 — Literatür SOTA Tablosu:** FSENet, BGShadowNet, BEDSR-Net, ShadowFormer vb. yöntemlerin yayınlanmış SD7K / Kligler / Jung skorlarının ve parametre sayılarının doğrulanarak tabloya alınması.
+  - *B Planı:* Farklı çözünürlük veya maske gereksinimiyle raporlanan yöntemler tabloda açık dipnotla ayrılır.
+- [ ] **Adım 4.3 — Nihai `A4` ile Final OCR Tablosu:** Tek adil checkpoint ile SD7K + Kligler (`300`) OCR özetini kilitleme (~12 dk). *(Opsiyonel bonus: 1. makaledeki 30 sayfalık gerçek akıllı telefon setinde zero-shot stres testi.)*
+
+#### Faz 5 — Makale Yazımı & Yayın Paketleme
+- [ ] **Adım 5.1 — 300 DPI Yayın Figürleri (`06_make_figures.py`):** Mimari şema, SD7K/Kligler/Jung görsel panelleri + yakınlaştırılmış metin kesitleri, öğrenilmiş `log_gain` ve `stroke gate` fiziksel haritaları.
+- [ ] **Adım 5.2 — İngilizce IMRaD Makale Taslağı (Word `.docx` / LaTeX):** Denklemler, tablolar, ablasyon yorumları ve dürüst kısıtlar (*Limitations*) bölümü.
+- [ ] **Adım 5.3 — Kapak Mektubu, Highlights ve GitHub `v1.0` Yayın Etiketi.**
