@@ -71,7 +71,7 @@ def evaluate(model, loader, device, amp_dtype, preview_dir: Path = None, epoch: 
         orig_h = int(batch["orig_h"][0])
         orig_w = int(batch["orig_w"][0])
 
-        with torch.amp.autocast("cuda", dtype=amp_dtype, enabled=(device.type == "cuda")):
+        with torch.amp.autocast("cuda", dtype=torch.float16, enabled=False):
             out = model(x)["pred"]
 
         pred = out[0, :, :orig_h, :orig_w].float().clamp(0, 1).cpu()
@@ -228,10 +228,12 @@ def main():
             y = batch["target"].to(device, non_blocking=True)
 
             optimizer.zero_grad(set_to_none=True)
-            with torch.amp.autocast("cuda", dtype=amp_dtype, enabled=(device.type == "cuda")):
+            with torch.amp.autocast("cuda", dtype=torch.float16, enabled=False):
                 outputs = model(x)
                 loss, parts = criterion(outputs, y)
 
+            if not torch.isfinite(loss):
+                raise RuntimeError(f"NaN/Inf loss at epoch {epoch}, step {steps}!")
             loss.backward()
             torch.nn.utils.clip_grad_norm_(model.parameters(), float(cfg["train"]["grad_clip_norm"]))
             optimizer.step()

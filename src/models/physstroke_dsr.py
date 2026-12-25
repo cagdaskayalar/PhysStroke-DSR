@@ -194,7 +194,7 @@ class PhysStrokeDSR(nn.Module):
 
         if self.use_illum_field:
             # Smooth multiplicative illumination field in float32 for numerical stability
-            log_gain = torch.tanh(raw_out.float()) * 1.5
+            log_gain = torch.tanh(raw_out.float()) * 3.0
             gain = torch.exp(log_gain)
             y_illum = (x.float() * gain).to(dtype=x.dtype)
         else:
