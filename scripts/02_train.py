@@ -276,6 +276,18 @@ def main():
             f"| val_PSNR={val_psnr:.2f} | val_SSIM={val_ssim:.4f} | val_RMSE={val_rmse:.2f} | train={t_train:.1f}s val={t_val:.1f}s"
         )
         writer.writerow([epoch, f"{lr_now:.6e}", f"{avg_loss:.6f}", f"{val_psnr:.4f}", f"{val_ssim:.5f}", f"{val_rmse:.4f}", f"{t_train + t_val:.2f}"])
+        torch.save(
+            {
+                "epoch": epoch,
+                "model": model.state_dict(),
+                "optimizer": optimizer.state_dict(),
+                "scheduler": scheduler.state_dict(),
+                "best_psnr": best_psnr,
+                "ablation": args.ablation,
+                "cfg": cfg,
+            },
+            ckpt_dir / "last.pt",
+        )
         csv_f.flush()
 
     csv_f.close()
