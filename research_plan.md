@@ -118,9 +118,9 @@ PhysStroke-DSR/
 
 #### Faz 3 — Önerilen Mimari (`PhysStroke-DSR`) & Ablasyon
 - [x] **Adım 3.0 — Mimari Kilit & İlk Kanıt:** `log_gain = 3.0` fiziksel kazanç tavanı doğrulandı (`A4_v4_ft_seed42` ile SD7K + Kligler + Jung'da `%99.83` SSIM galibiyeti ve Kligler OCR'da $p = 4.97 \times 10^{-4}$).
-- [ ] **Adım 3.1 — Temiz 50-Epoch `A4` Eğitimi (`A4_clean_seed42`):** `A0` ile birebir adil (50 vs 50 epoch) kıyaslama için sıfırdan eğitim (~2.7 saat).
+- [x] **Adım 3.1 — Temiz 50-Epoch `A4` Eğitimi (`A4_clean_seed42`):** `A0` ile birebir adil (50 vs 50 epoch) kıyaslama için sıfırdan eğitim (~2.7 saat).
   - *B Planı:* Sıfırdan 50 epoch `31.38 dB`'nin hafif altında kalırsa, `A0`'a da aynı 15 epochluk ince ayar (`lr=1e-4`) uygulanır ve makalede ana kıyaslama **65 vs 65 epoch** olarak eşitlenir.
-- [ ] **Adım 3.2 — Ablasyon Serisi (`A1`, `A2`, `A3` — her biri 50 epoch):** Her bileşenin tekil katkısını ölçme (~2.7 saat × 3 ≈ 8 saat; tek komutla gece kuyruğuna konulabilir).
+- [x] **Adım 3.2 — Ablasyon Serisi (`A1`, `A2`, `A3` — her biri 50 epoch):** Her bileşenin tekil katkısını ölçme (~2.7 saat × 3 ≈ 8 saat; tek komutla gece kuyruğuna konulabilir).
   - *B Planı:* Herhangi bir ara modül (ör. `A3` FFT) tek başına küçük veya nötr etki gösterirse gizlenmez; makalede `StrokePolarity` ile oluşturduğu sinerji şeffafça raporlanır.
 - [ ] **Adım 3.3 — Nihai 50-Epoch `A4` ile Tam Görsel Kıyaslama:** SD7K (`760`), Kligler (`300`) ve Jung (`87`) üzerinde `03_eval_compare.py` (~6 dk).
 - [ ] **Adım 3.4 — Çoklu Tohum Doğrulaması *(İsteğe bağlı Q2 güçlendirici)*:** `A0` ve `A4` için `seed=123` ve `seed=2026` (~10.5 saat).

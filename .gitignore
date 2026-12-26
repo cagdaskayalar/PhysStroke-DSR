@@ -1,6 +1,28 @@
+# Python & sanal ortam
 .venv/
+venv/
 __pycache__/
 *.py[cod]
-checkpoints/
+*$py.class
+*.egg-info/
+.pytest_cache/
+
+# Veri setleri, model ağırlıkları ve büyük deney çıktıları
 data/
+checkpoints/
 results/
+*.pt
+*.pth
+*.ckpt
+*.onnx
+
+# Geçici hata ayıklama görselleri ve loglar
+visual_debug*.jpg
+visual_debug*.png
+*.log
+
+# IDE ve işletim sistemi dosyaları
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
