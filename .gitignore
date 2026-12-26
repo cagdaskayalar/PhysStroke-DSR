@@ -28,3 +28,6 @@ visual_debug*.png
 .idea/
 .DS_Store
 Thumbs.db
+research_plan.html
+research_plan_files/
+results/runs/*debug*/
