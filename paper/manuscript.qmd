@@ -46,41 +46,9 @@ abstract: |
   Target length: 220–250 words covering: problem statement, physics-guided multiplicative log-illumination formulation + GatedStrokeRefiner + mask-free StrokePolarityLoss, 2.17M parameter budget, SD7K 1024px results (31.25 dB PSNR, 0.9756 SSIM, 759/760 SSIM wins), cross-dataset zero-shot generalization on Kligler (+1.02 dB, 300/300 SSIM wins) and Jung (+0.26 dB, 85/87 SSIM wins), downstream Tesseract OCR CER reduction (-5.82 percentage points on Kligler zero-shot), and real-time 121.7 ms inference at 1024px.]
 ---
 
-# Introduction {#sec-intro}
+{{< include sections/01_introduction.qmd >}}
 
-<!-- STEP C: 750–900 words
-- Mobile document digitization & shadow degradation impact on legibility/OCR [@li2023high; @kligler2018document; @smith2007tesseract].
-- Three bottlenecks in existing document shadow removal:
-  1. Mask dependency / brittle two-stage pipelines [@lin2020bedsr; @zhang2023bgshadownet].
-  2. High parameter count & 1024px OOM on high-resolution scans [@li2023high; @guo2023shadowformer].
-  3. Contrast/stroke washout under severe hand shadows where additive RGB residuals fail.
-- Core hypothesis: physics-guided multiplicative log-illumination recovery + gradient-gated stroke refinement + mask-free stroke polarity supervision.
-- Enumerated 4 concrete contributions.
--->
-
-[Section 1 draft pending — Step C]
-
-# Related Work {#sec-related}
-
-## Physics- and Optimization-Based Document Shadow Removal {#sec-related-physics}
-
-<!-- STEP C: Retinex [@land1971retinex], local/global background estimation [@bako2016removing], iterative illumination [@shah2018iterative], visibility detection [@kligler2018document], water-filling [@jung2018water]. -->
-
-[Section 2.1 draft pending — Step C]
-
-## Deep Learning and Mask-Guided Shadow Removal {#sec-related-deep}
-
-<!-- STEP C: General shadow removal [@hu2019mask; @cun2020dhan; @fu2021aefnet; @zhu2022bmnet; @guo2023shadowformer; @guo2023shadowdiffusion] and document-specific networks [@lin2020bedsr; @zhang2023bgshadownet; @li2023high]. -->
-
-[Section 2.2 draft pending — Step C]
-
-## Lightweight Restoration Backbones and Structural Losses {#sec-related-backbones}
-
-<!-- STEP C: U-Net [@ronneberger2015unet], NAFNet [@chen2022nafnet], Charbonnier [@charbonnier1994two], SSIM [@wang2004ssim], frequency-domain supervision [@cho2021mimo], perceptual evaluation [@zhang2018lpips]. Bridge to Section 3. -->
-
-[Section 2.3 draft pending — Step C]
-
-[Section 3: Methodology]
+{{< include sections/02_related_work.qmd >}}
 
 {{< include sections/03_methodology.qmd >}}
 
