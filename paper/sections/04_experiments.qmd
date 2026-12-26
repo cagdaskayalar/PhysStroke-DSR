@@ -12,9 +12,9 @@ Restoration accuracy is measured using **PSNR** (dB, $\uparrow$), **SSIM** ($\up
 
 ## Comparison with State-of-the-Art Methods {#sec-exp-sota}
 
-@tbl-sota compares **PhysStroke-DSR (`A4`, 50 epochs)** against published classical and deep learning shadow-removal methods on the SD7K $1024\times 1024$ benchmark as reported in [@li2023high]. Methods marked with an asterisk (\*) exceed GPU memory at native $1024\times 1024$ resolution and were evaluated in [@li2023high] via $512\times 512$ inference followed by super-resolution (`512px + SR`).
+@tbl-sota compares **PhysStroke-DSR (`A4`, 50 epochs)** against published classical and deep learning shadow-removal methods on the SD7K $1024\times 1024$ benchmark as reported in [@li2023high]. Methods marked with an asterisk (\*) exceed GPU memory at native $1024\times 1024$ resolution and were evaluated in [@li2023high] via $512\times 512$ inference followed by super-resolution (`512px+SR`).
 
-| Method | Venue | Params (M) | Eval. Res. | PSNR (dB) $\uparrow$ | SSIM $\uparrow$ | RMSE $\downarrow$ | Runtime (s) $\downarrow$ |
+| Method | Venue | Params (M) | Eval. Res. | PSNR (dB) $\uparrow$ | SSIM $\uparrow$ | RMSE $\downarrow$ | Time (s) $\downarrow$ |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
 | Shadowed Input | --- | --- | 1024px | 15.95 | 0.90 | 44.09 | --- |
 | Jung et al. [@jung2018water] | ACCV 2018 | --- | 1024px | 19.86 | 0.93 | 26.76 | >10.0 |
@@ -25,9 +25,9 @@ Restoration accuracy is measured using **PSNR** (dB, $\uparrow$), **SSIM** ($\up
 | BMNet\* [@zhu2022bmnet] | CVPR 2022 | 2.11 | 512px+SR | 24.84\* | 0.79\* | 15.67\* | --- |
 | DHAN\* [@cun2020dhan] | AAAI 2020 | 27.82 | 512px+SR | 25.60\* | 0.83\* | 14.27\* | --- |
 | FSENet / DocShadow [@li2023high] | ICCV 2023 | 29.34 | 1024px | 28.68 | 0.97 | 9.98 | 0.75 |
-| **PhysStroke-DSR (Ours, 50 ep)** | **Proposed** | **2.17** | **1024px** | **31.25** | **0.9756** | **7.22** | **0.12** |
+| **PhysStroke-DSR (Ours)** | **Proposed** | **2.17** | **1024px** | **31.25** | **0.9756** | **7.22** | **0.12** |
 
-: Quantitative comparison on the SD7K test benchmark ($N=760$, `max_side=1024`). Baseline numbers are taken directly from Table 2 of [@li2023high]; asterisks (\*) indicate methods that run out of memory at 1024px and rely on 512px inference plus super-resolution. Our runtime is measured in `float32` on an NVIDIA RTX 5080 (hardware differs from [@li2023high]). {#tbl-sota}
+: Quantitative comparison on the SD7K test benchmark ($N=760$, `max_side=1024`). Baseline numbers are taken directly from Table 2 of [@li2023high]; asterisks (\*) indicate methods that run out of memory at 1024px and rely on 512px inference plus super-resolution. Our runtime is measured in `float32` on an NVIDIA RTX 5080 (hardware differs from [@li2023high]). {#tbl-sota tbl-colwidths="[25,13,10,12,11,10,10,9]"}
 
 With only **$2.17\text{M}$ parameters** ($13.5\times$ fewer parameters than FSENet/DocShadow's $29.34\text{M}$ and $180\times$ fewer than AEFNet's $391.10\text{M}$), PhysStroke-DSR reaches **$31.25\text{ dB}$ PSNR**, **$0.9756$ SSIM**, and **$7.22$ RMSE** natively at $1024\times 1024$ without requiring shadow masks or patch tiling. As illustrated in @fig-pareto, PhysStroke-DSR occupies the dominant top-left corner of the accuracy--efficiency Pareto frontier.
 
@@ -37,19 +37,19 @@ With only **$2.17\text{M}$ parameters** ($13.5\times$ fewer parameters than FSEN
 
 A key test of a physics-guided formulation is whether it generalizes to unseen cameras, paper stocks, and severe shadow geometries without target-domain fine-tuning. @tbl-zeroshot compares our clean 50-epoch `A4` model against the identical-capacity NAF-UNet baseline `A0` ($2.15\text{M}$ params, trained on the exact same SD7K split and seed) on all four splits of Kligler and Jung.
 
-| Zero-Shot Split | $N$ | Model | PSNR (dB) $\uparrow$ | SSIM $\uparrow$ | RMSE $\downarrow$ | LPIPS $\downarrow$ | SSIM Wins (Wilcoxon $p$) |
+| Zero-Shot Split | $N$ | Model | PSNR $\uparrow$ | SSIM $\uparrow$ | RMSE $\downarrow$ | LPIPS $\downarrow$ | SSIM Wins ($p$) |
 | :--- | :---: | :--- | :---: | :---: | :---: | :---: | :---: |
-| Kligler `test` | 28 | A0 (Baseline) | 19.42 | 0.9074 | 28.65 | 0.0804 | --- |
-| | | **A4 (Ours)** | **22.56** (+3.15) | **0.9262** (+0.0189) | **21.60** (-7.06) | **0.0701** (-0.0103) | **28/28** ($7.45\times 10^{-9}$) |
-| Kligler `train` | 272 | A0 (Baseline) | 23.27 | 0.9281 | 18.50 | **0.0624** | --- |
-| | | **A4 (Ours)** | **24.08** (+0.81) | **0.9415** (+0.0134) | **16.81** (-1.69) | 0.0655 (+0.0031) | **272/272** ($2.32\times 10^{-46}$) |
-| **Kligler Combined** | **300** | A0 $\rightarrow$ **A4** | 22.91 $\rightarrow$ **23.94** (+1.02) | 0.9262 $\rightarrow$ **0.9401** | 19.45 $\rightarrow$ **17.26** (-2.19) | 0.0641 $\rightarrow$ 0.0659 | **300/300 (100%)** |
-| Jung `test` | 20 | A0 (Baseline) | 17.35 | 0.8458 | 35.51 | 0.0758 | --- |
-| | | **A4 (Ours)** | **17.47** (+0.12) | **0.8510** (+0.0052) | **34.92** (-0.59) | **0.0752** (-0.0006) | **18/20** ($1.68\times 10^{-4}$) |
-| Jung `train` | 67 | A0 (Baseline) | 18.59 | 0.9294 | 30.41 | 0.0722 | --- |
-| | | **A4 (Ours)** | **18.89** (+0.30) | **0.9361** (+0.0067) | **29.33** (-1.08) | **0.0630** (-0.0093) | **67/67** ($1.12\times 10^{-12}$) |
+| Kligler `test` | 28 | A0 (Base) | 19.42 | 0.9074 | 28.65 | 0.0804 | --- |
+| | | **A4 (Ours)** | **22.56** (+3.15) | **0.9262** | **21.60** | **0.0701** | **28/28** (7.5e-9) |
+| Kligler `train` | 272 | A0 (Base) | 23.27 | 0.9281 | 18.50 | **0.0624** | --- |
+| | | **A4 (Ours)** | **24.08** (+0.81) | **0.9415** | **16.81** | 0.0655 | **272/272** (2.3e-46) |
+| **Kligler All** | **300** | A0 $\rightarrow$ **A4** | 22.91 $\rightarrow$ **23.94** | 0.9262 $\rightarrow$ **0.9401** | 19.45 $\rightarrow$ **17.26** | 0.0641 $\rightarrow$ 0.0659 | **300/300 (100%)** |
+| Jung `test` | 20 | A0 (Base) | 17.35 | 0.8458 | 35.51 | 0.0758 | --- |
+| | | **A4 (Ours)** | **17.47** (+0.12) | **0.8510** | **34.92** | **0.0752** | **18/20** (1.7e-4) |
+| Jung `train` | 67 | A0 (Base) | 18.59 | 0.9294 | 30.41 | 0.0722 | --- |
+| | | **A4 (Ours)** | **18.89** (+0.30) | **0.9361** | **29.33** | **0.0630** | **67/67** (1.1e-12) |
 
-: Zero-shot cross-dataset evaluation comparing clean 50-epoch `A0` (NAF-UNet Baseline) and `A4` (PhysStroke-DSR), both trained exclusively on SD7K (`seed=42`). Bold denotes the better score per split. {#tbl-zeroshot}
+: Zero-shot cross-dataset evaluation comparing clean 50-epoch `A0` (NAF-UNet Baseline) and `A4` (PhysStroke-DSR), both trained exclusively on SD7K (`seed=42`). Bold denotes the better score per split; $p$-values are two-sided paired Wilcoxon signed-rank tests. {#tbl-zeroshot tbl-colwidths="[15,6,13,15,13,12,11,15]"}
 
 The cross-dataset gap is pronounced and highly consistent:
 
@@ -63,37 +63,37 @@ The cross-dataset gap is pronounced and highly consistent:
 
 To isolate the contribution of each architectural module and loss term under strictly controlled conditions, @tbl-ablation reports a step-by-step 50-epoch ablation (`A0`--`A4`) trained from scratch on SD7K (`seed=42`, `float32`).
 
-| Config | Components Active | Params (M) | PSNR (dB) $\uparrow$ | SSIM $\uparrow$ | RMSE $\downarrow$ | LPIPS $\downarrow$ | SSIM Wins vs. A0 |
+| ID | Active Components | Params | PSNR $\uparrow$ | SSIM $\uparrow$ | RMSE $\downarrow$ | LPIPS $\downarrow$ | SSIM Wins ($p$) |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **A0** | NAF-UNet Baseline (RGB res, Charb) | 2.15 | 31.2649 | 0.9711 | 7.2219 | **0.0170** | --- |
-| **A1** | A0 + Illum Prior + $\exp(\hat{g})$ ($\alpha=3.0$) + SSIM + TV | 2.15 | **31.3146** | 0.9746 | **7.1890** | 0.0219 | 754/760 ($p=6.91\times 10^{-126}$) |
-| **A2** | A1 + GatedStrokeRefiner | 2.17 | 31.0630 | 0.9750 | 7.3771 | 0.0232 | 755/760 ($p=2.30\times 10^{-125}$) |
-| **A3** | A2 + FFT Frequency Loss | 2.17 | 31.0790 | 0.9751 | 7.3712 | 0.0231 | 759/760 ($p=1.32\times 10^{-125}$) |
-| **A4** | **A3 + StrokePolarityLoss (PhysStroke-DSR)** | **2.17** | 31.2453 | **0.9756** | 7.2243 | 0.0221 | **759/760** ($p=4.73\times 10^{-126}$) |
-| *A4-FT*† | *Warm-start 50+15 ep reference* | *2.17* | *31.3758* | *0.9756* | *7.1350* | *0.0213* | *760/760 ($p=4.65\times 10^{-126}$)* |
+| **A0** | NAF-UNet Baseline (RGB res, Charb) | 2.15M | 31.2649 | 0.9711 | 7.2219 | **0.0170** | --- |
+| **A1** | A0 + Prior + $\exp(\hat{g})$ ($\alpha=3$) + SSIM + TV | 2.15M | **31.3146** | 0.9746 | **7.1890** | 0.0219 | 754/760 (6.9e-126) |
+| **A2** | A1 + GatedStrokeRefiner | 2.17M | 31.0630 | 0.9750 | 7.3771 | 0.0232 | 755/760 (2.3e-125) |
+| **A3** | A2 + FFT Frequency Loss | 2.17M | 31.0790 | 0.9751 | 7.3712 | 0.0231 | 759/760 (1.3e-125) |
+| **A4** | **A3 + StrokePolarityLoss (Ours)** | **2.17M** | 31.2453 | **0.9756** | 7.2243 | 0.0221 | **759/760** (4.7e-126) |
+| *A4-FT*† | *Warm-start 50+15 ep reference* | *2.17M* | *31.3758* | *0.9756* | *7.1350* | *0.0213* | *760/760 (4.7e-126)* |
 
-: Controlled 50-epoch ablation study on SD7K test ($N=760$, `seed=42`, `max_side=1024`). †`A4-FT` is shown in italics as a non-matched 65-epoch warm-start convergence reference rather than part of the 50-epoch apples-to-apples comparison. {#tbl-ablation}
+: Controlled 50-epoch ablation study on SD7K test ($N=760$, `seed=42`, `max_side=1024`). †`A4-FT` is shown in italics as a non-matched 65-epoch warm-start convergence reference rather than part of the 50-epoch apples-to-apples comparison. {#tbl-ablation tbl-colwidths="[8,31,8,10,9,9,8,17]"}
 
 Three findings emerge from @tbl-ablation and @fig-ablation-zeroshot (a):
 
 1. **Multiplicative illumination drives the largest structural jump (`A0` $\rightarrow$ `A1`):** Adding the zero-parameter illumination prior and bounded log-gain head raises SD7K PSNR to $31.3146\text{ dB}$ ($p = 2.60\times 10^{-4}$) and SSIM from $0.9711$ to $0.9746$ ($754/760$ wins) with **zero added parameters**.
-2. **Role of `StrokePolarityLoss` (`A2`/`A3` $\rightarrow$ `A4`):** Adding the GatedStrokeRefiner (`A2`) and FFT loss (`A3`) pushes SSIM monotonically higher ($0.9750 \rightarrow 0.9751$) at a slight in-domain PSNR dip ($31.06$--$31.08\text{ dB}$). Introducing `StrokePolarityLoss` (`A4`) recovers **$+0.1663\text{ dB}$ PSNR** over `A3` (reaching statistical parity with `A0`: $\Delta = -0.0196\text{ dB}$, $95\%$ CI $[-0.0697, +0.0297]$, $p = 0.392$) while achieving the highest overall SSIM (**$0.9756$**, $759/760$ wins, $p = 4.73\times 10^{-126}$) and reducing LPIPS relative to `A2`/`A3`. Extending optimization via a 15-epoch warm-start (`A4-FT`) further elevates PSNR to $31.3758\text{ dB}$ ($p = 3.08\times 10^{-8}$, $760/760$ SSIM wins), indicating that the multi-objective `A4` loss has not yet saturated at 50 epochs.
-3. **Criticality of the log-gain ceiling ($\alpha = 1.5 \rightarrow 3.0$):** In preliminary diagnostics, restricting $|\hat{g}| \le 1.5$ (maximum multiplicative gain $e^{1.5} \approx 4.48\times$) caused severe under-exposure (up to $-11.7\text{ dB}$ drop) on pitch-black hand shadows where paper intensity fell to $X \approx 0.08$ (requiring $\sim 11\times$ gain). Raising the bound to $\alpha = 3.0$ ($20.09\times$ max gain) completely eliminated these failure cases while keeping black text anchored at $0$.
+2. **Why `A4` outperforms `A1`--`A3` in structural fidelity and stroke stability:** Adding the GatedStrokeRefiner (`A2`) and FFT loss (`A3`) pushes SSIM monotonically higher ($0.9750 \rightarrow 0.9751$) at a slight in-domain PSNR dip ($31.06$--$31.08\text{ dB}$). Introducing `StrokePolarityLoss` (`A4`) recovers **$+0.1663\text{ dB}$ PSNR** over `A3` (reaching statistical parity with `A0`: $\Delta = -0.0196\text{ dB}$, $95\%$ CI $[-0.0697, +0.0297]$, $p = 0.392$) while achieving the highest overall SSIM (**$0.9756$** vs. $0.9746$ for `A1`, $759/760$ wins, $p = 4.73\times 10^{-126}$) and reducing LPIPS relative to `A2`/`A3`. While `A1` edges out `A4` by $0.07\text{ dB}$ in raw 50-epoch SD7K PSNR, `A4` is selected as the final architecture because it maximizes structural similarity, explicitly safeguards character stroke polarity for downstream OCR, and continues scaling cleanly with extended training (`A4-FT` reaches $31.3758\text{ dB}$, $p = 3.08\times 10^{-8}$, $760/760$ SSIM wins).
+3. **Criticality of the log-gain ceiling ($\alpha = 1.5 \rightarrow 3.0$):** In preliminary diagnostics, restricting $|\hat{g}| \le 1.5$ (maximum multiplicative gain $e^{1.5} \approx 4.48\times$) caused severe under-exposure (up to $-11.7\text{ dB}$ drop) on pitch-black hand shadows where paper intensity fell to $X \approx 0.08$ (requiring more than $10\times$ gain). Raising the bound to $\alpha = 3.0$ ($20.09\times$ max gain) completely eliminated these failure cases while keeping black text anchored at $0$.
 
 ## Downstream OCR Readability Evaluation {#sec-exp-ocr}
 
 To verify whether visual shadow removal translates into practical text legibility, we run **Tesseract OCR** [@smith2007tesseract] on shadowed inputs, `A0` outputs, and `A4` outputs, computing Character Error Rate (CER $\downarrow$) and Word Error Rate (WER $\downarrow$) against ground-truth OCR transcripts on all pages containing at least $80$ reference characters.
 
-| Benchmark (OCR Subset) | Pages ($N$) | Metric | Shadowed Input | A0 (Baseline) | PhysStroke-DSR (A4) | $\Delta$ (A4 $-$ A0) | Wins (Wilcoxon $p$) |
+| OCR Subset | $N$ | Metric | Input | A0 (Base) | A4 (Ours) | $\Delta$ (A4$-$A0) | Wins ($p$) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| Kligler `train` (Zero-Shot) | 97 | CER $\downarrow$ | 0.7670 | 0.4610 | **0.4028** | **-0.0582** | **61/97** ($6.65\times 10^{-4}$) |
-| | 97 | WER $\downarrow$ | 0.8621 | 0.6511 | **0.6170** | **-0.0341** | 51/97 ($6.32\times 10^{-2}$) |
-| Kligler `test` (Zero-Shot) | 17 | CER $\downarrow$ | 0.7885 | 0.6355 | **0.5808** | **-0.0547** | 12/17 ($1.74\times 10^{-1}$) |
-| | 17 | WER $\downarrow$ | 0.9635 | 0.9315 | **0.9028** | **-0.0287** | 9/17 ($3.78\times 10^{-1}$) |
-| SD7K `test` (In-Domain)† | 325 | CER $\downarrow$ | 0.6322 | **0.0803** | 0.0815 | +0.0012 | n.s. ($p = 0.817$) |
-| | 325 | WER $\downarrow$ | 0.7025 | 0.1779 | **0.1777** | -0.0002 | n.s. ($p = 0.509$) |
+| Kligler `train` (ZS) | 97 | CER $\downarrow$ | 0.7670 | 0.4610 | **0.4028** | **-0.0582** | **61/97** (6.7e-4) |
+| | 97 | WER $\downarrow$ | 0.8621 | 0.6511 | **0.6170** | **-0.0341** | 51/97 (0.063) |
+| Kligler `test` (ZS) | 17 | CER $\downarrow$ | 0.7885 | 0.6355 | **0.5808** | **-0.0547** | 12/17 (0.174) |
+| | 17 | WER $\downarrow$ | 0.9635 | 0.9315 | **0.9028** | **-0.0287** | 9/17 (0.378) |
+| SD7K `test` (ID)† | 325 | CER $\downarrow$ | 0.6322 | **0.0803** | 0.0815 | +0.0012 | n.s. (0.817) |
+| | 325 | WER $\downarrow$ | 0.7025 | 0.1779 | **0.1777** | -0.0002 | n.s. (0.509) |
 
-: Downstream Tesseract OCR readability results (CER and WER, lower is better) on pages with $\ge 80$ reference characters. †SD7K `test` OCR was evaluated using the warm-start `A4-FT` checkpoint; Kligler zero-shot splits use the clean 50-epoch `A4` checkpoint. {#tbl-ocr}
+: Downstream Tesseract OCR readability results (CER and WER, lower is better) on pages with $\ge 80$ reference characters (ZS = Zero-Shot, ID = In-Domain). †SD7K `test` OCR uses the warm-start `A4-FT` checkpoint; Kligler splits use the clean 50-epoch `A4` checkpoint. {#tbl-ocr tbl-colwidths="[22,6,9,10,11,11,13,18]"}
 
 On in-domain SD7K text pages ($N=325$), both `A0` and PhysStroke-DSR reduce CER by **$87.1\%$** relative to the shadowed input ($0.6322 \rightarrow 0.0815$) and perform at statistical parity ($p = 0.817$). Under challenging **zero-shot** domain shift on Kligler, however, PhysStroke-DSR delivers a substantial readability advantage: on Kligler `train` ($N=97$), CER drops by **$5.82$ percentage points** over `A0` ($0.4610 \rightarrow 0.4028$, $95\%$ CI $[-0.1027, -0.0242]$, $61/97$ wins, $p = 6.65\times 10^{-4}$), and Kligler `test` ($N=17$) shows an identical trend (**$-5.47$ percentage points** CER, $12/17$ wins).
 
@@ -111,12 +111,12 @@ On in-domain SD7K text pages ($N=325$), both `A0` and PhysStroke-DSR reduce CER 
 
 @tbl-efficiency benchmarks inference latency and peak GPU memory consumption in `float32` on an NVIDIA GeForce RTX 5080 ($20$-run synchronized average after $5$ warm-up passes).
 
-| Model Variant | Params (M) | 512 $\times$ 512 Latency (ms) $\downarrow$ | 1024 $\times$ 1024 Latency (ms) $\downarrow$ | Peak VRAM @ 1024px (MB) $\downarrow$ |
+| Model Variant | Params (M) | 512px (ms) $\downarrow$ | 1024px (ms) $\downarrow$ | Peak VRAM @ 1024px (MB) $\downarrow$ |
 | :--- | :---: | :---: | :---: | :---: |
 | A0 (NAF-UNet Baseline) | 2.15 | 16.91 | 94.47 | 1,137.2 |
-| A1 (+ Multi-Scale Prior & Illum Field) | 2.15 | 16.91 | 94.64 | 1,173.2 |
+| A1 (+ Illum. Prior & Field) | 2.15 | 16.91 | 94.64 | 1,173.2 |
 | **A4 (PhysStroke-DSR, Full)** | **2.17** | **21.78** | **121.73** | **1,361.3** |
 
-: Inference latency and peak GPU VRAM benchmark in `float32` on an NVIDIA GeForce RTX 5080. {#tbl-efficiency}
+: Inference latency and peak GPU VRAM benchmark in `float32` on an NVIDIA GeForce RTX 5080. {#tbl-efficiency tbl-colwidths="[34,13,16,16,21]"}
 
 Adding the zero-parameter illumination prior and exponential gain head (`A1`) incurs virtually zero latency overhead ($+0.17\text{ ms}$ at $1024\times 1024$). The complete `PhysStroke-DSR` (`A4`) adds only $0.02\text{M}$ parameters ($+0.9\%$) and runs at **$21.78\text{ ms}$ ($45.9\text{ FPS}$) at $512\times 512$** and **$121.73\text{ ms}$ ($8.2\text{ FPS}$) at $1024\times 1024$** while consuming just **$1.36\text{ GB}$ peak VRAM**—making native high-resolution document shadow removal practical on modest consumer and edge GPUs.

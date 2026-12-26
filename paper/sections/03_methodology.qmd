@@ -2,6 +2,10 @@
 
 This section presents **PhysStroke-DSR**, a lightweight, mask-free architecture for high-resolution document shadow removal. Rather than regressing unconstrained pixel-level RGB residuals directly from a shadowed photograph, PhysStroke-DSR decomposes the restoration process into two physically grounded stages: (i) a black-safe multiplicative illumination recovery branch guided by a zero-parameter multi-scale illumination prior, and (ii) a gradient-gated stroke refinement module trained under a composite spatial, spectral, and stroke-polarity objective.
 
+An overview of the complete two-stage architecture and mask-free training objective is illustrated in @fig-arch.
+
+![Overview of the proposed **PhysStroke-DSR** architecture ($2.17\text{M}$ parameters total). Stage 1 predicts a bounded multiplicative log-illumination gain field $\hat{g} \in [-3.0, +3.0]$ guided by a zero-parameter multi-scale illumination prior $P(X)$. Stage 2 applies a gradient-gated local residual correction ($\le 0.25$) conditioned on Sobel and Laplacian luminance cues, trained end-to-end without shadow masks.](figures/fig0_architecture.png){#fig-arch width=100%}
+
 ## Problem Formulation and Multi-Scale Illumination Prior {#sec-method-physics}
 
 Following classical Retinex image formation theory [@land1971retinex], an observed shadowed document image $X \in [0, 1]^{3 \times H \times W}$ can be modeled as the element-wise product of an intrinsic shadow-free reflectance image $R \in [0, 1]^{3 \times H \times W}$ and a spatially varying illumination field $L \in (0, 1]^{3 \times H \times W}$:
@@ -38,7 +42,7 @@ $$
 Y_{\text{illum}} = X \odot \exp(\hat{g}),
 $$ {#eq-illum}
 
-where we set the log-gain ceiling to $\alpha = 3.0$. This bound allows multiplicative gains spanning $[e^{-3}, e^{3}] \approx [0.050\times, 20.09\times]$. As shown in our ablation analysis (@sec-exp-ablation), setting $\alpha = 3.0$ is critical for real-world hand-cast shadows where shadowed white paper drops to $X \approx 0.08$ and requires $>10\times$ local amplification—a regime where tighter ceilings (e.g., $\alpha = 1.5$, max $4.48\times$) systematically under-correct deep shadows. At inference time, $Y_{\text{illum}}$ is clamped to $[0, 1]$.
+where we set the log-gain ceiling to $\alpha = 3.0$. This bound allows multiplicative gains spanning $[e^{-3}, e^{3}] \approx [0.050\times, 20.09\times]$. As shown in our ablation analysis (@sec-exp-ablation), setting $\alpha = 3.0$ is critical for real-world hand-cast shadows where shadowed white paper drops to $X \approx 0.08$ and requires more than $10\times$ local amplification—a regime where tighter ceilings (e.g., $\alpha = 1.5$, max $4.48\times$) systematically under-correct deep shadows. At inference time, $Y_{\text{illum}}$ is clamped to $[0, 1]$.
 
 ### Gradient-Gated Stroke Refiner
 
@@ -87,7 +91,10 @@ $$ {#eq-stroke-weight}
 where $\overline{\|\nabla L\|}$ is the per-image spatial mean gradient magnitude. We then combine weighted signed derivative fidelity with an explicit **polarity-flip penalty** that activates whenever the predicted gradient reverses sign relative to the ground-truth stroke transition:
 
 $$
-\mathcal{L}_{\text{pol}}(\hat{Y}, Y) = \mathbb{E}\!\left[W \cdot \Big(|\nabla_x \hat{L} - \nabla_x L| + |\nabla_y \hat{L} - \nabla_y L| + 0.5\,|\Delta_{\text{lap}}\hat{L} - \Delta_{\text{lap}} L|\Big)\right] + 0.5\,\mathbb{E}\!\left[W \cdot \Big(\mathrm{ReLU}(-\nabla_x \hat{L}\,\nabla_x L) + \mathrm{ReLU}(-\nabla_y \hat{L}\,\nabla_y L)\Big)\right].
+\begin{aligned}
+\mathcal{L}_{\text{pol}}(\hat{Y}, Y) &= \mathbb{E}\!\left[W \cdot \Big(|\nabla_x \hat{L} - \nabla_x L| + |\nabla_y \hat{L} - \nabla_y L| + 0.5\,|\Delta_{\text{lap}}\hat{L} - \Delta_{\text{lap}} L|\Big)\right] \\
+&\quad + 0.5\,\mathbb{E}\!\left[W \cdot \Big(\mathrm{ReLU}(-\nabla_x \hat{L}\,\nabla_x L) + \mathrm{ReLU}(-\nabla_y \hat{L}\,\nabla_y L)\Big)\right].
+\end{aligned}
 $$ {#eq-pol}
 
 5. **Illumination Smoothness Regularization ($\mathcal{L}_{\text{tv}}$):** Because physical cast shadows vary smoothly across paper except at shadow boundaries, we apply isotropic-style $L_1$ total variation regularization directly to the predicted log-gain field $\hat{g}$:
