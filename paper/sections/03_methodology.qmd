@@ -23,7 +23,7 @@ $$
 P(X) = \mathrm{clip}\!\left(\frac{\hat{B}}{\max(\max_{u,v}\hat{B},\, 10^{-3})},\, 0.05,\, 1.0\right).
 $$ {#eq-prior}
 
-Normalizing $\hat{B}$ by its per-channel spatial maximum produces a dimensionless relative illumination map in $[0.05, 1.0]$ that highlights cast-shadow attenuation relative to the brightest unshadowed region of the document (or training crop). The prior is concatenated channel-wise with the input RGB image to form a 6-channel tensor $[X, P(X)] \in \mathbb{R}^{6 \times H \times W}$ fed into the restoration backbone.
+Normalizing $\hat{B}$ by its per-channel spatial maximum produces a dimensionless relative illumination map in $[0.05, 1.0]$ that highlights cast-shadow attenuation relative to the brightest unshadowed region. Because $P(X)$ is normalized over $256\times 256$ random crops during training and over the full page at inference, the backbone learns to interpret $P(X)$ jointly with absolute RGB intensity $X$ whenever a local crop falls entirely inside a shadow; at full-page inference, global normalization provides an accurate page-wide shading reference. The prior is concatenated channel-wise with the input RGB image to form a 6-channel tensor $[X, P(X)] \in \mathbb{R}^{6 \times H \times W}$ fed into the restoration backbone.
 
 ## PhysStroke-DSR Architecture {#sec-method-arch}
 
@@ -42,11 +42,11 @@ $$
 Y_{\text{illum}} = X \odot \exp(\hat{g}),
 $$ {#eq-illum}
 
-where we set the log-gain ceiling to $\alpha = 3.0$. This bound allows multiplicative gains spanning $[e^{-3}, e^{3}] \approx [0.050\times, 20.09\times]$. As shown in our ablation analysis (@sec-exp-ablation), setting $\alpha = 3.0$ is critical for real-world hand-cast shadows where shadowed white paper drops to $X \approx 0.08$ and requires more than $10\times$ local amplification—a regime where tighter ceilings (e.g., $\alpha = 1.5$, max $4.48\times$) systematically under-correct deep shadows. At inference time, $Y_{\text{illum}}$ is clamped to $[0, 1]$.
+where we set the log-gain ceiling to $\alpha = 3.0$. This bound allows multiplicative gains spanning $[e^{-3}, e^{3}] \approx [0.050\times, 20.09\times]$. As shown in our ablation analysis (@sec-exp-ablation), setting $\alpha = 3.0$ is critical for real-world hand-cast shadows where shadowed white paper drops to $X \approx 0.08$ and requires more than $10\times$ local amplification—a regime where tighter ceilings (e.g., $\alpha = 1.5$, max $4.48\times$) systematically under-correct deep shadows. At inference time, $Y_{\text{illum}}$ is clamped to the unit range $[0, 1]$.
 
 ### Gradient-Gated Stroke Refiner
 
-While multiplicative illumination scaling removes broad shadow shading and preserves dark ink polarity, subtle penumbra color shifts, chrominance mismatches at shadow boundaries, and minor sensor noise amplification inside high-gain regions benefit from localized additive correction. To prevent additive refinement from washing out fine typography, we append a lightweight **Gated Stroke Refiner** (`channels=32`, adding only $0.02\text{M}$ parameters).
+While multiplicative illumination scaling removes broad shadow shading and preserves dark ink polarity, subtle penumbra color shifts, non-multiplicative ambient color casts, and minor sensor noise amplification inside high-gain regions benefit from localized additive correction. To prevent additive refinement from washing out fine typography, we append a lightweight **Gated Stroke Refiner** (`channels=32`, adding only $0.02\text{M}$ parameters).
 
 Given $Y_{\text{illum}}$, we extract its Rec. 601 luminance $L_Y = 0.299 R + 0.587 G + 0.114 B$ and compute a 3-channel fixed high-frequency stroke cue $H(Y_{\text{illum}}) = [S_x * L_Y,\; S_y * L_Y,\; \Delta_{\text{lap}} * L_Y]$ using standard $3\times 3$ horizontal/vertical Sobel filters ($S_x, S_y$) and a 4-neighbor Laplacian kernel ($\Delta_{\text{lap}}$). The 6-channel concatenation $[Y_{\text{illum}}, H(Y_{\text{illum}})]$ passes through a $3\times 3$ stem convolution and two `NAFBlock(32)` layers to produce feature map $F \in \mathbb{R}^{32 \times H \times W}$. Two parallel $3\times 3$ heads predict a spatial modulation gate $M \in (0, 1)^{1 \times H \times W}$ and a bounded residual correction $\Delta Y \in [-0.25, 0.25]^{3 \times H \times W}$ (zero-initialized):
 
@@ -88,16 +88,13 @@ $$
 W = 1 + \beta_{\text{edge}}\,\mathrm{clip}\!\left(\frac{\|\nabla L\|}{\overline{\|\nabla L\|} + 10^{-4}},\, 0,\, 3\right), \qquad \beta_{\text{edge}} = 2.0,
 $$ {#eq-stroke-weight}
 
-where $\overline{\|\nabla L\|}$ is the per-image spatial mean gradient magnitude. We then combine weighted signed derivative fidelity with an explicit **polarity-flip penalty** that activates whenever the predicted gradient reverses sign relative to the ground-truth stroke transition:
+where $\overline{\|\nabla L\|}$ is the per-image spatial mean gradient magnitude. We then combine weighted signed derivative fidelity $\mathcal{D}(\hat{L}, L) = |\nabla_x \hat{L} - \nabla_x L| + |\nabla_y \hat{L} - \nabla_y L| + 0.5\,|\Delta_{\text{lap}}\hat{L} - \Delta_{\text{lap}} L|$ with an explicit **polarity-flip penalty** $\Phi(\hat{L}, L) = \mathrm{ReLU}(-\nabla_x \hat{L}\,\nabla_x L) + \mathrm{ReLU}(-\nabla_y \hat{L}\,\nabla_y L)$ that activates whenever the predicted gradient reverses sign relative to the ground-truth stroke transition:
 
 $$
-\begin{aligned}
-\mathcal{L}_{\text{pol}}(\hat{Y}, Y) &= \mathbb{E}\!\left[W \cdot \Big(|\nabla_x \hat{L} - \nabla_x L| + |\nabla_y \hat{L} - \nabla_y L| + 0.5\,|\Delta_{\text{lap}}\hat{L} - \Delta_{\text{lap}} L|\Big)\right] \\
-&\quad + 0.5\,\mathbb{E}\!\left[W \cdot \Big(\mathrm{ReLU}(-\nabla_x \hat{L}\,\nabla_x L) + \mathrm{ReLU}(-\nabla_y \hat{L}\,\nabla_y L)\Big)\right].
-\end{aligned}
+\mathcal{L}_{\text{pol}}(\hat{Y}, Y) = \mathbb{E}\!\left[W \cdot \mathcal{D}(\hat{L}, L)\right] + 0.5\,\mathbb{E}\!\left[W \cdot \Phi(\hat{L}, L)\right].
 $$ {#eq-pol}
 
-5. **Illumination Smoothness Regularization ($\mathcal{L}_{\text{tv}}$):** Because physical cast shadows vary smoothly across paper except at shadow boundaries, we apply isotropic-style $L_1$ total variation regularization directly to the predicted log-gain field $\hat{g}$:
+5. **Illumination Smoothness Regularization ($\mathcal{L}_{\text{tv}}$):** Because physical cast shadows vary smoothly across paper except at shadow boundaries, we apply anisotropic $L_1$ total variation regularization directly to the predicted log-gain field $\hat{g}$:
 
 $$
 \mathcal{L}_{\text{tv}}(\hat{g}) = \mathbb{E}\!\left[|\nabla_h \hat{g}|\right] + \mathbb{E}\!\left[|\nabla_w \hat{g}|\right],
@@ -109,6 +106,6 @@ In the full PhysStroke-DSR configuration (`A4`), the loss weights are fixed at $
 
 ## Implementation and Training Protocol {#sec-method-impl}
 
-All models are implemented in PyTorch and trained from scratch exclusively on the SD7K training split ($6,478$ image pairs) using a fixed random seed (`seed=42`) to ensure deterministic, apples-to-apples ablation comparisons across configurations `A0`--`A4`. During training, paired random crops of size $256 \times 256$ are sampled and augmented with random horizontal flips, vertical flips, and $90^\circ$ rotations.
+All models are implemented in PyTorch and trained from scratch exclusively on the SD7K training split ($6,478$ image pairs) using a fixed random seed (`seed=42`) to ensure deterministic, apples-to-apples ablation comparisons across configurations `A0`, `A0_ssim`, and `A1`--`A4`. During training, paired random crops of size $256 \times 256$ are sampled and augmented with random horizontal flips, vertical flips, and $90^\circ$ rotations.
 
 We optimize all networks for $50$ epochs with batch size $4$ using AdamW [@loshchilov2019adamw] with initial learning rate $3.0 \times 10^{-4}$ and weight decay $1.0 \times 10^{-4}$, paired with a cosine annealing learning-rate schedule [@loshchilov2017sgdr] decaying smoothly to $\eta_{\min} = 1.0 \times 10^{-6}$. Gradient norms are clipped to $1.0$ at every iteration. All training and evaluation runs are executed in full single-precision (`float32`, automatic mixed precision disabled) on a single NVIDIA GeForce RTX 5080 GPU ($16\text{ GB}$ VRAM) to guarantee numerical stability across the exponential gain head and FFT operations. Validation checkpoints are evaluated every $5$ epochs at full resolution up to `max_side=1024`, selecting the checkpoint with the highest validation PSNR (`best.pt`).
