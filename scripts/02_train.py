@@ -26,6 +26,7 @@ from src.models.physstroke_dsr import PhysStrokeDSR
 
 ABLATION_PRESETS = {
     "A0": {"use_illum_field": False, "use_gated_stroke": False, "fft_weight": 0.0,  "stroke_pol_weight": 0.0,  "ssim_weight": 0.0},
+    "A0_ssim": {"use_illum_field": False, "use_gated_stroke": False, "fft_weight": 0.0, "stroke_pol_weight": 0.0, "ssim_weight": 0.2},
     "A1": {"use_illum_field": True,  "use_gated_stroke": False, "fft_weight": 0.0,  "stroke_pol_weight": 0.0,  "ssim_weight": 0.2},
     "A2": {"use_illum_field": True,  "use_gated_stroke": True,  "fft_weight": 0.0,  "stroke_pol_weight": 0.0,  "ssim_weight": 0.2},
     "A3": {"use_illum_field": True,  "use_gated_stroke": True,  "fft_weight": 0.05, "stroke_pol_weight": 0.0,  "ssim_weight": 0.2},
@@ -90,7 +91,7 @@ def evaluate(model, loader, device, amp_dtype, preview_dir: Path = None, epoch: 
 
     return {
         "psnr": float(np.mean(psnrs)),
-        "ssim": float(np.mean(ssims)),
+        "ssim": float(np.mean(ssims)),  
         "rmse": float(np.mean(rmses)),
     }
 
