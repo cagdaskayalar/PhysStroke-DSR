@@ -10,7 +10,9 @@ __pycache__/
 # Veri setleri, model ağırlıkları ve büyük deney çıktıları
 data/
 checkpoints/
-results/
+results/**
+!results/**/
+!results/**/*.csv
 *.pt
 *.pth
 *.ckpt
