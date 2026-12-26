@@ -122,16 +122,16 @@ PhysStroke-DSR/
   - *B Planı:* Sıfırdan 50 epoch `31.38 dB`'nin hafif altında kalırsa, `A0`'a da aynı 15 epochluk ince ayar (`lr=1e-4`) uygulanır ve makalede ana kıyaslama **65 vs 65 epoch** olarak eşitlenir.
 - [x] **Adım 3.2 — Ablasyon Serisi (`A1`, `A2`, `A3` — her biri 50 epoch):** Her bileşenin tekil katkısını ölçme (~2.7 saat × 3 ≈ 8 saat; tek komutla gece kuyruğuna konulabilir).
   - *B Planı:* Herhangi bir ara modül (ör. `A3` FFT) tek başına küçük veya nötr etki gösterirse gizlenmez; makalede `StrokePolarity` ile oluşturduğu sinerji şeffafça raporlanır.
-- [ ] **Adım 3.3 — Nihai 50-Epoch `A4` ile Tam Görsel Kıyaslama:** SD7K (`760`), Kligler (`300`) ve Jung (`87`) üzerinde `03_eval_compare.py` (~6 dk).
-- [ ] **Adım 3.4 — Çoklu Tohum Doğrulaması *(İsteğe bağlı Q2 güçlendirici)*:** `A0` ve `A4` için `seed=123` ve `seed=2026` (~10.5 saat).
+- [x] **Adım 3.3 — Nihai 50-Epoch `A4` ile Tam Görsel Kıyaslama:** SD7K (`760`), Kligler (`300`) ve Jung (`87`) üzerinde `03_eval_compare.py` (~6 dk).
+- [x] **Adım 3.4 — Çoklu Tohum Doğrulaması *(İsteğe bağlı Q2 güçlendirici)*:** `A0` ve `A4` için `seed=123` ve `seed=2026` (~10.5 saat).
   - *B Planı:* Süre kısıtlıysa `seed=42` + `1.147` görüntülük eşleştirilmiş Wilcoxon testi ve `%95` Bootstrap CI ile devam edilir.
 
 #### Faz 4 — SOTA Kıyaslama, OCR & Verimlilik
 - [x] **Adım 4.0 — OCR Boru Hattı (`04_eval_ocr.py`):** SD7K (`N=325`), Kligler (`N=114`) ve Jung (`N=9`) test edildi.
-- [ ] **Adım 4.1 — Hız, Bellek ve FLOPs Testi (`05_benchmark_speed.py`):** RTX 5080'de `1024px` ms/görüntü, tepe VRAM (MB), Parametre (`2.17M`) ve GMACs (~30 sn).
-- [ ] **Adım 4.2 — Literatür SOTA Tablosu:** FSENet, BGShadowNet, BEDSR-Net, ShadowFormer vb. yöntemlerin yayınlanmış SD7K / Kligler / Jung skorlarının ve parametre sayılarının doğrulanarak tabloya alınması.
+- [x] **Adım 4.1 — Hız, Bellek ve FLOPs Testi (`05_benchmark_speed.py`):** RTX 5080'de `1024px` ms/görüntü, tepe VRAM (MB), Parametre (`2.17M`) ve GMACs (~30 sn).
+- [x] **Adım 4.2 — Literatür SOTA Tablosu:** FSENet, BGShadowNet, BEDSR-Net, ShadowFormer vb. yöntemlerin yayınlanmış SD7K / Kligler / Jung skorlarının ve parametre sayılarının doğrulanarak tabloya alınması.
   - *B Planı:* Farklı çözünürlük veya maske gereksinimiyle raporlanan yöntemler tabloda açık dipnotla ayrılır.
-- [ ] **Adım 4.3 — Nihai `A4` ile Final OCR Tablosu:** Tek adil checkpoint ile SD7K + Kligler (`300`) OCR özetini kilitleme (~12 dk). *(Opsiyonel bonus: 1. makaledeki 30 sayfalık gerçek akıllı telefon setinde zero-shot stres testi.)*
+- [x] **Adım 4.3 — Nihai `A4` ile Final OCR Tablosu:** Tek adil checkpoint ile SD7K + Kligler (`300`) OCR özetini kilitleme (~12 dk). *(Opsiyonel bonus: 1. makaledeki 30 sayfalık gerçek akıllı telefon setinde zero-shot stres testi.)*
 
 #### Faz 5 — Makale Yazımı & Yayın Paketleme
 - [ ] **Adım 5.1 — 300 DPI Yayın Figürleri (`06_make_figures.py`):** Mimari şema, SD7K/Kligler/Jung görsel panelleri + yakınlaştırılmış metin kesitleri, öğrenilmiş `log_gain` ve `stroke gate` fiziksel haritaları.
