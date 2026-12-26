@@ -3,9 +3,9 @@ title: "PhysStroke-DSR: Physics-Guided Illumination and Stroke-Preserving Networ
 shorttitle: "PhysStroke-DSR"
 author:
   - name: "Mehmet Çağdaş Kayalarlıoğulları"
-    affiliation: "[Affiliation / Department, University, City, Country]"
-    email: "[y260234042@ogr.ikcu.edu.tr]"
-    orcid: "[0009-0000-2793-7328]"
+    affiliation: "Department of Software Engineering, İzmir Kâtip Çelebi University, İzmir, Türkiye"
+    email: "y260234042@ogr.ikcu.edu.tr"
+    orcid: "0009-0000-2793-7328"
     corresponding: true
 date: last-modified
 keywords:
@@ -84,57 +84,7 @@ abstract: |
 
 {{< include sections/03_methodology.qmd >}}
 
-# Experiments and Results {#sec-exp}
-
-## Datasets, Baselines, and Statistical Protocol {#sec-exp-setup}
-
-<!-- STEP B: SD7K (6478/760), Kligler (272+28=300), Jung (67+20=87); PSNR, SSIM, RMSE, LPIPS [@zhang2018lpips]; paired Wilcoxon signed-rank test [@wilcoxon1945individual] and bootstrap 95% CIs. -->
-
-[Section 4.1 draft pending — Step B]
-
-## Comparison with State-of-the-Art Methods {#sec-exp-sota}
-
-<!-- STEP B: Table 1 (SD7K 1024px SOTA + OOM/512+SR footnotes) + Fig. 4 (@fig-pareto). -->
-
-![Accuracy versus model efficiency Pareto frontier on SD7K (1024px). Methods marked with an asterisk (\*) suffer out-of-memory failures at 1024px and are evaluated via 512px inference plus super-resolution as reported in [@li2023high].](figures/fig4_efficiency_pareto.png){#fig-pareto width=92%}
-
-[Section 4.2 draft & Table 1 pending — Step B]
-
-## Zero-Shot Cross-Dataset Generalization {#sec-exp-zeroshot}
-
-<!-- STEP B: Table 2 (Kligler N=300 & Jung N=87 zero-shot) + Fig. 3 (@fig-ablation-zeroshot). -->
-
-![(a) Validation SSIM progression on SD7K over 50 epochs comparing baseline A0, illumination-field variant A1, and full PhysStroke-DSR (A4). (b) Zero-shot $\Delta$PSNR distributions (A4 minus A0) across Kligler ($N=300$) and Jung ($N=87$).](figures/fig3_ablation_and_zeroshot.png){#fig-ablation-zeroshot width=100%}
-
-[Section 4.3 draft & Table 2 pending — Step B]
-
-## Ablation Study and Illumination Ceiling Analysis {#sec-exp-ablation}
-
-<!-- STEP B: Table 3 (50-epoch A0–A4 + A4_v4_ft reference) + log_gain 1.5 -> 3.0 analysis. -->
-
-[Section 4.4 draft & Table 3 pending — Step B]
-
-## Downstream OCR Readability Evaluation {#sec-exp-ocr}
-
-<!-- STEP B: Table 4 (Tesseract OCR CER/WER on Kligler zero-shot N=97 & SD7K test N=325). -->
-
-[Section 4.5 draft & Table 4 pending — Step B]
-
-## Qualitative Comparison and Physics Interpretability {#sec-exp-qualitative}
-
-<!-- STEP B: Fig. 1 (@fig-qualitative) + Fig. 2 (@fig-physics). -->
-
-![Qualitative shadow removal comparison across SD7K in-domain (`IMG_4866`), Kligler zero-shot (`natiCHW01_03`), and Jung zero-shot (`rect_76`).](figures/fig1_qualitative_comparison.jpg){#fig-qualitative width=100%}
-
-![Physics interpretability visualization of learned multiplicative illumination gain $\exp(\hat{g})$ and stroke gate masks on SD7K (`IMG_4866`) and Kligler zero-shot (`natiCHW01_03`) without any shadow-mask supervision.](figures/fig2_physics_interpretability.jpg){#fig-physics width=100%}
-
-[Section 4.6 draft pending — Step B]
-
-## Computational Efficiency and Memory Footprint {#sec-exp-efficiency}
-
-<!-- STEP B: Table 5 (Params, 512px ms, 1024px ms, Peak VRAM 1024px on RTX 5080). -->
-
-[Section 4.7 draft & Table 5 pending — Step B]
+{{< include sections/04_experiments.qmd >}}
 
 # Discussion and Limitations {#sec-discussion}
 
