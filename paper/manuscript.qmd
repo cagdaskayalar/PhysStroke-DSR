@@ -42,8 +42,7 @@ format:
     number-sections: true
     colorlinks: true
 abstract: |
-  [ABSTRACT PLACEHOLDER — To be finalized in Step D after locking Sections 1–6.
-  Target length: 220–250 words covering: problem statement, physics-guided multiplicative log-illumination formulation + GatedStrokeRefiner + mask-free StrokePolarityLoss, 2.17M parameter budget, SD7K 1024px results (31.25 dB PSNR, 0.9756 SSIM, 759/760 SSIM wins), cross-dataset zero-shot generalization on Kligler (+1.02 dB, 300/300 SSIM wins) and Jung (+0.26 dB, 85/87 SSIM wins), downstream Tesseract OCR CER reduction (-5.82 percentage points on Kligler zero-shot), and real-time 121.7 ms inference at 1024px.]
+  Cast shadows in camera-captured documents degrade visual legibility and severely impair downstream Optical Character Recognition (OCR). Existing deep shadow-removal networks often depend on brittle shadow masks, require heavy parameter budgets that fail out-of-memory at native 1024-pixel resolutions, or rely on unconstrained additive RGB residuals that wash out ink contrast and generalize poorly to unseen cameras. We propose **PhysStroke-DSR**, a lightweight (2.17M-parameter), single-pass, mask-free architecture grounded in Retinex image formation. First, a zero-parameter multi-scale illumination prior guides a compact NAF-UNet backbone to predict a bounded multiplicative log-illumination gain field ($\hat{g} \in [-3.0, +3.0]$, permitting up to $20.09\times$ local amplification while keeping black ink anchored at zero). Second, a 0.02M-parameter gradient-gated stroke refiner conditioned on Sobel and Laplacian luminance cues performs bounded local refinement ($\le 0.25$) to harmonize penumbra boundaries. The network is trained end-to-end without masks using a composite Charbonnier, SSIM, FFT, illumination total-variation, and novel `StrokePolarityLoss` objective that penalizes gradient sign inversions along character edges. On SD7K ($1024\times 1024$), PhysStroke-DSR achieves 31.25 dB PSNR and 0.9756 SSIM with $13.5\times$ fewer parameters than FSENet/DocShadow while running in 121.7 ms (1.36 GB VRAM). Trained exclusively on SD7K, it outperforms an identical-capacity baseline in SSIM on 1,144/1,147 (99.74%) documents across SD7K, Kligler, and Jung, improves zero-shot Kligler PSNR by +1.02 dB (+3.15 dB on Kligler test), and reduces zero-shot Tesseract OCR Character Error Rate by 5.82 percentage points ($p = 6.65\times 10^{-4}$). Code and logs are available at https://github.com/cagdaskayalar/PhysStroke-DSR.
 ---
 
 {{< include sections/01_introduction.qmd >}}
@@ -54,24 +53,17 @@ abstract: |
 
 {{< include sections/04_experiments.qmd >}}
 
-# Discussion and Limitations {#sec-discussion}
+{{< include sections/05_discussion.qmd >}}
 
-<!-- STEP D: 500–650 words
-- Why multiplicative log-illumination drives zero-shot generalization & deep hand-shadow removal (+9.46 dB).
-- Transparent limitations: LPIPS trade-off on SD7K (0.0170 vs 0.0221) vs. LPIPS gains on Kligler test & Jung train; single-seed protocol (seed=42); multi-illuminant / glossy cover edge cases; future multi-seed & mobile quantization directions.
--->
-
-[Section 5 draft pending — Step D]
-
-# Conclusion {#sec-conclusion}
-
-<!-- STEP D: 200–250 words -->
-
-[Section 6 draft pending — Step D]
+{{< include sections/06_conclusion.qmd >}}
 
 # Declarations {.unnumbered}
 
-**Data and Code Availability:** The source code, training/evaluation scripts, pre-computed result logs, and figure-generation pipeline are publicly available at [https://github.com/cagdaskayalar/PhysStroke-DSR](https://github.com/cagdaskayalar/PhysStroke-DSR).
+**Data and Code Availability:** The source code, training and evaluation scripts, pre-computed experimental logs, and 300-DPI figure-generation pipeline are publicly available at [https://github.com/cagdaskayalar/PhysStroke-DSR](https://github.com/cagdaskayalar/PhysStroke-DSR). All datasets used in this study (SD7K, Kligler, and Jung) are publicly available academic benchmarks.
+
+**Author Contributions:** Mehmet Çağdaş Kayalarlıoğulları conceived the study, designed the architecture and loss formulation, implemented the software, conducted all experiments and statistical analyses, and wrote the manuscript.
+
+**Funding:** This research received no specific grant from any funding agency in the public, commercial, or not-for-profit sectors.
 
 **Competing Interests:** The author declares no competing financial or non-financial interests.
 
