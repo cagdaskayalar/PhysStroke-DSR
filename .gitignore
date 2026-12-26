@@ -33,3 +33,6 @@ research_plan_files/
 results/runs/*debug*/
 
 paper/_output/
+paper/.quarto/
+paper/**/*.quarto_ipynb
+external/
