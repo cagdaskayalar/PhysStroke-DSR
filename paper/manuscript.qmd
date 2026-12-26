@@ -80,31 +80,9 @@ abstract: |
 
 [Section 2.3 draft pending — Step C]
 
-# Methodology {#sec-method}
+[Section 3: Methodology]
 
-## Problem Formulation and Illumination Prior {#sec-method-physics}
-
-<!-- STEP B: Retinex multiplicative model (Eq. 1), crop-invariant local_max illumination prior (Eq. 2). -->
-
-[Section 3.1 draft pending — Step B]
-
-## PhysStroke-DSR Architecture {#sec-method-arch}
-
-<!-- STEP B: 2.17M NAF-UNet backbone, Black-Safe Log-Illumination Head (Eq. 3: Y_illum = X * exp(g), g in [-3, 3], max 20.1x gain), GatedStrokeRefiner with Sobel/Laplacian cues (Eq. 4–5). -->
-
-[Section 3.2 draft pending — Step B]
-
-## Mask-Free Composite Loss Function {#sec-method-loss}
-
-<!-- STEP B: Charbonnier + SSIM + FFT + StrokePolarityLoss (Eq. 6–8). -->
-
-[Section 3.3 draft pending — Step B]
-
-## Implementation and Training Protocol {#sec-method-impl}
-
-<!-- STEP B: Pure float32, AdamW [@loshchilov2019adamw], cosine schedule [@loshchilov2017sgdr], 50 epochs, batch size 4, seed=42, RTX 5080. -->
-
-[Section 3.4 draft pending — Step B]
+{{< include sections/03_methodology.qmd >}}
 
 # Experiments and Results {#sec-exp}
 
