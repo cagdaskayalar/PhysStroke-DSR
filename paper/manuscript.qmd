@@ -1,0 +1,185 @@
+---
+title: "PhysStroke-DSR: Physics-Guided Illumination and Stroke-Preserving Network for Mask-Free Document Shadow Removal"
+shorttitle: "PhysStroke-DSR"
+author:
+  - name: "Mehmet Çağdaş Kayalarlıoğulları"
+    affiliation: "[Affiliation / Department, University, City, Country]"
+    email: "[y260234042@ogr.ikcu.edu.tr]"
+    orcid: "[0009-0000-2793-7328]"
+    corresponding: true
+date: last-modified
+keywords:
+  - Document shadow removal
+  - Physics-guided deep learning
+  - Illumination estimation
+  - Stroke preservation
+  - Optical character recognition
+  - Lightweight image restoration
+bibliography: references.bib
+csl: styles/ieee.csl
+link-citations: true
+number-sections: true
+crossref:
+  fig-title: "Fig."
+  fig-prefix: "Fig."
+  tbl-title: "Table"
+  tbl-prefix: "Table"
+  eq-prefix: "Eq."
+format:
+  docx:
+    output-file: "PhysStroke-DSR_Manuscript.docx"
+    toc: false
+    number-sections: true
+    fig-dpi: 300
+    highlight-style: github
+  pdf:
+    output-file: "PhysStroke-DSR_Manuscript.pdf"
+    documentclass: article
+    fontsize: 11pt
+    geometry:
+      - margin=1in
+    linestretch: 1.15
+    number-sections: true
+    colorlinks: true
+abstract: |
+  [ABSTRACT PLACEHOLDER — To be finalized in Step D after locking Sections 1–6.
+  Target length: 220–250 words covering: problem statement, physics-guided multiplicative log-illumination formulation + GatedStrokeRefiner + mask-free StrokePolarityLoss, 2.17M parameter budget, SD7K 1024px results (31.25 dB PSNR, 0.9756 SSIM, 759/760 SSIM wins), cross-dataset zero-shot generalization on Kligler (+1.02 dB, 300/300 SSIM wins) and Jung (+0.26 dB, 85/87 SSIM wins), downstream Tesseract OCR CER reduction (-5.82 percentage points on Kligler zero-shot), and real-time 121.7 ms inference at 1024px.]
+---
+
+# Introduction {#sec-intro}
+
+<!-- STEP C: 750–900 words
+- Mobile document digitization & shadow degradation impact on legibility/OCR [@li2023high; @kligler2018document; @smith2007tesseract].
+- Three bottlenecks in existing document shadow removal:
+  1. Mask dependency / brittle two-stage pipelines [@lin2020bedsr; @zhang2023bgshadownet].
+  2. High parameter count & 1024px OOM on high-resolution scans [@li2023high; @guo2023shadowformer].
+  3. Contrast/stroke washout under severe hand shadows where additive RGB residuals fail.
+- Core hypothesis: physics-guided multiplicative log-illumination recovery + gradient-gated stroke refinement + mask-free stroke polarity supervision.
+- Enumerated 4 concrete contributions.
+-->
+
+[Section 1 draft pending — Step C]
+
+# Related Work {#sec-related}
+
+## Physics- and Optimization-Based Document Shadow Removal {#sec-related-physics}
+
+<!-- STEP C: Retinex [@land1971retinex], local/global background estimation [@bako2016removing], iterative illumination [@shah2018iterative], visibility detection [@kligler2018document], water-filling [@jung2018water]. -->
+
+[Section 2.1 draft pending — Step C]
+
+## Deep Learning and Mask-Guided Shadow Removal {#sec-related-deep}
+
+<!-- STEP C: General shadow removal [@hu2019mask; @cun2020dhan; @fu2021aefnet; @zhu2022bmnet; @guo2023shadowformer; @guo2023shadowdiffusion] and document-specific networks [@lin2020bedsr; @zhang2023bgshadownet; @li2023high]. -->
+
+[Section 2.2 draft pending — Step C]
+
+## Lightweight Restoration Backbones and Structural Losses {#sec-related-backbones}
+
+<!-- STEP C: U-Net [@ronneberger2015unet], NAFNet [@chen2022nafnet], Charbonnier [@charbonnier1994two], SSIM [@wang2004ssim], frequency-domain supervision [@cho2021mimo], perceptual evaluation [@zhang2018lpips]. Bridge to Section 3. -->
+
+[Section 2.3 draft pending — Step C]
+
+# Methodology {#sec-method}
+
+## Problem Formulation and Illumination Prior {#sec-method-physics}
+
+<!-- STEP B: Retinex multiplicative model (Eq. 1), crop-invariant local_max illumination prior (Eq. 2). -->
+
+[Section 3.1 draft pending — Step B]
+
+## PhysStroke-DSR Architecture {#sec-method-arch}
+
+<!-- STEP B: 2.17M NAF-UNet backbone, Black-Safe Log-Illumination Head (Eq. 3: Y_illum = X * exp(g), g in [-3, 3], max 20.1x gain), GatedStrokeRefiner with Sobel/Laplacian cues (Eq. 4–5). -->
+
+[Section 3.2 draft pending — Step B]
+
+## Mask-Free Composite Loss Function {#sec-method-loss}
+
+<!-- STEP B: Charbonnier + SSIM + FFT + StrokePolarityLoss (Eq. 6–8). -->
+
+[Section 3.3 draft pending — Step B]
+
+## Implementation and Training Protocol {#sec-method-impl}
+
+<!-- STEP B: Pure float32, AdamW [@loshchilov2019adamw], cosine schedule [@loshchilov2017sgdr], 50 epochs, batch size 4, seed=42, RTX 5080. -->
+
+[Section 3.4 draft pending — Step B]
+
+# Experiments and Results {#sec-exp}
+
+## Datasets, Baselines, and Statistical Protocol {#sec-exp-setup}
+
+<!-- STEP B: SD7K (6478/760), Kligler (272+28=300), Jung (67+20=87); PSNR, SSIM, RMSE, LPIPS [@zhang2018lpips]; paired Wilcoxon signed-rank test [@wilcoxon1945individual] and bootstrap 95% CIs. -->
+
+[Section 4.1 draft pending — Step B]
+
+## Comparison with State-of-the-Art Methods {#sec-exp-sota}
+
+<!-- STEP B: Table 1 (SD7K 1024px SOTA + OOM/512+SR footnotes) + Fig. 4 (@fig-pareto). -->
+
+![Accuracy versus model efficiency Pareto frontier on SD7K (1024px). Methods marked with an asterisk (\*) suffer out-of-memory failures at 1024px and are evaluated via 512px inference plus super-resolution as reported in [@li2023high].](figures/fig4_efficiency_pareto.png){#fig-pareto width=92%}
+
+[Section 4.2 draft & Table 1 pending — Step B]
+
+## Zero-Shot Cross-Dataset Generalization {#sec-exp-zeroshot}
+
+<!-- STEP B: Table 2 (Kligler N=300 & Jung N=87 zero-shot) + Fig. 3 (@fig-ablation-zeroshot). -->
+
+![(a) Validation SSIM progression on SD7K over 50 epochs comparing baseline A0, illumination-field variant A1, and full PhysStroke-DSR (A4). (b) Zero-shot $\Delta$PSNR distributions (A4 minus A0) across Kligler ($N=300$) and Jung ($N=87$).](figures/fig3_ablation_and_zeroshot.png){#fig-ablation-zeroshot width=100%}
+
+[Section 4.3 draft & Table 2 pending — Step B]
+
+## Ablation Study and Illumination Ceiling Analysis {#sec-exp-ablation}
+
+<!-- STEP B: Table 3 (50-epoch A0–A4 + A4_v4_ft reference) + log_gain 1.5 -> 3.0 analysis. -->
+
+[Section 4.4 draft & Table 3 pending — Step B]
+
+## Downstream OCR Readability Evaluation {#sec-exp-ocr}
+
+<!-- STEP B: Table 4 (Tesseract OCR CER/WER on Kligler zero-shot N=97 & SD7K test N=325). -->
+
+[Section 4.5 draft & Table 4 pending — Step B]
+
+## Qualitative Comparison and Physics Interpretability {#sec-exp-qualitative}
+
+<!-- STEP B: Fig. 1 (@fig-qualitative) + Fig. 2 (@fig-physics). -->
+
+![Qualitative shadow removal comparison across SD7K in-domain (`IMG_4866`), Kligler zero-shot (`natiCHW01_03`), and Jung zero-shot (`rect_76`).](figures/fig1_qualitative_comparison.jpg){#fig-qualitative width=100%}
+
+![Physics interpretability visualization of learned multiplicative illumination gain $\exp(\hat{g})$ and stroke gate masks on SD7K (`IMG_4866`) and Kligler zero-shot (`natiCHW01_03`) without any shadow-mask supervision.](figures/fig2_physics_interpretability.jpg){#fig-physics width=100%}
+
+[Section 4.6 draft pending — Step B]
+
+## Computational Efficiency and Memory Footprint {#sec-exp-efficiency}
+
+<!-- STEP B: Table 5 (Params, 512px ms, 1024px ms, Peak VRAM 1024px on RTX 5080). -->
+
+[Section 4.7 draft & Table 5 pending — Step B]
+
+# Discussion and Limitations {#sec-discussion}
+
+<!-- STEP D: 500–650 words
+- Why multiplicative log-illumination drives zero-shot generalization & deep hand-shadow removal (+9.46 dB).
+- Transparent limitations: LPIPS trade-off on SD7K (0.0170 vs 0.0221) vs. LPIPS gains on Kligler test & Jung train; single-seed protocol (seed=42); multi-illuminant / glossy cover edge cases; future multi-seed & mobile quantization directions.
+-->
+
+[Section 5 draft pending — Step D]
+
+# Conclusion {#sec-conclusion}
+
+<!-- STEP D: 200–250 words -->
+
+[Section 6 draft pending — Step D]
+
+# Declarations {.unnumbered}
+
+**Data and Code Availability:** The source code, training/evaluation scripts, pre-computed result logs, and figure-generation pipeline are publicly available at [https://github.com/cagdaskayalar/PhysStroke-DSR](https://github.com/cagdaskayalar/PhysStroke-DSR).
+
+**Competing Interests:** The author declares no competing financial or non-financial interests.
+
+# References {.unnumbered}
+
+::: {#refs}
+:::

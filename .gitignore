@@ -31,3 +31,5 @@ Thumbs.db
 research_plan.html
 research_plan_files/
 results/runs/*debug*/
+
+paper/_output/
