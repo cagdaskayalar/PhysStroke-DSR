@@ -1,0 +1,277 @@
+{
+  "cluster_mode": "phash",
+  "phash_thr": 8,
+  "min_clusters": 8,
+  "engines": {
+    "easyocr": {
+      "n_pages": 238,
+      "c_used": 19,
+      "c_fname": 20,
+      "c_phash": 19,
+      "descriptive_only": false,
+      "metrics": {
+        "cer": {
+          "means": {
+            "Input": 0.23188218040842534,
+            "FSENet": 0.24489028188631706,
+            "A0_ssim": 0.22995519936915512,
+            "A1": 0.2297989760011855,
+            "A4": 0.22944058478212503
+          },
+          "comparisons": {
+            "A1_minus_A0_ssim": {
+              "delta": -0.00015622336796961925,
+              "ci95_2level": [
+                -0.00831099032106739,
+                0.008420495258390363
+              ],
+              "p_2level": 0.9674,
+              "status": "inferential"
+            },
+            "A4_minus_A1": {
+              "delta": -0.00035839121906041727,
+              "ci95_2level": [
+                -0.010820418614558574,
+                0.01004019388543115
+              ],
+              "p_2level": 0.9226,
+              "status": "inferential"
+            },
+            "A4_minus_A0_ssim": {
+              "delta": -0.0005146145870300369,
+              "ci95_2level": [
+                -0.008171158035878407,
+                0.007221362989940162
+              ],
+              "p_2level": 0.8934,
+              "status": "inferential"
+            },
+            "A4_minus_FSENet": {
+              "delta": -0.015449697104192016,
+              "ci95_2level": [
+                -0.03586743490449778,
+                0.004948984747384718
+              ],
+              "p_2level": 0.144,
+              "status": "inferential"
+            },
+            "A1_minus_FSENet": {
+              "delta": -0.015091305885131596,
+              "ci95_2level": [
+                -0.03692403292358412,
+                0.007885037201909499
+              ],
+              "p_2level": 0.2072,
+              "status": "inferential"
+            },
+            "A0_ssim_minus_FSENet": {
+              "delta": -0.01493508251716198,
+              "ci95_2level": [
+                -0.03676098417991692,
+                0.006764714186237288
+              ],
+              "p_2level": 0.188,
+              "status": "inferential"
+            },
+            "A4_minus_Input": {
+              "delta": -0.0024415956263002855,
+              "ci95_2level": [
+                -0.01840432758067238,
+                0.014590346643085542
+              ],
+              "p_2level": 0.798,
+              "status": "inferential"
+            },
+            "A1_minus_Input": {
+              "delta": -0.0020832044072398655,
+              "ci95_2level": [
+                -0.018453961143230526,
+                0.017292410596304004
+              ],
+              "p_2level": 0.8224,
+              "status": "inferential"
+            }
+          }
+        },
+        "wer": {
+          "means": {
+            "Input": 0.5484737469667655,
+            "FSENet": 0.5761002238263638,
+            "A0_ssim": 0.5465805604568894,
+            "A1": 0.5502378991637799,
+            "A4": 0.5524850615617682
+          },
+          "comparisons": {
+            "A1_minus_A0_ssim": {
+              "delta": 0.0036573387068904854,
+              "ci95_2level": [
+                -0.012948093426941533,
+                0.022521128888415756
+              ],
+              "p_2level": 0.6732,
+              "status": "inferential"
+            },
+            "A4_minus_A1": {
+              "delta": 0.0022471623979882106,
+              "ci95_2level": [
+                -0.014412475606021,
+                0.022069514442408115
+              ],
+              "p_2level": 0.8288,
+              "status": "inferential"
+            },
+            "A4_minus_A0_ssim": {
+              "delta": 0.0059045011048786955,
+              "ci95_2level": [
+                -0.007483393344598083,
+                0.021618023372138886
+              ],
+              "p_2level": 0.3742,
+              "status": "inferential"
+            },
+            "A4_minus_FSENet": {
+              "delta": -0.023615162264595653,
+              "ci95_2level": [
+                -0.052352329203295106,
+                0.009955329131450474
+              ],
+              "p_2level": 0.158,
+              "status": "inferential"
+            },
+            "A1_minus_FSENet": {
+              "delta": -0.025862324662583862,
+              "ci95_2level": [
+                -0.05557688109609977,
+                0.007232554288838484
+              ],
+              "p_2level": 0.1198,
+              "status": "inferential"
+            },
+            "A0_ssim_minus_FSENet": {
+              "delta": -0.029519663369474345,
+              "ci95_2level": [
+                -0.0566518447848715,
+                -1.1006346941317973e-05
+              ],
+              "p_2level": 0.05,
+              "status": "inferential"
+            },
+            "A4_minus_Input": {
+              "delta": 0.0040113145950025795,
+              "ci95_2level": [
+                -0.021585218600036014,
+                0.03487491567070736
+              ],
+              "p_2level": 0.7778,
+              "status": "inferential"
+            },
+            "A1_minus_Input": {
+              "delta": 0.0017641521970143687,
+              "ci95_2level": [
+                -0.02438752462034699,
+                0.03149835780581102
+              ],
+              "p_2level": 0.8894,
+              "status": "inferential"
+            }
+          }
+        }
+      }
+    },
+    "tesseract": {
+      "n_pages": 97,
+      "c_used": 7,
+      "c_fname": 8,
+      "c_phash": 7,
+      "descriptive_only": true,
+      "metrics": {
+        "cer": {
+          "means": {
+            "Input": 0.7669981773054518,
+            "FSENet": 0.37312116056801586,
+            "A0_ssim": 0.41886430360513244,
+            "A1": 0.41055392016116643,
+            "A4": 0.4097639371300194
+          },
+          "comparisons": {
+            "A1_minus_A0_ssim": {
+              "delta": -0.008310383443965987,
+              "status": "descriptive_only"
+            },
+            "A4_minus_A1": {
+              "delta": -0.0007899830311471152,
+              "status": "descriptive_only"
+            },
+            "A4_minus_A0_ssim": {
+              "delta": -0.009100366475113102,
+              "status": "descriptive_only"
+            },
+            "A4_minus_FSENet": {
+              "delta": 0.03664277656200349,
+              "status": "descriptive_only"
+            },
+            "A1_minus_FSENet": {
+              "delta": 0.0374327595931506,
+              "status": "descriptive_only"
+            },
+            "A0_ssim_minus_FSENet": {
+              "delta": 0.04574314303711659,
+              "status": "descriptive_only"
+            },
+            "A4_minus_Input": {
+              "delta": -0.35723424017543254,
+              "status": "descriptive_only"
+            },
+            "A1_minus_Input": {
+              "delta": -0.3564442571442854,
+              "status": "descriptive_only"
+            }
+          }
+        },
+        "wer": {
+          "means": {
+            "Input": 0.8620552711174132,
+            "FSENet": 0.5739747178554796,
+            "A0_ssim": 0.6264317659815271,
+            "A1": 0.6142371266639706,
+            "A4": 0.6117810214168655
+          },
+          "comparisons": {
+            "A1_minus_A0_ssim": {
+              "delta": -0.012194639317556606,
+              "status": "descriptive_only"
+            },
+            "A4_minus_A1": {
+              "delta": -0.002456105247105009,
+              "status": "descriptive_only"
+            },
+            "A4_minus_A0_ssim": {
+              "delta": -0.014650744564661618,
+              "status": "descriptive_only"
+            },
+            "A4_minus_FSENet": {
+              "delta": 0.037806303561385875,
+              "status": "descriptive_only"
+            },
+            "A1_minus_FSENet": {
+              "delta": 0.040262408808490885,
+              "status": "descriptive_only"
+            },
+            "A0_ssim_minus_FSENet": {
+              "delta": 0.05245704812604749,
+              "status": "descriptive_only"
+            },
+            "A4_minus_Input": {
+              "delta": -0.2502742497005477,
+              "status": "descriptive_only"
+            },
+            "A1_minus_Input": {
+              "delta": -0.24781814445344263,
+              "status": "descriptive_only"
+            }
+          }
+        }
+      }
+    }
+  }
+}
