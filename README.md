@@ -92,10 +92,10 @@ Large per-page `.npz` caches are excluded from this repository. Run script `17` 
 
 ```powershell
 # Unified 15-run last.pt evaluation across SD7K, Kligler, and Jung
-python scripts/15_eval_unified_lastpt.py
+python scripts/15_eval_unified_lastpt.py --fsenet-weight external/DocShadow-SD7K/weights/SD7K.pth
 
 # Epoch audit, stroke-edge gradient metrics, and 3-model OCR evaluation
-python scripts/16_eval_a1_ocr_and_clustered_fsenet.py
+python scripts/16_eval_a1_ocr_and_clustered_fsenet.py --fsenet-weight external/DocShadow-SD7K/weights/SD7K.pth
 
 # Step A: Generate per-page/per-seed .npz caches + run pHash (τ = 8) two-level bootstrap
 python scripts/17_cache_and_2level_bootstrap.py --fsenet-weight external/DocShadow-SD7K/weights/SD7K.pth
@@ -107,8 +107,11 @@ python scripts/17_cache_and_2level_bootstrap.py `
   --phash-thr 8 `
   --out results/eval_final_lastpt/two_level_bootstrap_phash8.json
 
-# Two-level OCR bootstrap on Kligler train
-python scripts/18_eval_ocr_2level_train.py
+# Two-level OCR bootstrap on Kligler train (builds cache_ocr_kligler_train.npz; add --analyze-only for fast re-runs)
+python scripts/18_eval_ocr_2level_train.py `
+  --fsenet-weight external/DocShadow-SD7K/weights/SD7K.pth `
+  --cluster-mode phash `
+  --phash-thr 8
 ```
 
 ### 4. Regenerate Manuscript Figures (`10_generate_paper_assets.py`)
