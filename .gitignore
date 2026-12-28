@@ -13,6 +13,7 @@ checkpoints/
 results/**
 !results/**/
 !results/**/*.csv
+!results/eval_*_lastpt/*.json
 *.pt
 *.pth
 *.ckpt

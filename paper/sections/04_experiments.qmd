@@ -2,7 +2,7 @@
 
 ## Experimental Setup and Evaluation Protocol {#sec-exp-setup}
 
-All experiments were executed in PyTorch (`float32`, CUDA) on a single NVIDIA RTX 5080 GPU. For fair comparison with the official **FSENet / DocShadow** weights (`SD7K.pth`, $29.40\text{M}$ parameters) [@li2023high], we verified input/output conventions directly on SD7K `test` ($N=760$): standard `[0, 1]` RGB normalization reproduces the literature's grayscale Gaussian $11\times 11$ SSIM (`gr_g11 = 0.9681`, matching the reported $0.97$ rounding), whereas BGR channel ordering degrades PSNR by $-0.82\text{ dB}$ and $[-1, 1]$ scaling collapses output quality to $11.70\text{ dB}$. All models were therefore evaluated under identical `[0, 1]` RGB I/O, reflect padding to multiples of 32, and exact cropping back to $(H, W)$. Unless explicitly noted as a single-seed ablation (`A0`, `A2`, `A3`, `A4-FT` at `seed=42`), all metrics report 5-seed (`7, 42, 123, 999, 2026`) **final-epoch (`last.pt`, epoch 50)** results under two-level `pHash` ($\tau=8$) cluster $\times$ seed bootstrap ($B=10{,}000$, Holm--Bonferroni $m=4$ over splits with $C \ge 8$).
+All experiments were executed in PyTorch (`float32`, CUDA) on a single NVIDIA RTX 5080 GPU. For fair comparison with the official **FSENet / DocShadow** weights (`SD7K.pth`, $29.40\text{M}$ parameters) [@li2023high], we verified input/output conventions directly: on SD7K `test` ($N=760$), standard `[0, 1]` RGB normalization reproduces the literature's grayscale Gaussian $11\times 11$ SSIM (`gr_g11 = 0.9681`, matching the reported $0.97$ rounding), while channel-order and range sensitivity checks on Kligler `test` ($N=28$) confirm that BGR channel ordering degrades PSNR by $-0.82\text{ dB}$ and $[-1, 1]$ scaling collapses output quality to $11.70\text{ dB}$. All models were therefore evaluated under identical `[0, 1]` RGB I/O: compact variants receive reflect-padded inputs (multiples of 16) from the data loader; FSENet inputs are cropped to $(H, W)$ and reflect-padded to multiples of 32; all outputs are cropped to $(H, W)$. Unless explicitly noted as a single-seed ablation (`A0`, `A2`, `A3`, `A4-FT` at `seed=42`), all metrics report 5-seed (`7, 42, 123, 999, 2026`) **final-epoch (`last.pt`, epoch 50)** results under two-level `pHash` ($\tau=8$) cluster $\times$ seed bootstrap ($B=10{,}000$, Holm--Bonferroni $m=4$ over splits with $C \ge 8$).
 
 ## In-Domain SD7K Benchmark and Computational Efficiency {#sec-exp-sd7k}
 
@@ -30,17 +30,17 @@ In terms of runtime, `A1` adds negligible cost over `A0_ssim` ($94.64$ vs. $94.4
 
 | Variant | SD7K PSNR (`s42` / 5-seed) | SD7K SSIM (`s42` / 5-seed) | SD7K RMSE (`s42` / 5-seed) | SD7K LP-Alex (`s42` / 5-seed) |
 | :--- | :---: | :---: | :---: | :---: |
-| `A0` (Additive, Charb only) | 30.89 / --- | 0.9711 / --- | 7.59 / --- | 0.0235 / --- |
+| `A0` (Additive, Charb only) | 31.23 / --- | 0.9711 / --- | 7.25 / --- | --- / --- |
 | `A0_ssim` (Additive, +SSIM) | 31.28 / 31.31 ± 0.02 | 0.9752 / 0.9754 ± 0.0002 | 7.21 / 7.18 ± 0.02 | 0.0207 / 0.0210 ± 0.0002 |
-| `A1` (+Prior + Mult. Head + TV) | 31.32 / 31.24 ± 0.24 | 0.9746 / 0.9747 ± 0.0002 | 7.18 / 7.25 ± 0.19 | 0.0214 / 0.0215 ± 0.0003 |
-| `A2` (`A1` + GatedStrokeRefiner) | 31.06 / --- | 0.9750 / --- | 7.38 / --- | 0.0232 / --- |
-| `A3` (`A2` + FFT loss) | 31.08 / --- | 0.9751 / --- | 7.37 / --- | 0.0231 / --- |
-| `A4` (`A3` + StrokePolarityLoss) | 31.25 / 31.33 ± 0.09 | 0.9756 / 0.9756 ± 0.0001 | 7.23 / 7.17 ± 0.06 | 0.0221 / 0.0219 ± 0.0004 |
+| `A1` (+Prior + Mult. Head + TV) | 31.31 / 31.24 ± 0.24 | 0.9746 / 0.9747 ± 0.0002 | 7.19 / 7.25 ± 0.19 | 0.0219 / 0.0215 ± 0.0003 |
+| `A2` (`A1` + GatedStrokeRefiner) | 31.04 / --- | 0.9753 / --- | 7.38 / --- | --- / --- |
+| `A3` (`A2` + FFT loss) | 31.04 / --- | 0.9753 / --- | 7.39 / --- | --- / --- |
+| `A4` (`A3` + StrokePolarityLoss) | 31.25 / 31.33 ± 0.09 | 0.9756 / 0.9756 ± 0.0001 | 7.22 / 7.17 ± 0.06 | 0.0221 / 0.0219 ± 0.0004 |
 | `A4-FT` (`A4` + 512px fine-tune) | 31.38 / --- | 0.9756 / --- | 7.14 / --- | 0.0213 / --- |
 
-: Controlled ablation on SD7K `test`. Single-seed (`seed=42`) intermediate steps (`A0`, `A2`, `A3`, `A4-FT`) are shown alongside 5-seed `last.pt` means for the three multi-seed variants (`A0_ssim`, `A1`, `A4`). {#tbl-ablation}
+: Controlled ablation on SD7K `test` at epoch 50 (`last.pt`). Single-seed (`seed=42`) intermediate steps (`A0`, `A2`, `A3` from epoch-50 `history.csv`, where LPIPS is not logged; `A4-FT` from standalone $512\text{px}$ fine-tuning evaluation) are shown alongside epoch-50 `last.pt` `seed=42` and 5-seed means for the three core variants (`A0_ssim`, `A1`, `A4`). {#tbl-ablation}
 
-Adding SSIM supervision (`A0` $\to$ `A0_ssim`) lifts `seed=42` SD7K PSNR by $+0.39\text{ dB}$ and SSIM by $+0.0041$, making `A0_ssim` the strict matched-loss baseline for isolating physics-guided modeling. At `seed=42`, introducing the refiner alone (`A2`) or refiner plus FFT (`A3`) slightly raises SSIM ($0.9746 \to 0.9751$) while dipping PSNR ($-0.24\text{ dB}$), and adding `StrokePolarityLoss` (`A4`) restores PSNR and reaches the highest SSIM ($0.9756$). Because `A2` and `A3` were evaluated at a single seed only, our multi-seed inferential claims below strictly attribute `A4 − A1` to the joint **Stage-2 package**. Qualitative outputs and Stage-1 illumination-field interpretability are illustrated in @fig-qual and @fig-phys.
+Adding SSIM supervision (`A0` $\to$ `A0_ssim`) lifts `seed=42` epoch-50 SD7K SSIM by $+0.0041$ ($0.9711 \to 0.9752$) alongside a modest $+0.05\text{ dB}$ PSNR gain ($31.23 \to 31.28\text{ dB}$), making `A0_ssim` the strict matched-loss baseline for isolating physics-guided modeling. At `seed=42` (epoch 50), introducing the refiner alone (`A2`) or refiner plus FFT (`A3`) raises SSIM ($0.9746 \to 0.9753$) while dipping PSNR ($-0.27\text{ dB}$, $31.31 \to 31.04\text{ dB}$), and adding `StrokePolarityLoss` (`A4`) recovers PSNR ($+0.21\text{ dB}$ to $31.25\text{ dB}$) and reaches the highest SSIM ($0.9756$). Because `A2` and `A3` were evaluated at a single seed only, our multi-seed inferential claims below strictly attribute `A4 − A1` to the joint **Stage-2 package**. Qualitative outputs and Stage-1 illumination-field interpretability are illustrated in @fig-qual and @fig-phys.
 
 ![Qualitative visual comparison on challenging real-world document shadows across SD7K, Kligler, and Jung.](figures/fig1_qualitative_comparison.png){#fig-qual width=96%}
 

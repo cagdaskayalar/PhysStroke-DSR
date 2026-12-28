@@ -28,7 +28,7 @@ Rather than predicting an unconstrained additive residual, the Stage-1 head pred
 
 $$\hat{g} = 3.0 \tanh(\hat{r}) \in [-3.0, +3.0]$$ {#eq-loggain}
 
-$$Y_{\text{illum}} = \text{clip}\big(X \odot \exp(\hat{g}), 0, 1\big)$$ {#eq-stage1}
+$$Y_{\text{illum}} = X \odot \exp(\hat{g}) \quad (\text{clamped to } [0, 1] \text{ at inference})$$ {#eq-stage1}
 
 This multiplicative formulation satisfies two physical properties: (i) the upper bound $\exp(+3.0) \approx 20.09\times$ permits strong recovery of deep cast shadows while preventing numerical overflow, and (ii) pure black ink pixels ($X \approx 0$) remain anchored near zero regardless of the predicted illumination gain.
 
@@ -36,7 +36,7 @@ This multiplicative formulation satisfies two physical properties: (i) the upper
 
 Purely multiplicative correction can leave subtle residual color casts or penumbra transitions. Stage 2 appends a lightweight `GatedStrokeRefiner` ($0.02\text{M}$ parameters, raising total capacity to $2.17\text{M}$): a fixed differentiable `HighFreqStrokeCue` module converts $Y_{\text{illum}}$ to luminance $I = 0.299 R + 0.587 G + 0.114 B$ and extracts three signed $3\times 3$ high-frequency responses (Sobel $x$, Sobel $y$, and Laplacian, `padding=1`). Concatenating $Y_{\text{illum}}$ with these three cues (6 channels) feeds a $3\times 3$ stem convolution ($C_0 = 32$) followed by two sequential `NAFBlock(32)` layers, which branch into a $3\times 3$ spatial sigmoid gate head $M_{\text{gate}} \in (0, 1)^{1\times H\times W}$ and a zero-initialized $3\times 3$ residual head $\Delta_{\text{ref}} = 0.25 \tanh(\cdot) \in [-0.25, +0.25]^{3\times H\times W}$:
 
-$$\hat{Y} = \text{clip}\big(Y_{\text{illum}} + M_{\text{gate}} \odot \Delta_{\text{ref}}, 0, 1\big)$$ {#eq-stage2}
+$$\hat{Y} = Y_{\text{illum}} + M_{\text{gate}} \odot \Delta_{\text{ref}} \quad (\text{clamped to } [0, 1] \text{ at inference})$$ {#eq-stage2}
 
 Because our multi-seed evaluation compares `A1` directly against `A4` (which jointly introduces `GatedStrokeRefiner`, FFT loss, and `StrokePolarityLoss`), we refer to the combined difference `A4 − A1` throughout this work as the **Stage-2 package** rather than attributing its effects to the refiner layer alone (@tbl-arch).
 
@@ -93,7 +93,7 @@ This audit uncovered two critical properties: (i) SD7K `test`'s $760$ pages orig
 
 ### Optimization and `last.pt` Primary Protocol
 
-All 15 multi-seed runs (`A0_ssim`, `A1`, `A4` $\times$ seeds `7, 42, 123, 999, 2026`) were trained identically for 50 epochs on $256\times 256$ random crops (batch size 4, `grad_accum_steps=1`, AdamW [@loshchilov2019adamw] with weight decay $10^{-4}$, gradient clipping at norm $1.0$, cosine annealing [@loshchilov2017sgdr] from $3\times 10^{-4}$ to $10^{-6}$, horizontal/vertical flips and $90^\circ$ rotations). During unified full-resolution evaluation (`scripts/15_eval_unified_lastpt.py`), inputs are reflect-padded to multiples of 32 (satisfying both our 3-downsampling-stage NAF-UNet and the FSENet baseline) and cropped back to the exact original dimensions $(H, W)$.
+All 15 multi-seed runs (`A0_ssim`, `A1`, `A4` $\times$ seeds `7, 42, 123, 999, 2026`) were trained identically for 50 epochs on $256\times 256$ random crops (batch size 4, `grad_accum_steps=1`, AdamW [@loshchilov2019adamw] with weight decay $10^{-4}$, gradient clipping at norm $1.0$, cosine annealing [@loshchilov2017sgdr] from $3\times 10^{-4}$ to $10^{-6}$, horizontal/vertical flips and $90^\circ$ rotations). During unified full-resolution evaluation (`scripts/15_eval_unified_lastpt.py`), compact variants receive reflect-padded inputs (multiples of 16) from the data loader; FSENet inputs are cropped to $(H, W)$ and reflect-padded to multiples of 32; all outputs are cropped to $(H, W)$.
 
 Because SD7K provides no separate validation split outside `test`, selecting `best.pt` by peak `test` PSNR risks optimistic checkpoint bias. We therefore adopt the **final-epoch checkpoint (`last.pt`, epoch 50)** as our primary protocol across all 15 runs, eliminating test-set checkpoint selection entirely. As audited in @tbl-epoch-audit, 12 of 15 runs achieve their peak validation PSNR at epoch 50 anyway; in the three remaining runs (`A1_seed123`, `A1_seed999`, `A4_seed7`), epoch-50 `val_ssim` still reached its run maximum while `val_psnr` differed by only $0.01$--$0.13\text{ dB}$ from the earlier peak (`A1_seed123` settled into a $\sim 0.5\text{ dB}$ lower basin already by epoch 40: `30.81`, `30.90`, and `30.81 dB` at epochs 40, 45, and 50).
 

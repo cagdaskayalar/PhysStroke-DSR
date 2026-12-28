@@ -29,7 +29,7 @@ Rather than relying on single-seed test-set checkpoint selection, this repositor
 | Model | Params | GFLOPs (1024px) | Latency (1024px) | PSNR (dB) ↑ | SSIM (`sk_def`) ↑ | SSIM (`gr_g11`) ↑ | LPIPS-Alex ↓ | LPIPS-VGG ↓ |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | FSENet/DocShadow | 29.40M | 160.03 | 48.40 ms | 29.26 | 0.9583 | 0.9681 | 0.0588 | 0.1350 |
-| `A0_ssim` (U-Net baseline) | 2.15M | 246.73 | 94.47 ms | 31.31 ± 0.02 | 0.9754 | 0.9811 | 0.0210 | 0.0864 |
+| `A0_ssim` (U-Net baseline) | 2.15M | 244.91 | 94.47 ms | 31.31 ± 0.02 | 0.9754 | 0.9811 | 0.0210 | 0.0864 |
 | `A1` (Stage-1 operating point) | 2.15M | 246.73 | 94.64 ms | 31.24 ± 0.24 | 0.9747 | 0.9808 | 0.0215 | 0.0880 |
 | **`A4` (Full PhysStroke-DSR)** | **2.17M** | **281.01** | **121.73 ms** | **31.33 ± 0.09** | **0.9756** | **0.9817** | **0.0219** | **0.0958** |
 
@@ -43,15 +43,16 @@ Rather than relying on single-seed test-set checkpoint selection, this repositor
 
 ```text
 PhysStroke-DSR/
-├── configs/                # Training and ablation YAML configurations
+├── configs/                # Training and ablation YAML configurations (base_sd7k.yaml: 50 ep, 5 seeds)
 ├── src/                    # Model architectures, physics illumination module, losses, datasets
-├── scripts/                # Training, evaluation, two-level bootstrap, and figure scripts
+├── scripts/                # End-to-end pipeline: 02 -> 15 -> 16 -> 17 -> 18 -> 10
+│   ├── 02_train.py                       # Train A0_ssim, A1, A4 across 5 seeds
 │   ├── 10_generate_paper_assets.py       # Regenerates Figs. 3–6 (300 DPI) from JSON summaries
 │   ├── 15_eval_unified_lastpt.py         # Unified 15-run last.pt evaluation
 │   ├── 16_eval_a1_ocr_and_clustered_fsenet.py
-│   ├── 17_cache_and_2level_bootstrap.py  # GT pHash (τ = 8) audit & two-level bootstrap
+│   ├── 17_cache_and_2level_bootstrap.py  # Build .npz caches, GT pHash (τ = 8) audit & 2-level bootstrap
 │   └── 18_eval_ocr_2level_train.py       # Two-level OCR bootstrap on Kligler train
-├── results/                # JSON evaluation summaries (large .npz caches & weights excluded)
+├── results/                # Tracked final JSON summaries (large .npz caches & weights excluded)
 ├── paper/                  # Quarto manuscript source (.qmd), IEEE CSL, BibTeX, 300-DPI figures
 │   ├── manuscript.qmd
 │   ├── sections/           # 01_introduction.qmd ... 06_conclusion.qmd
@@ -62,9 +63,9 @@ PhysStroke-DSR/
 └── LICENSE
 ```
 
-## Quick Start & Reproduction
+## Quick Start & Full Reproduction (`02 → 15 → 16 → 17 → 18 → 10`)
 
-### 1. Environment Setup
+### 1. Environment & External Baseline Weights
 
 ```powershell
 python -m venv .venv
@@ -72,23 +73,53 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-### 2. Re-run Two-Level pHash Bootstrap (from Cached Metrics)
+Download the public benchmark datasets (`SD7K`, `Kligler`, `Jung`) into `data/` (pre-resized SD7K `1024px` cache under `data/sd7k_1024/` via `scripts/01b_prepare_cache.py`).  
+For the FSENet/DocShadow baseline, clone the official [DocShadow-SD7K](https://github.com/CXH-Research/DocShadow-SD7K) repository under `external/DocShadow-SD7K/` and place the official pretrained weight file at `external/DocShadow-SD7K/weights/SD7K.pth`.
+
+### 2. Train All 15 Primary Runs (`02_train.py`)
 
 ```powershell
+foreach ($abl in @("A0_ssim", "A1", "A4")) {
+  foreach ($s in @(7, 42, 123, 999, 2026)) {
+    python scripts/02_train.py --config configs/base_sd7k.yaml --ablation $abl --seed $s --data-dir data/sd7k_1024
+  }
+}
+```
+
+### 3. Unified `last.pt` Evaluation & Two-Level Bootstrap (`15 → 16 → 17 → 18`)
+
+Large per-page `.npz` caches are excluded from this repository. Run script `17` **without** `--analyze-only` first to build `results/cache_lastpt_npz/cache_*.npz`, then re-run with `--analyze-only` for fast bootstrap recomputation:
+
+```powershell
+# Unified 15-run last.pt evaluation across SD7K, Kligler, and Jung
+python scripts/15_eval_unified_lastpt.py
+
+# Epoch audit, stroke-edge gradient metrics, and 3-model OCR evaluation
+python scripts/16_eval_a1_ocr_and_clustered_fsenet.py
+
+# Step A: Generate per-page/per-seed .npz caches + run pHash (τ = 8) two-level bootstrap
+python scripts/17_cache_and_2level_bootstrap.py --fsenet-weight external/DocShadow-SD7K/weights/SD7K.pth
+
+# Step B (optional): Fast re-analysis directly from generated .npz caches
 python scripts/17_cache_and_2level_bootstrap.py `
   --analyze-only `
   --cluster-mode phash `
   --phash-thr 8 `
   --out results/eval_final_lastpt/two_level_bootstrap_phash8.json
+
+# Two-level OCR bootstrap on Kligler train
+python scripts/18_eval_ocr_2level_train.py
 ```
 
-### 3. Regenerate Manuscript Figures (`Figs. 3–6`, 300 DPI)
+### 4. Regenerate Manuscript Figures (`10_generate_paper_assets.py`)
+
+Works immediately from the tracked JSON summaries in `results/eval_unified_lastpt/` and `results/eval_final_lastpt/`:
 
 ```powershell
 python scripts/10_generate_paper_assets.py
 ```
 
-### 4. Build the Manuscript (`.docx`)
+### 5. Build the Manuscript (`.docx`)
 
 Requires [Quarto](https://quarto.org/) (`>= 1.4`).
 
