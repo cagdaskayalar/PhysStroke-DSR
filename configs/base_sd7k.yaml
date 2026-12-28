@@ -1,7 +1,7 @@
 # PhysStroke-DSR — RTX 5080 (16 GB VRAM) Base Configuration
 experiment:
   name: "A4_PhysStroke_DSR_full"
-  seeds: [42, 123, 2026]
+  seeds: [7, 42, 123, 999, 2026]
   output_dir: "results/runs"
   checkpoint_dir: "checkpoints"
 
@@ -36,7 +36,7 @@ loss:
   stroke_pol_weight: 0.10     # A4: Mask-free signed stroke-polarity loss
 
 train:
-  epochs: 120
+  epochs: 50
   batch_size: 4
   grad_accum_steps: 1
   optimizer: "adamw"

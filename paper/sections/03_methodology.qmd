@@ -14,11 +14,11 @@ Recovering $R$ from $X$ requires estimating a spatially smooth inverse-illuminat
 
 ### Zero-Parameter Multi-Scale Illumination Prior (`MultiScaleIllumPrior`)
 
-Before feature encoding, we compute a lightweight, parameter-free illumination prior directly from the RGB input $X$. We first convert $X$ to luminance $I = 0.299 R + 0.587 G + 0.114 B$. Because document text consists of narrow dark strokes embedded in a bright paper substrate, local bright envelopes approximate the incident illumination field. We extract morphological-style bright envelopes at three receptive-field scales $k \in \{15, 31, 63\}$ via max-pooling followed by average smoothing:
+Before feature encoding, we compute a lightweight, parameter-free 3-channel illumination ratio prior directly from the RGB input $X \in [0, 1]^{3\times H\times W}$. We first downsample $X$ by a factor of $4$ via average pooling ($X_{\downarrow 4} = \text{AvgPool}_{4\times 4,\, s=4}(X)$), apply two multi-scale average-pooling background estimators with kernel sizes $k \in \{5, 9\}$ (stride $1$, padding $2$ and $4$), average the two scales, and bilinearly upsample back to $(H, W)$:
 
-$$E_k(I) = \text{AvgPool}_k\big(\text{MaxPool}_k(I)\big)$$ {#eq-envelope}
+$$B(X) = \text{Upsample}_{\text{bilinear}}\!\left(\tfrac{1}{2}\Big(\text{AvgPool}_5(X_{\downarrow 4}) + \text{AvgPool}_9(X_{\downarrow 4})\Big)\right)$$ {#eq-envelope}
 
-Concatenating the three envelopes with the normalized local shading ratio $S(I) = \text{clip}(I / (E_{31}(I) + \epsilon), 0, 1)$ yields a 4-channel illumination prior $P_{\text{illum}} \in \mathbb{R}^{4\times H\times W}$ that is concatenated with the RGB input (7 input channels total) without adding learnable parameters.
+Normalizing each RGB channel by its spatial maximum (clamped at $10^{-3}$) yields the bounded 3-channel illumination ratio prior $P_{\text{illum}} = \text{clip}\big(B(X) / \max(\max_{h,w} B(X), 10^{-3}),\; 0.05,\; 1.0\big) \in \mathbb{R}^{3\times H\times W}$, which is concatenated with $X$ along the channel axis (**6 input channels** total for `A1`--`A4`, versus 3 RGB channels for `A0`/`A0_ssim`) without adding learnable parameters.
 
 ### Stage 1: Compact NAF-UNet and Bounded Multiplicative Gain Head (`A1`)
 
@@ -34,7 +34,7 @@ This multiplicative formulation satisfies two physical properties: (i) the upper
 
 ### Stage 2: Gradient-Gated Structural Refinement Package (`A4`)
 
-Purely multiplicative correction can leave subtle residual color casts or penumbra transitions. Stage 2 appends a lightweight `GatedStrokeRefiner` ($0.02\text{M}$ parameters, raising total capacity to $2.17\text{M}$) that inspects $Y_{\text{illum}}$ alongside fixed Sobel gradient magnitude $|\nabla Y_{\text{illum}}|$ and Laplacian $|\Delta Y_{\text{illum}}|$ luminance cues. Two depthwise-separable convolutional layers predict a bounded local residual $\Delta_{\text{ref}} = 0.25 \tanh(\cdot)$ and a spatial sigmoid gate $M_{\text{gate}} \in (0, 1)$:
+Purely multiplicative correction can leave subtle residual color casts or penumbra transitions. Stage 2 appends a lightweight `GatedStrokeRefiner` ($0.02\text{M}$ parameters, raising total capacity to $2.17\text{M}$): a fixed differentiable `HighFreqStrokeCue` module converts $Y_{\text{illum}}$ to luminance $I = 0.299 R + 0.587 G + 0.114 B$ and extracts three signed $3\times 3$ high-frequency responses (Sobel $x$, Sobel $y$, and Laplacian, `padding=1`). Concatenating $Y_{\text{illum}}$ with these three cues (6 channels) feeds a $3\times 3$ stem convolution ($C_0 = 32$) followed by two sequential `NAFBlock(32)` layers, which branch into a $3\times 3$ spatial sigmoid gate head $M_{\text{gate}} \in (0, 1)^{1\times H\times W}$ and a zero-initialized $3\times 3$ residual head $\Delta_{\text{ref}} = 0.25 \tanh(\cdot) \in [-0.25, +0.25]^{3\times H\times W}$:
 
 $$\hat{Y} = \text{clip}\big(Y_{\text{illum}} + M_{\text{gate}} \odot \Delta_{\text{ref}}, 0, 1\big)$$ {#eq-stage2}
 
@@ -44,11 +44,11 @@ Because our multi-seed evaluation compares `A1` directly against `A4` (which joi
 | :--- | :--- | :---: | :---: | :---: | :--- | :---: | :---: |
 | `A0` | NAF-UNet | RGB (3 ch) | Additive | No | Charb | 2.15M | `seed=42` |
 | `A0_ssim` | NAF-UNet | RGB (3 ch) | Additive | No | Charb + SSIM | 2.15M | **5 seeds** |
-| `A1` | NAF-UNet | RGB + Prior (7 ch) | Multiplicative | No | Charb + SSIM + TV | 2.15M | **5 seeds** |
-| `A2` | NAF-UNet | RGB + Prior (7 ch) | Multiplicative | Yes | Charb + SSIM + TV | 2.17M | `seed=42` |
-| `A3` | NAF-UNet | RGB + Prior (7 ch) | Multiplicative | Yes | Charb + SSIM + TV + FFT | 2.17M | `seed=42` |
-| `A4` | NAF-UNet | RGB + Prior (7 ch) | Multiplicative | Yes | Charb + SSIM + TV + FFT + Polarity | 2.17M | **5 seeds** |
-| `A4-FT` | NAF-UNet | RGB + Prior (7 ch) | Multiplicative | Yes | `A4` + 512px fine-tune | 2.17M | `seed=42` |
+| `A1` | NAF-UNet | RGB + Prior (6 ch) | Multiplicative | No | Charb + SSIM + TV | 2.15M | **5 seeds** |
+| `A2` | NAF-UNet | RGB + Prior (6 ch) | Multiplicative | Yes | Charb + SSIM + TV | 2.17M | `seed=42` |
+| `A3` | NAF-UNet | RGB + Prior (6 ch) | Multiplicative | Yes | Charb + SSIM + TV + FFT | 2.17M | `seed=42` |
+| `A4` | NAF-UNet | RGB + Prior (6 ch) | Multiplicative | Yes | Charb + SSIM + TV + FFT + Polarity | 2.17M | **5 seeds** |
+| `A4-FT` | NAF-UNet | RGB + Prior (6 ch) | Multiplicative | Yes | `A4` + 512px fine-tune | 2.17M | `seed=42` |
 
 : Architectural and loss ablation matrix for PhysStroke-DSR variants. The three core configurations (`A0_ssim`, `A1`, `A4`) are trained across five independent random seeds (`7, 42, 123, 999, 2026`) under identical optimization settings. {#tbl-arch}
 
@@ -62,10 +62,10 @@ with fixed weights $\lambda_{\text{ssim}} = 0.20$, $\lambda_{\text{fft}} = 0.05$
 
 - **Charbonnier loss** [@charbonnier1994two]: $\mathcal{L}_{\text{Charb}}(\hat{Y}, Y) = \mathbb{E}[\sqrt{(\hat{Y} - Y)^2 + \epsilon^2}]$ ($\epsilon = 10^{-3}$) ensures outlier-robust pixel convergence.
 - **Structural similarity loss** [@wang2004ssim]: $\mathcal{L}_{\text{SSIM}} = 1 - \text{SSIM}(\hat{Y}, Y)$ preserves local luminance--contrast structure.
-- **Frequency amplitude loss** [@cho2021mimo]: $\mathcal{L}_{\text{FFT}} = \|\,|\mathcal{F}(\hat{Y})| - |\mathcal{F}(Y)|\,\|_1$ penalizes high-frequency attenuation in the 2D Fourier spectrum.
-- **Mask-free `StrokePolarityLoss`**: On luminance maps $\hat{I}$ and $I$, we compute horizontal and vertical Sobel gradients $(\nabla_x, \nabla_y)$ and construct an edge-magnitude weight $w = \text{clip}(\|\nabla I\|_2 / (\text{mean}(\|\nabla I\|_2) + \epsilon), 0, 5)$. The polarity loss penalizes sign inversions where predicted and ground-truth gradients point in opposite directions:
+- **Frequency consistency loss (`FFTFrequencyLoss`)** [@cho2021mimo]: Using the orthonormal 2D real FFT (`rfft2`, `norm="ortho"`), $\mathcal{L}_{\text{FFT}} = \|\,|\mathcal{F}(\hat{Y})| - |\mathcal{F}(Y)|\,\|_1 + 0.5\,\|\mathcal{F}_{\mathbb{R},\mathbb{I}}(\hat{Y}) - \mathcal{F}_{\mathbb{R},\mathbb{I}}(Y)\|_1$ combines amplitude L1 and real/imaginary component L1 errors to penalize high-frequency and phase distortions.
+- **Mask-free `StrokePolarityLoss`**: On luminance maps $\hat{I}$ and $I$, we compute $1/4$-scaled $3\times 3$ Sobel gradients $(\nabla_x, \nabla_y)$ and Laplacian $\Delta$ responses (`padding=1`), and construct a mask-free edge-boost weight $w = 1 + 2.0 \cdot \text{clip}\big(\|\nabla I\|_2 / (\text{mean}(\|\nabla I\|_2) + 10^{-4}),\; 0,\; 3.0\big) \in [1, 7]$. The loss combines weighted signed gradient and Laplacian L1 matching with an explicit polarity-flip penalty:
 
-$$\mathcal{L}_{\text{pol}} = \mathbb{E}\Big[w \cdot \big(\text{ReLU}(-\nabla_x \hat{I} \cdot \nabla_x I) + \text{ReLU}(-\nabla_y \hat{I} \cdot \nabla_y I)\big)\Big]$$ {#eq-loss-pol}
+$$\mathcal{L}_{\text{pol}} = \mathbb{E}\Big[w \cdot \big(|\nabla_x \hat{I} - \nabla_x I| + |\nabla_y \hat{I} - \nabla_y I| + 0.5|\Delta \hat{I} - \Delta I|\big)\Big] + 0.5\,\mathbb{E}\Big[w \cdot \big(\text{ReLU}(-\nabla_x \hat{I} \cdot \nabla_x I) + \text{ReLU}(-\nabla_y \hat{I} \cdot \nabla_y I)\big)\Big]$$ {#eq-loss-pol}
 
 - **Anisotropic illumination TV loss**: Applied strictly to the Stage-1 log-illumination map $\hat{g}$, $\mathcal{L}_{\text{TV}} = \mathbb{E}[|\nabla_x \hat{g}| + |\nabla_y \hat{g}|]$ encourages piecewise-smooth illumination recovery while preventing high-frequency text texture from leaking into $\hat{g}$.
 
@@ -93,7 +93,7 @@ This audit uncovered two critical properties: (i) SD7K `test`'s $760$ pages orig
 
 ### Optimization and `last.pt` Primary Protocol
 
-All 15 multi-seed runs (`A0_ssim`, `A1`, `A4` $\times$ seeds `7, 42, 123, 999, 2026`) were trained identically for 50 epochs on $256\times 256$ random crops (batch size 8, AdamW [@loshchilov2019adamw] with weight decay $10^{-4}$, cosine annealing [@loshchilov2017sgdr] from $3\times 10^{-4}$ to $10^{-6}$, horizontal/vertical flips and $90^\circ$ rotations). Full-resolution inference pads inputs to multiples of 32 via reflect padding and crops back to the exact original dimensions $(H, W)$.
+All 15 multi-seed runs (`A0_ssim`, `A1`, `A4` $\times$ seeds `7, 42, 123, 999, 2026`) were trained identically for 50 epochs on $256\times 256$ random crops (batch size 4, `grad_accum_steps=1`, AdamW [@loshchilov2019adamw] with weight decay $10^{-4}$, gradient clipping at norm $1.0$, cosine annealing [@loshchilov2017sgdr] from $3\times 10^{-4}$ to $10^{-6}$, horizontal/vertical flips and $90^\circ$ rotations). During unified full-resolution evaluation (`scripts/15_eval_unified_lastpt.py`), inputs are reflect-padded to multiples of 32 (satisfying both our 3-downsampling-stage NAF-UNet and the FSENet baseline) and cropped back to the exact original dimensions $(H, W)$.
 
 Because SD7K provides no separate validation split outside `test`, selecting `best.pt` by peak `test` PSNR risks optimistic checkpoint bias. We therefore adopt the **final-epoch checkpoint (`last.pt`, epoch 50)** as our primary protocol across all 15 runs, eliminating test-set checkpoint selection entirely. As audited in @tbl-epoch-audit, 12 of 15 runs achieve their peak validation PSNR at epoch 50 anyway; in the three remaining runs (`A1_seed123`, `A1_seed999`, `A4_seed7`), epoch-50 `val_ssim` still reached its run maximum while `val_psnr` differed by only $0.01$--$0.13\text{ dB}$ from the earlier peak (`A1_seed123` settled into a $\sim 0.5\text{ dB}$ lower basin already by epoch 40: `30.81`, `30.90`, and `30.81 dB` at epochs 40, 45, and 50).
 

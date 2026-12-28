@@ -1,4 +1,4 @@
-﻿# Experiments {#sec-experiments}
+# Experiments {#sec-experiments}
 
 ## Experimental Setup and Evaluation Protocol {#sec-exp-setup}
 
