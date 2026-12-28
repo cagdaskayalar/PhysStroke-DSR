@@ -64,7 +64,7 @@ abstract: |
 
 # Declarations {.unnumbered}
 
-**Data and Code Availability:** The source code, training and evaluation scripts, final JSON evaluation summaries, and 300-DPI figure-generation pipeline are publicly available at [https://github.com/cagdaskayalar/PhysStroke-DSR](https://github.com/cagdaskayalar/PhysStroke-DSR) (large per-page `.npz` metric caches and trained weights are excluded from the repository and can be regenerated directly using the provided scripts). All datasets used in this study (SD7K, Kligler, and Jung) are publicly available academic benchmarks.
+**Data and Code Availability:** The source code, training and evaluation scripts, final JSON evaluation summaries, and 300-DPI figure-generation pipeline are publicly available at [https://github.com/cagdaskayalar/PhysStroke-DSR](https://github.com/cagdaskayalar/PhysStroke-DSR) and permanently archived at Zenodo (`v1.0.1`, DOI: [10.5281/zenodo.25733454](https://doi.org/10.5281/zenodo.25733454)) (large per-page `.npz` metric caches and trained weights are excluded from the repository and can be regenerated directly using the provided scripts). All datasets used in this study (SD7K, Kligler, and Jung) are publicly available academic benchmarks.
 
 **Author Contributions:** Mehmet Çağdaş Kayalarlıoğulları conceived the study, designed the architecture and loss formulation, implemented the software, conducted all experiments and statistical analyses, and wrote the manuscript.
 

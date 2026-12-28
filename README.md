@@ -2,6 +2,7 @@
 
 **PhysStroke-DSR: Physics-Guided Illumination Modeling and Structural Refinement for Mask-Free Document Shadow Removal**
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25733454.svg)](https://doi.org/10.5281/zenodo.25733454)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB.svg)](requirements.txt)
 [![PyTorch](https://img.shields.io/badge/PyTorch-2.x-EE4C2C.svg)](requirements.txt)
@@ -147,7 +148,8 @@ If you use this code or evaluation protocol in your research, please cite:
   title   = {PhysStroke-DSR: Physics-Guided Illumination Modeling and Structural Refinement for Mask-Free Document Shadow Removal},
   author  = {Kayalarl{\i}o{\u{g}}ullar{\i}, Mehmet {\c{C}}a{\u{g}}da{\c{s}}},
   year    = {2026},
-  note    = {Manuscript submitted for publication. Code available at https://github.com/cagdaskayalar/PhysStroke-DSR}
+  doi     = {10.5281/zenodo.25733454},
+  note    = {Manuscript submitted for publication. Code and v1.0.1 archive available at https://github.com/cagdaskayalar/PhysStroke-DSR}
 }
 ```
 
