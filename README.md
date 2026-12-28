@@ -126,6 +126,8 @@ Works immediately from the tracked JSON summaries in `results/eval_unified_lastp
 python scripts/10_generate_paper_assets.py
 ```
 
+*Figure provenance note:* `fig4_multiseed_stability.png`, `fig5_clustered_stratification.png`, and `fig6_ocr_comparison.png` are regenerated directly by `scripts/10_generate_paper_assets.py`. The architecture diagram (`fig0_architecture.png`), qualitative/interpretability panels (`fig1_qualitative_comparison.png`, `fig2_physics_interpretability.png`, originally generated via `scripts/06_make_figures.py`), and the Pareto plot (`fig3_efficiency_pareto.png`, plotted from the SD7K benchmark & `scripts/05_benchmark_speed.py` measurements) are provided as static 300-DPI assets in `paper/figures/`.
+
 ### 5. Build the Manuscript (`.docx`)
 
 Requires [Quarto](https://quarto.org/) (`>= 1.4`).
