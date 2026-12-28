@@ -116,19 +116,18 @@ def plot_fig4_multiseed(unified: dict, out_path: Path):
     print(f"[OK] Saved {out_path}")
 
 
-def plot_fig5_stratification(unified: dict, out_path: Path):
-    """Post-hoc exploratory document-clustered CIELAB ΔPSNR stratification (Kligler & Jung)."""
-    strat = unified.get("part2_clustered_stratified", {}).get("groups", {})
-    if not strat:
-        print("[SKIP] part2_clustered_stratified not found in unified JSON.")
+def plot_fig5_stratification(strat_phash: dict, out_path: Path):
+    """Post-hoc exploratory GT pHash (τ=8) document-clustered CIELAB ΔPSNR stratification."""
+    if not strat_phash:
+        print("[SKIP] stratification_phash8 JSON is empty.")
         return
 
     fig, axes = plt.subplots(2, 2, figsize=(11.8, 7.2), dpi=300)
     panels = [
-        (0, 0, "Kligler_all", "p90_dL", "Kligler (N=300, C=25) — Shadow Severity (p90 ΔL*)"),
-        (0, 1, "Kligler_all", "mean_dab", "Kligler (N=300, C=25) — Chromatic Shift (mean Δab*)"),
-        (1, 0, "Jung_all", "p90_dL", "Jung (N=87, C=87) — Shadow Severity (p90 ΔL*)"),
-        (1, 1, "Jung_all", "mean_dab", "Jung (N=87, C=87) — Chromatic Shift (mean Δab*)"),
+        (0, 0, "Kligler_all", "p90_dL", "Kligler (N=300, C=24 pHash) — Shadow Severity (p90 ΔL*)"),
+        (0, 1, "Kligler_all", "mean_dab", "Kligler (N=300, C=24 pHash) — Chromatic Shift (mean Δab*)"),
+        (1, 0, "Jung_all", "p90_dL", "Jung (N=87, C=84 pHash) — Shadow Severity (p90 ΔL*)"),
+        (1, 1, "Jung_all", "mean_dab", "Jung (N=87, C=84 pHash) — Chromatic Shift (mean Δab*)"),
     ]
     tertiles = ["Low", "Medium", "High"]
     x = np.arange(len(tertiles))
@@ -136,16 +135,19 @@ def plot_fig5_stratification(unified: dict, out_path: Path):
 
     for r, c, gkey, akey, title in panels:
         ax = axes[r, c]
-        if gkey not in strat:
+        if gkey not in strat_phash:
             continue
-        comps = strat[gkey]["axes"][akey]["comparisons"]
+        comps = strat_phash[gkey]["comparisons"]
 
-        for offset, (ckey, label, col) in zip([-w / 2, w / 2], [("A1_A0", "Stage 1 (A1 − A0_ssim)", COLORS["A1"]), ("A4_A1", "Stage 2 pkg (A4 − A1)", COLORS["A4"])]):
+        for offset, (ckey, label, col) in zip(
+            [-w / 2, w / 2],
+            [("A1_minus_A0_ssim", "Stage 1 (A1 − A0_ssim)", COLORS["A1"]), ("A4_minus_A1", "Stage 2 pkg (A4 − A1)", COLORS["A4"])],
+        ):
             means, err_lo, err_hi = [], [], []
             for t in tertiles:
-                td = comps[ckey]["tertiles"][t]
-                mu = td["dpsnr_mean"]
-                lo, hi = td["dpsnr_cluster_ci95"]
+                td = comps[ckey][akey]["tertiles"][t]
+                mu = td["mean_delta_psnr"]
+                lo, hi = td["ci95_1lvl_phash"]
                 means.append(mu)
                 err_lo.append(max(0.0, mu - lo))
                 err_hi.append(max(0.0, hi - mu))
@@ -160,12 +162,12 @@ def plot_fig5_stratification(unified: dict, out_path: Path):
         ax.set_title(title, fontweight="bold")
         ax.grid(axis="y", linestyle=":", alpha=0.4)
         if c == 0:
-            ax.set_ylabel("ΔPSNR (dB, cluster 95% CI)", fontweight="bold")
+            ax.set_ylabel("ΔPSNR (dB, pHash 95% CI)", fontweight="bold")
         if r == 0 and c == 0:
             ax.legend(frameon=True, facecolor="white", framealpha=0.9)
 
-    fig.suptitle("Post-Hoc Exploratory Document-Clustered CIELAB Stratification (last.pt)", fontsize=12, fontweight="bold", y=0.985)
-    fig.text(0.5, 0.008, "Error bars show document-ID clustered 95% bootstrap CIs (B=10,000, unadjusted exploratory analysis).", ha="center", fontsize=8.3, color="#444444")
+    fig.suptitle("Post-Hoc Exploratory GT pHash (τ=8) Document-Clustered CIELAB Stratification (last.pt)", fontsize=11.6, fontweight="bold", y=0.985)
+    fig.text(0.5, 0.008, "Error bars show GT pHash (τ=8) document-clustered 95% bootstrap CIs over 5-seed page means (B=10,000, unadjusted exploratory analysis).", ha="center", fontsize=8.1, color="#444444")
     plt.tight_layout(rect=[0, 0.025, 1, 0.955])
     fig.savefig(out_path, dpi=300)
     plt.close(fig)
@@ -218,6 +220,7 @@ def main():
     parser = argparse.ArgumentParser(description="Generate 300-DPI Figs. 4, 5, and 6 from final 15-run last.pt JSONs.")
     parser.add_argument("--unified-json", type=str, default="results/eval_unified_lastpt/summary_15runs_lastpt.json")
     parser.add_argument("--twolevel-json", type=str, default="results/eval_final_lastpt/two_level_bootstrap_phash8.json")
+    parser.add_argument("--strat-json", type=str, default="results/eval_final_lastpt/stratification_phash8.json")
     parser.add_argument("--ocr-json", type=str, default="results/eval_final_lastpt/ocr_for_fig6_3models_lastpt.json")
     parser.add_argument("--fig-dir", type=str, default="paper/figures")
     args = parser.parse_args()
@@ -226,9 +229,14 @@ def main():
     if Path(args.unified_json).exists():
         unified = json.loads(Path(args.unified_json).read_text(encoding="utf-8"))
         plot_fig4_multiseed(unified, fig_dir / "fig4_multiseed_stability.png")
-        plot_fig5_stratification(unified, fig_dir / "fig5_clustered_stratification.png")
     else:
         print(f"[WARN] Missing {args.unified_json}")
+
+    if Path(args.strat_json).exists():
+        strat_phash = json.loads(Path(args.strat_json).read_text(encoding="utf-8"))
+        plot_fig5_stratification(strat_phash, fig_dir / "fig5_clustered_stratification.png")
+    else:
+        print(f"[WARN] Missing {args.strat_json}")
 
     if Path(args.ocr_json).exists():
         ocr_data = json.loads(Path(args.ocr_json).read_text(encoding="utf-8"))

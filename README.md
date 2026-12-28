@@ -45,13 +45,14 @@ Rather than relying on single-seed test-set checkpoint selection, this repositor
 PhysStroke-DSR/
 ├── configs/                # Training and ablation YAML configurations (base_sd7k.yaml: 50 ep, 5 seeds)
 ├── src/                    # Model architectures, physics illumination module, losses, datasets
-├── scripts/                # End-to-end pipeline: 02 -> 15 -> 16 -> 17 -> 18 -> 10
+├── scripts/                # End-to-end pipeline: 02 -> 15 -> 16 -> 17 -> 18 -> 19 -> 10
 │   ├── 02_train.py                       # Train A0_ssim, A1, A4 across 5 seeds
-│   ├── 10_generate_paper_assets.py       # Regenerates Figs. 3–6 (300 DPI) from JSON summaries
+│   ├── 10_generate_paper_assets.py       # Regenerates figure files fig3–fig6 (300 DPI) from JSON summaries
 │   ├── 15_eval_unified_lastpt.py         # Unified 15-run last.pt evaluation
 │   ├── 16_eval_a1_ocr_and_clustered_fsenet.py
 │   ├── 17_cache_and_2level_bootstrap.py  # Build .npz caches, GT pHash (τ = 8) audit & 2-level bootstrap
-│   └── 18_eval_ocr_2level_train.py       # Two-level OCR bootstrap on Kligler train
+│   ├── 18_eval_ocr_2level_train.py       # Two-level OCR bootstrap on Kligler train
+│   └── 19_stratify_phash8.py             # GT pHash (τ = 8) exploratory CIELAB stratification
 ├── results/                # Tracked final JSON summaries (large .npz caches & weights excluded)
 ├── paper/                  # Quarto manuscript source (.qmd), IEEE CSL, BibTeX, 300-DPI figures
 │   ├── manuscript.qmd
@@ -63,7 +64,7 @@ PhysStroke-DSR/
 └── LICENSE
 ```
 
-## Quick Start & Full Reproduction (`02 → 15 → 16 → 17 → 18 → 10`)
+## Quick Start & Full Reproduction (`02 → 15 → 16 → 17 → 18 → 19 → 10`)
 
 ### 1. Environment & External Baseline Weights
 
@@ -86,7 +87,7 @@ foreach ($abl in @("A0_ssim", "A1", "A4")) {
 }
 ```
 
-### 3. Unified `last.pt` Evaluation & Two-Level Bootstrap (`15 → 16 → 17 → 18`)
+### 3. Unified `last.pt` Evaluation & Two-Level Bootstrap (`15 → 16 → 17 → 18 → 19`)
 
 Large per-page `.npz` caches are excluded from this repository. Run script `17` **without** `--analyze-only` first to build `results/cache_lastpt_npz/cache_*.npz`, then re-run with `--analyze-only` for fast bootstrap recomputation:
 
@@ -112,9 +113,12 @@ python scripts/18_eval_ocr_2level_train.py `
   --fsenet-weight external/DocShadow-SD7K/weights/SD7K.pth `
   --cluster-mode phash `
   --phash-thr 8
+
+# GT pHash (τ = 8) exploratory CIELAB stratification (Kligler C=24, Jung C=84)
+python scripts/19_stratify_phash8.py
 ```
 
-### 4. Regenerate Manuscript Figures (`10_generate_paper_assets.py`)
+### 4. Regenerate Manuscript Figure Files (`fig3`–`fig6`, `10_generate_paper_assets.py`)
 
 Works immediately from the tracked JSON summaries in `results/eval_unified_lastpt/` and `results/eval_final_lastpt/`:
 
