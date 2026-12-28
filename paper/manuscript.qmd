@@ -1,5 +1,5 @@
 ---
-title: "PhysStroke-DSR: Physics-Guided Illumination and Stroke-Preserving Network for Mask-Free Document Shadow Removal"
+title: "PhysStroke-DSR: Physics-Guided Illumination Modeling and Structural Refinement for Mask-Free Document Shadow Removal"
 shorttitle: "PhysStroke-DSR"
 author:
   - name: "Mehmet Çağdaş Kayalarlıoğulları"
@@ -12,9 +12,9 @@ keywords:
   - Document shadow removal
   - Physics-guided deep learning
   - Illumination estimation
-  - Stroke preservation
-  - Optical character recognition
+  - Structural refinement
   - Lightweight image restoration
+  - Hierarchical bootstrap evaluation
 bibliography: references.bib
 csl: styles/ieee.csl
 link-citations: true
@@ -42,13 +42,13 @@ format:
     number-sections: true
     colorlinks: true
 abstract: |
-  Cast shadows in camera-captured documents degrade visual legibility and severely impair downstream Optical Character Recognition (OCR). Existing deep shadow-removal networks often depend on brittle shadow masks, require heavy parameter budgets that fail out-of-memory at native 1024-pixel resolutions, or rely on unconstrained additive RGB residuals that wash out ink contrast and generalize poorly to unseen cameras. We propose **PhysStroke-DSR**, a lightweight (2.17M-parameter, 281.0 GFLOPs at 1024px), single-pass, mask-free architecture grounded in Retinex image formation. First, a zero-parameter multi-scale illumination prior guides a compact NAF-UNet backbone to predict a bounded multiplicative log-illumination gain field ($\hat{g} \in [-3.0, +3.0]$, permitting up to $20.09\times$ local amplification while keeping black ink anchored at zero). Second, a 0.02M-parameter gradient-gated stroke refiner conditioned on Sobel and Laplacian luminance cues performs bounded local refinement ($\le 0.25$) to harmonize penumbra boundaries and ambient color casts. The network is trained end-to-end without masks using a composite Charbonnier, SSIM, FFT, anisotropic illumination total-variation, and `StrokePolarityLoss` objective that penalizes gradient sign inversions along character edges. On SD7K ($1024\times 1024$), PhysStroke-DSR achieves 31.25 dB PSNR, 0.9756 SSIM, and 0.0221 LPIPS (`seed=42`)—outperforming official FSENet/DocShadow weights ($29.40\text{M}$ params, $13.5\times$ larger) by +1.99 dB PSNR ($p = 4.02\times 10^{-91}$) and 2.66$\times$ lower LPIPS (760/760 wins) under identical evaluation. Across three independent training seeds (`42, 123, 2026`), PhysStroke-DSR matches an SSIM-matched identical-capacity additive control (`A0_ssim`) in-domain ($31.30 \pm 0.11$ vs. $31.31 \pm 0.03\text{ dB}$), achieves higher 3-seed mean SSIM across all five benchmark splits and higher mean PSNR on three of four zero-shot splits (+0.49 dB Kligler test, +0.39 dB Jung test, +0.36 dB Jung train), and reduces zero-shot PSNR standard deviation by $1.4\times$--$18.7\times$ ($\pm 0.16$ vs. $\pm 1.39\text{ dB}$ on Kligler train; $\pm 0.03$ vs. $\pm 0.52\text{ dB}$ on Jung train). Compared against the $13.5\times$ larger FSENet/DocShadow zero-shot, FSENet attains higher global PSNR/RMSE on Kligler and Jung train, whereas PhysStroke-DSR achieves consistently higher perceptual fidelity (lower LPIPS on 99.56% of all 1,147 evaluated pages), higher or equal SSIM across all splits, and the lowest error rates across both Tesseract and neural EasyOCR on Kligler test (reducing EasyOCR CER by 14.07 percentage points vs. FSENet, $p = 1.54\times 10^{-6}$, and by 1.61 percentage points vs. `A0_ssim`, $p = 0.039$). Code and logs are available at https://github.com/cagdaskayalar/PhysStroke-DSR.
+  Cast shadows in camera-captured documents degrade visual legibility and complicate automated digitization, yet many deep shadow-removal models rely on auxiliary shadow masks or large parameter budgets. We present **PhysStroke-DSR**, a compact ($2.17\text{M}$-parameter, $281.01\text{ GFLOPs}$ at $1024\text{px}$), single-pass, mask-free architecture comprising two decoupled operating points: a Stage-1 multiplicative Retinex log-illumination backbone (`A1`, $2.15\text{M}$ parameters, $94.64\text{ ms}$ at $1024\text{px}$) guided by a zero-parameter multi-scale illumination prior, and a Stage-2 refinement package (`A4`, adding a $0.02\text{M}$-parameter gradient-gated refiner trained with FFT and stroke-polarity losses, $121.73\text{ ms}$). To avoid optimistic test-set checkpoint selection and inflated sample sizes from repeated captures of the same physical page, we evaluate 15 independent final-epoch (`last.pt`, epoch 50) runs across `A0_ssim`, `A1`, and `A4` ($k=5$ seeds each) using perceptual-hash (`pHash`, threshold 8) document clustering and two-level hierarchical bootstrap ($B=10{,}000$, Holm--Bonferroni family $m=4$ over splits with $C \ge 8$ unique documents; splits with $C < 8$ reported descriptively). On in-domain SD7K ($N=760$ pages, $C=73$ unique documents), `A4` achieves $31.33 \pm 0.09\text{ dB}$ PSNR, $0.9756 \pm 0.0001$ SSIM, and $0.0219 \pm 0.0004$ AlexNet-LPIPS---surpassing the $13.5\times$ larger official FSENet/DocShadow weights ($29.40\text{M}$ parameters) by $+2.07\text{ dB}$ PSNR ($[+1.63, +2.52]$, $H_4 < 10^{-4}$), $+0.0172$ SSIM, and lower AlexNet/VGG LPIPS ($H_4 < 10^{-4}$), an in-domain efficiency advantage shared with the matched-capacity additive control `A0_ssim` ($+2.05\text{ dB}$). Under zero-shot evaluation on Jung (`test` $C=20$, `train` $C=65$), `A4` outperforms `A0_ssim` after Holm correction on SSIM ($+0.0038$, $H_4=0.0156$; $+0.0040$, $H_4=0.0040$), `test` PSNR ($+0.53\text{ dB}$, $H_4=0.0320$), and `train` VGG-LPIPS ($-0.0061$, $H_4=0.0162$), and outperforms FSENet on SSIM across both `skimage` and MATLAB-compatible `gray_gauss11` definitions ($H_4 \le 0.0414$; on Jung `train`, uniquely among our variants). Conversely, FSENet retains higher zero-shot PSNR on Kligler `train` ($-2.94\text{ dB}$, $H_4=0.0012$) and Jung `train` ($-3.12\text{ dB}$, $H_4 < 10^{-4}$), while all three compact variants attain lower relative AlexNet/VGG LPIPS than FSENet across all four qualifying splits ($H_4 < 10^{-4}$). Directly isolating the Stage-2 package (`A4` vs. `A1`) reveals a clear trade-off: consistent SSIM gains on SD7K ($+0.0009$, $H_4 < 10^{-4}$) and Jung `train` ($+0.0022$, $H_4 < 10^{-4}$) at the cost of $+28.6\%$ inference latency and higher in-domain VGG-LPIPS ($+0.0078$, $H_4 < 10^{-4}$), with no statistically distinguishable downstream OCR differences under two-level evaluation on Kligler `train` ($C=19$). Code and reproducible caches are available at https://github.com/cagdaskayalar/PhysStroke-DSR.
 ---
 
 **Affiliation:** Department of Software Engineering, İzmir Kâtip Çelebi University, İzmir, Türkiye  
 **Correspondence:** y260234042@ogr.ikcu.edu.tr | **ORCID:** 0009-0000-2793-7328
 
-**Keywords:** Document shadow removal; Physics-guided deep learning; Illumination estimation; Stroke preservation; Optical character recognition; Lightweight image restoration.
+**Keywords:** Document shadow removal; Physics-guided deep learning; Illumination estimation; Structural refinement; Lightweight image restoration; Hierarchical bootstrap evaluation.
 
 {{< include sections/01_introduction.qmd >}}
 
@@ -64,7 +64,7 @@ abstract: |
 
 # Declarations {.unnumbered}
 
-**Data and Code Availability:** The source code, training and evaluation scripts, pre-computed experimental logs, and 300-DPI figure-generation pipeline are publicly available at [https://github.com/cagdaskayalar/PhysStroke-DSR](https://github.com/cagdaskayalar/PhysStroke-DSR). All datasets used in this study (SD7K, Kligler, and Jung) are publicly available academic benchmarks.
+**Data and Code Availability:** The source code, training and evaluation scripts, cached per-page/per-seed `.npz` metric tables, and 300-DPI figure-generation pipeline are publicly available at [https://github.com/cagdaskayalar/PhysStroke-DSR](https://github.com/cagdaskayalar/PhysStroke-DSR). All datasets used in this study (SD7K, Kligler, and Jung) are publicly available academic benchmarks.
 
 **Author Contributions:** Mehmet Çağdaş Kayalarlıoğulları conceived the study, designed the architecture and loss formulation, implemented the software, conducted all experiments and statistical analyses, and wrote the manuscript.
 

@@ -1,111 +1,116 @@
 # Methodology {#sec-method}
 
-This section presents **PhysStroke-DSR**, a lightweight, mask-free architecture for high-resolution document shadow removal. Rather than regressing unconstrained pixel-level RGB residuals directly from a shadowed photograph, PhysStroke-DSR decomposes the restoration process into two physically grounded stages: (i) a black-safe multiplicative illumination recovery branch guided by a zero-parameter multi-scale illumination prior, and (ii) a gradient-gated stroke refinement module trained under a composite spatial, spectral, and stroke-polarity objective.
+This section presents the physical formulation and two-stage architecture of **PhysStroke-DSR** (@sec-method-arch), the mask-free composite training objective (@sec-method-loss), the experimental datasets and independent perceptual-hash cluster audit (@sec-method-data), and the `last.pt` two-level hierarchical statistical protocol (@sec-method-stats).
 
-An overview of the complete two-stage architecture and mask-free training objective is illustrated in @fig-arch.
+## Physics-Guided Two-Stage Architecture {#sec-method-arch}
 
-![Overview of the proposed **PhysStroke-DSR** architecture ($2.17\text{M}$ parameters total). Stage 1 predicts a bounded multiplicative log-illumination gain field $\hat{g} \in [-3.0, +3.0]$ guided by a zero-parameter multi-scale illumination prior $P(X)$. Stage 2 applies a gradient-gated local residual correction ($\le 0.25$) conditioned on Sobel and Laplacian luminance cues, trained end-to-end without shadow masks.](figures/fig0_architecture.png){#fig-arch width=100%}
+Under the Retinex image formation model [@land1971retinex], an observed shadowed document image $X \in [0, 1]^{3\times H\times W}$ is modeled as the pixel-wise product of an intrinsic shadow-free reflectance image $R$ and a spatially varying illumination field $L$:
 
-## Problem Formulation and Multi-Scale Illumination Prior {#sec-method-physics}
+$$X = R \odot L$$ {#eq-retinex}
 
-Following classical Retinex image formation theory [@land1971retinex], an observed shadowed document image $X \in [0, 1]^{3 \times H \times W}$ can be modeled as the element-wise product of an intrinsic shadow-free reflectance image $R \in [0, 1]^{3 \times H \times W}$ and a spatially varying illumination field $L \in (0, 1]^{3 \times H \times W}$:
+Recovering $R$ from $X$ requires estimating a spatially smooth inverse-illumination gain field $G = L^{-1}$. Standard additive networks instead predict $Y = \text{clip}(X + \Delta_{\text{rgb}}, 0, 1)$, which must simultaneously synthesize large positive offsets inside dark cast shadows while avoiding contrast washout on dark text strokes ($R \approx 0$). **PhysStroke-DSR** resolves this coupling through two sequential stages (@fig-arch), whose modular design exposes both a lightweight Stage-1 operating point (`A1`, $2.15\text{M}$ parameters) and a full Stage-2 refined configuration (`A4`, $2.17\text{M}$ parameters).
 
-$$
-X(u, v) = R(u, v) \odot L(u, v),
-$$ {#eq-retinex}
+![Overview of the PhysStroke-DSR architecture. Stage 1 (`A1`, $2.15\text{M}$ parameters) extracts a zero-parameter multi-scale illumination prior and predicts a bounded multiplicative log-illumination field $\hat{g} \in [-3, +3]$ via a compact NAF-UNet backbone. Stage 2 (`A4`, $+0.02\text{M}$ parameters) applies a gradient-gated structural refiner conditioned on Sobel and Laplacian luminance cues to produce the final restoration $\hat{Y}$.](figures/fig0_architecture.png){#fig-arch width=100%}
 
-where $(u, v)$ denotes spatial pixel coordinates and $\odot$ represents the Hadamard (channel-wise) product. Under this physical model, recovering the shadow-free reflectance requires estimating the inverse illumination gain field $G = L^{-1}$ such that $R \approx X \odot G$. Crucially, a purely multiplicative formulation preserves the zero-reflectance boundary: dark ink pixels with $X(u, v) \approx 0$ remain dark even when large illumination gains are applied to recover heavily shadowed paper backgrounds, whereas additive residual networks often lift black text toward gray or leave residual shadow ghosts under deep occlusions.
+### Zero-Parameter Multi-Scale Illumination Prior (`MultiScaleIllumPrior`)
 
-To provide the backbone with an explicit, mask-free cue of coarse illumination variations without introducing learnable overhead, we construct a zero-parameter **Multi-Scale Illumination Prior** $P(X) \in [0.05, 1.0]^{3 \times H \times W}$. Given input $X$, we first downsample by a factor of $4$ using average pooling ($X_{\downarrow 4} = \mathrm{AvgPool}_{4\times 4,\, s=4}(X)$) to suppress high-frequency ink strokes and paper grain. We then aggregate two receptive-field scales via $5\times 5$ and $9\times 9$ average pooling (stride $1$, zero-padded) and upsample the averaged background estimate $\hat{B}$ back to $(H, W)$ via bilinear interpolation:
+Before feature encoding, we compute a lightweight, parameter-free illumination prior directly from the RGB input $X$. We first convert $X$ to luminance $I = 0.299 R + 0.587 G + 0.114 B$. Because document text consists of narrow dark strokes embedded in a bright paper substrate, local bright envelopes approximate the incident illumination field. We extract morphological-style bright envelopes at three receptive-field scales $k \in \{15, 31, 63\}$ via max-pooling followed by average smoothing:
 
-$$
-\hat{B} = \mathrm{Up}_{\times 4}\!\left(\frac{1}{2}\Big(\mathrm{AvgPool}_{5\times 5}(X_{\downarrow 4}) + \mathrm{AvgPool}_{9\times 9}(X_{\downarrow 4})\Big)\right), \qquad
-P(X) = \mathrm{clip}\!\left(\frac{\hat{B}}{\max(\max_{u,v}\hat{B},\, 10^{-3})},\, 0.05,\, 1.0\right).
-$$ {#eq-prior}
+$$E_k(I) = \text{AvgPool}_k\big(\text{MaxPool}_k(I)\big)$$ {#eq-envelope}
 
-Normalizing $\hat{B}$ by its per-channel spatial maximum produces a dimensionless relative illumination map in $[0.05, 1.0]$ that highlights cast-shadow attenuation relative to the brightest unshadowed region. Because $P(X)$ is normalized over $256\times 256$ random crops during training and over the full page at inference, the backbone learns to interpret $P(X)$ jointly with absolute RGB intensity $X$ whenever a local crop falls entirely inside a shadow; at full-page inference, global normalization provides an accurate page-wide shading reference. The prior is concatenated channel-wise with the input RGB image to form a 6-channel tensor $[X, P(X)] \in \mathbb{R}^{6 \times H \times W}$ fed into the restoration backbone.
+Concatenating the three envelopes with the normalized local shading ratio $S(I) = \text{clip}(I / (E_{31}(I) + \epsilon), 0, 1)$ yields a 4-channel illumination prior $P_{\text{illum}} \in \mathbb{R}^{4\times H\times W}$ that is concatenated with the RGB input (7 input channels total) without adding learnable parameters.
 
-## PhysStroke-DSR Architecture {#sec-method-arch}
+### Stage 1: Compact NAF-UNet and Bounded Multiplicative Gain Head (`A1`)
 
-### Lightweight NAF-UNet Backbone
+The backbone is a 4-scale encoder--decoder U-Net [@ronneberger2015unet] built from NAFBlocks [@chen2022nafnet] with base channel width $C_0 = 32$ and stage block depths $(2, 2, 4, 2)$ ($2.15\text{M}$ parameters total). Each NAFBlock replaces standard nonlinear activations and self-attention with depthwise separable convolutions, channel-splitting `SimpleGate`, and Simplified Channel Attention (SCA).
 
-To enable native $1024 \times 1024$ inference on consumer GPUs without out-of-memory failures or tiled patch seams, we build our illumination estimator on a compact U-Net encoder--decoder [@ronneberger2015unet] populated with Nonlinear Activation Free (NAF) blocks [@chen2022nafnet]. Each `NAFBlock` replaces conventional nonlinear activations (ReLU/GELU) and heavy self-attention with a 2D LayerNorm ($\epsilon = 10^{-6}$), depthwise $3\times 3$ convolution (expansion factor $2$), multiplicative `SimpleGate` splitting, Simplified Channel Attention (global average pooling followed by a $1\times 1$ channel projection), and a two-layer feed-forward path (expansion factor $2$) modulated by zero-initialized learnable residual scales $\beta, \gamma$.
+Rather than predicting an unconstrained additive residual, the Stage-1 head predicts an unconstrained map $\hat{r} \in \mathbb{R}^{3\times H\times W}$ that is mapped to a bounded log-illumination gain field $\hat{g}$ via hyperbolic tangent saturation:
 
-We configure the backbone with base width $C = 32$ and stage block depths $(2, 2, 4, 2)$: three encoder stages at resolutions $H\times W$ ($32$ ch, 2 blocks), $\frac{H}{2}\times\frac{W}{2}$ ($64$ ch, 2 blocks), and $\frac{H}{4}\times\frac{W}{4}$ ($128$ ch, 4 blocks), downsampled via strided $2\times 2$ convolutions; a bottleneck stage at $\frac{H}{8}\times\frac{W}{8}$ ($256$ ch, 2 blocks); and three symmetric decoder stages (2 blocks each at $128$, $64$, and $32$ channels) using $1\times 1$ convolutions with $\mathrm{PixelShuffle}(2)$ upsampling and additive skip connections. The final $3\times 3$ projection head is zero-initialized so that the network starts near an identity mapping at epoch $0$.
+$$\hat{g} = 3.0 \tanh(\hat{r}) \in [-3.0, +3.0]$$ {#eq-loggain}
 
-### Black-Safe Multiplicative Log-Illumination Head
+$$Y_{\text{illum}} = \text{clip}\big(X \odot \exp(\hat{g}), 0, 1\big)$$ {#eq-stage1}
 
-Let $\hat{r} \in \mathbb{R}^{3 \times H \times W}$ denote the raw 3-channel output of the NAF-UNet head. Rather than predicting unbounded linear multipliers (which can cause numerical instability or exploding gradients), PhysStroke-DSR predicts a bounded **log-illumination gain field** $\hat{g}$ in single-precision (`float32`):
+This multiplicative formulation satisfies two physical properties: (i) the upper bound $\exp(+3.0) \approx 20.09\times$ permits strong recovery of deep cast shadows while preventing numerical overflow, and (ii) pure black ink pixels ($X \approx 0$) remain anchored near zero regardless of the predicted illumination gain.
 
-$$
-\hat{g} = \alpha \tanh(\hat{r}) \in [-\alpha, +\alpha], \qquad
-Y_{\text{illum}} = X \odot \exp(\hat{g}),
-$$ {#eq-illum}
+### Stage 2: Gradient-Gated Structural Refinement Package (`A4`)
 
-where we set the log-gain ceiling to $\alpha = 3.0$. This bound allows multiplicative gains spanning $[e^{-3}, e^{3}] \approx [0.050\times, 20.09\times]$. As shown in our ablation analysis (@sec-exp-ablation), setting $\alpha = 3.0$ is critical for real-world hand-cast shadows where shadowed white paper drops to $X \approx 0.08$ and requires more than $10\times$ local amplification—a regime where tighter ceilings (e.g., $\alpha = 1.5$, max $4.48\times$) systematically under-correct deep shadows. At inference time, $Y_{\text{illum}}$ is clamped to the unit range $[0, 1]$.
+Purely multiplicative correction can leave subtle residual color casts or penumbra transitions. Stage 2 appends a lightweight `GatedStrokeRefiner` ($0.02\text{M}$ parameters, raising total capacity to $2.17\text{M}$) that inspects $Y_{\text{illum}}$ alongside fixed Sobel gradient magnitude $|\nabla Y_{\text{illum}}|$ and Laplacian $|\Delta Y_{\text{illum}}|$ luminance cues. Two depthwise-separable convolutional layers predict a bounded local residual $\Delta_{\text{ref}} = 0.25 \tanh(\cdot)$ and a spatial sigmoid gate $M_{\text{gate}} \in (0, 1)$:
 
-### Gradient-Gated Stroke Refiner
+$$\hat{Y} = \text{clip}\big(Y_{\text{illum}} + M_{\text{gate}} \odot \Delta_{\text{ref}}, 0, 1\big)$$ {#eq-stage2}
 
-While multiplicative illumination scaling removes broad shadow shading and preserves dark ink polarity, subtle penumbra color shifts, non-multiplicative ambient color casts, and minor sensor noise amplification inside high-gain regions benefit from localized additive correction. To prevent additive refinement from washing out fine typography, we append a lightweight **Gated Stroke Refiner** (`channels=32`, adding only $0.02\text{M}$ parameters).
+Because our multi-seed evaluation compares `A1` directly against `A4` (which jointly introduces `GatedStrokeRefiner`, FFT loss, and `StrokePolarityLoss`), we refer to the combined difference `A4 − A1` throughout this work as the **Stage-2 package** rather than attributing its effects to the refiner layer alone (@tbl-arch).
 
-Given $Y_{\text{illum}}$, we extract its Rec. 601 luminance $L_Y = 0.299 R + 0.587 G + 0.114 B$ and compute a 3-channel fixed high-frequency stroke cue $H(Y_{\text{illum}}) = [S_x * L_Y,\; S_y * L_Y,\; \Delta_{\text{lap}} * L_Y]$ using standard $3\times 3$ horizontal/vertical Sobel filters ($S_x, S_y$) and a 4-neighbor Laplacian kernel ($\Delta_{\text{lap}}$). The 6-channel concatenation $[Y_{\text{illum}}, H(Y_{\text{illum}})]$ passes through a $3\times 3$ stem convolution and two `NAFBlock(32)` layers to produce feature map $F \in \mathbb{R}^{32 \times H \times W}$. Two parallel $3\times 3$ heads predict a spatial modulation gate $M \in (0, 1)^{1 \times H \times W}$ and a bounded residual correction $\Delta Y \in [-0.25, 0.25]^{3 \times H \times W}$ (zero-initialized):
+| Variant | Backbone | Input Prior | Output Head | Stage-2 Refiner | Loss Components | Params | Multi-Seed (`last.pt`) |
+| :--- | :--- | :---: | :---: | :---: | :--- | :---: | :---: |
+| `A0` | NAF-UNet | RGB (3 ch) | Additive | No | Charb | 2.15M | `seed=42` |
+| `A0_ssim` | NAF-UNet | RGB (3 ch) | Additive | No | Charb + SSIM | 2.15M | **5 seeds** |
+| `A1` | NAF-UNet | RGB + Prior (7 ch) | Multiplicative | No | Charb + SSIM + TV | 2.15M | **5 seeds** |
+| `A2` | NAF-UNet | RGB + Prior (7 ch) | Multiplicative | Yes | Charb + SSIM + TV | 2.17M | `seed=42` |
+| `A3` | NAF-UNet | RGB + Prior (7 ch) | Multiplicative | Yes | Charb + SSIM + TV + FFT | 2.17M | `seed=42` |
+| `A4` | NAF-UNet | RGB + Prior (7 ch) | Multiplicative | Yes | Charb + SSIM + TV + FFT + Polarity | 2.17M | **5 seeds** |
+| `A4-FT` | NAF-UNet | RGB + Prior (7 ch) | Multiplicative | Yes | `A4` + 512px fine-tune | 2.17M | `seed=42` |
 
-$$
-M = \sigma\!\left(\mathrm{Conv}_{\text{gate}}(F)\right), \qquad
-\Delta Y = 0.25 \tanh\!\left(\mathrm{Conv}_{\text{res}}(F)\right), \qquad
-\hat{Y} = Y_{\text{illum}} + M \odot \Delta Y.
-$$ {#eq-refiner}
+: Architectural and loss ablation matrix for PhysStroke-DSR variants. The three core configurations (`A0_ssim`, `A1`, `A4`) are trained across five independent random seeds (`7, 42, 123, 999, 2026`) under identical optimization settings. {#tbl-arch}
 
-Bounding $|\Delta Y| \le 0.25$ ensures that the refiner acts strictly as a gentle local corrective layer for boundary color harmony and stroke crispness, while the multiplicative physics branch carries the primary shadow-removal load. The complete **PhysStroke-DSR** model contains **$2.17\text{M}$ parameters** in total ($2.15\text{M}$ backbone + $0.02\text{M}$ refiner).
+## Mask-Free Composite Training Objective {#sec-method-loss}
 
-## Mask-Free Composite Loss Function {#sec-method-loss}
+All models are trained end-to-end without shadow or text masks. The full `A4` objective combines five complementary terms:
 
-Because binary shadow masks are expensive to annotate and unavailable at test time, PhysStroke-DSR is trained end-to-end using only paired shadowed/clean document images $(X, Y)$ via a five-term composite objective:
+$$\mathcal{L}_{\text{total}} = \mathcal{L}_{\text{Charb}} + \lambda_{\text{ssim}}\mathcal{L}_{\text{SSIM}} + \lambda_{\text{fft}}\mathcal{L}_{\text{FFT}} + \lambda_{\text{pol}}\mathcal{L}_{\text{pol}} + \lambda_{\text{tv}}\mathcal{L}_{\text{TV}}$$ {#eq-loss-total}
 
-$$
-\mathcal{L}_{\text{total}} = \lambda_{\text{charb}}\mathcal{L}_{\text{charb}} + \lambda_{\text{ssim}}\mathcal{L}_{\text{ssim}} + \lambda_{\text{fft}}\mathcal{L}_{\text{fft}} + \lambda_{\text{pol}}\mathcal{L}_{\text{pol}} + \lambda_{\text{tv}}\mathcal{L}_{\text{tv}}.
-$$ {#eq-total}
+with fixed weights $\lambda_{\text{ssim}} = 0.20$, $\lambda_{\text{fft}} = 0.05$, $\lambda_{\text{pol}} = 0.10$, and $\lambda_{\text{tv}} = 0.01$:
 
-1. **Charbonnier Reconstruction Loss ($\mathcal{L}_{\text{charb}}$):** A smooth, outlier-robust approximation to $L_1$ loss [@charbonnier1994two] with $\varepsilon = 10^{-3}$:
+- **Charbonnier loss** [@charbonnier1994two]: $\mathcal{L}_{\text{Charb}}(\hat{Y}, Y) = \mathbb{E}[\sqrt{(\hat{Y} - Y)^2 + \epsilon^2}]$ ($\epsilon = 10^{-3}$) ensures outlier-robust pixel convergence.
+- **Structural similarity loss** [@wang2004ssim]: $\mathcal{L}_{\text{SSIM}} = 1 - \text{SSIM}(\hat{Y}, Y)$ preserves local luminance--contrast structure.
+- **Frequency amplitude loss** [@cho2021mimo]: $\mathcal{L}_{\text{FFT}} = \|\,|\mathcal{F}(\hat{Y})| - |\mathcal{F}(Y)|\,\|_1$ penalizes high-frequency attenuation in the 2D Fourier spectrum.
+- **Mask-free `StrokePolarityLoss`**: On luminance maps $\hat{I}$ and $I$, we compute horizontal and vertical Sobel gradients $(\nabla_x, \nabla_y)$ and construct an edge-magnitude weight $w = \text{clip}(\|\nabla I\|_2 / (\text{mean}(\|\nabla I\|_2) + \epsilon), 0, 5)$. The polarity loss penalizes sign inversions where predicted and ground-truth gradients point in opposite directions:
 
-$$
-\mathcal{L}_{\text{charb}}(\hat{Y}, Y) = \mathbb{E}\!\left[\sqrt{(\hat{Y} - Y)^2 + \varepsilon^2}\right].
-$$ {#eq-charb}
+$$\mathcal{L}_{\text{pol}} = \mathbb{E}\Big[w \cdot \big(\text{ReLU}(-\nabla_x \hat{I} \cdot \nabla_x I) + \text{ReLU}(-\nabla_y \hat{I} \cdot \nabla_y I)\big)\Big]$$ {#eq-loss-pol}
 
-2. **Structural Similarity Loss ($\mathcal{L}_{\text{ssim}}$):** Computed in `float32` using an $11\times 11$ Gaussian window ($\sigma = 1.5$, $C_1 = 0.01^2$, $C_2 = 0.03^2$) following [@wang2004ssim]: $\mathcal{L}_{\text{ssim}}(\hat{Y}, Y) = 1 - \mathrm{SSIM}(\hat{Y}, Y)$, which directly promotes local luminance, contrast, and structural coherence across page layouts.
+- **Anisotropic illumination TV loss**: Applied strictly to the Stage-1 log-illumination map $\hat{g}$, $\mathcal{L}_{\text{TV}} = \mathbb{E}[|\nabla_x \hat{g}| + |\nabla_y \hat{g}|]$ encourages piecewise-smooth illumination recovery while preventing high-frequency text texture from leaking into $\hat{g}$.
 
-3. **Spectral Frequency Loss ($\mathcal{L}_{\text{fft}}$):** Inspired by frequency-domain restoration supervision [@cho2021mimo], we apply an orthonormal 2D real Fast Fourier Transform $\mathcal{F}(\cdot)$ in `float32` and penalize both amplitude and complex-component discrepancies:
+## Datasets and Perceptual-Hash Document Cluster Audit {#sec-method-data}
 
-$$
-\mathcal{L}_{\text{fft}}(\hat{Y}, Y) = \left\|\,|\mathcal{F}(\hat{Y})| - |\mathcal{F}(Y)|\,\right\|_1 + 0.5\,\left\|\mathcal{F}_{\mathbb{R},\mathbb{I}}(\hat{Y}) - \mathcal{F}_{\mathbb{R},\mathbb{I}}(Y)\right\|_1,
-$$ {#eq-fft}
+All models are trained exclusively on the **SD7K** training split ($6{,}478$ image pairs resized to $1024\text{px}$ long side) [@li2023high] and evaluated both in-domain on SD7K `test` ($760$ pairs) and zero-shot (without fine-tuning) on **Kligler** [@kligler2018document] (`test` $28$ pairs, `train` $272$ pairs) and **Jung** [@jung2018water] (`test` $20$ pairs, `train` $67$ pairs).
 
-where $\mathcal{F}_{\mathbb{R},\mathbb{I}}(\cdot)$ denotes the stacked real and imaginary spectral components. This term discourages low-frequency shadow halos while preserving high-frequency glyph sharpness.
+Because document shadow benchmarks frequently capture multiple shadow patterns on the same physical page, treating pages as independent statistical units artificially inflates effective sample size. We therefore audited every ground-truth (GT) image across all five splits using a 64-bit DCT perceptual hash (`pHash`) and connected-component clustering over Hamming distances $\tau \in \{4, 6, 8, 10, 12\}$ (@tbl-datasets).
 
-4. **Mask-Free Stroke Polarity Loss ($\mathcal{L}_{\text{pol}}$):** Standard pixel losses treat background paper pixels and foreground ink edges equally and ignore gradient sign inversions (e.g., haloing or ringing around thin characters). On the Rec. 601 luminance channels $\hat{L}$ and $L$, we compute normalized Sobel gradients $(\nabla_x, \nabla_y)$ and Laplacian $\Delta_{\text{lap}}$ (each scaled by $1/4$). We define an adaptive ink-boundary weight map $W$ from the target gradient magnitude $\|\nabla L\| = \sqrt{(\nabla_x L)^2 + (\nabla_y L)^2 + 10^{-6}}$:
+| Benchmark Split | Domain | Pages ($N$) | Filename Clusters ($C_{\text{fname}}$) | GT `pHash` Clusters ($C_{\text{pHash}, \tau=8}$) | Statistical Role |
+| :--- | :--- | :---: | :---: | :---: | :--- |
+| **SD7K `test`** [@li2023high] | In-domain | 760 | 760 | **73** | Inferential (Holm $m=4$) |
+| **Kligler `test`** [@kligler2018document] | Zero-shot | 28 | 3 | **3** | Descriptive only ($C < 8$) |
+| **Kligler `train`** [@kligler2018document] | Zero-shot | 272 | 22 | **21** | Inferential (Holm $m=4$) |
+| **Jung `test`** [@jung2018water] | Zero-shot | 20 | 20 | **20** | Inferential (Holm $m=4$) |
+| **Jung `train`** [@jung2018water] | Zero-shot | 67 | 67 | **65** | Inferential (Holm $m=4$) |
+| *Kligler pooled* | Zero-shot | 300 | 25 | **24** | Auxiliary pooled |
+| *Jung pooled* | Zero-shot | 87 | 87 | **84** | Auxiliary pooled |
 
-$$
-W = 1 + \beta_{\text{edge}}\,\mathrm{clip}\!\left(\frac{\|\nabla L\|}{\overline{\|\nabla L\|} + 10^{-4}},\, 0,\, 3\right), \qquad \beta_{\text{edge}} = 2.0,
-$$ {#eq-stroke-weight}
+: Benchmark split sizes ($N$) and physical document cluster counts verified by filename parsing ($C_{\text{fname}}$) versus independent 64-bit DCT ground-truth perceptual hashing ($C_{\text{pHash}}$ at Hamming threshold $\tau = 8$). Splits with $C < 8$ are excluded from bootstrap inference and reported descriptively. {#tbl-datasets}
 
-where $\overline{\|\nabla L\|}$ is the per-image spatial mean gradient magnitude. We then combine weighted signed derivative fidelity $\mathcal{D}(\hat{L}, L) = |\nabla_x \hat{L} - \nabla_x L| + |\nabla_y \hat{L} - \nabla_y L| + 0.5\,|\Delta_{\text{lap}}\hat{L} - \Delta_{\text{lap}} L|$ with an explicit **polarity-flip penalty** $\Phi(\hat{L}, L) = \mathrm{ReLU}(-\nabla_x \hat{L}\,\nabla_x L) + \mathrm{ReLU}(-\nabla_y \hat{L}\,\nabla_y L)$ that activates whenever the predicted gradient reverses sign relative to the ground-truth stroke transition:
+This audit uncovered two critical properties: (i) SD7K `test`'s $760$ pages originate from only **$73$ unique physical documents** (identical GT hashes with Hamming distance $d = 0$, stable across $\tau \in [4, 10]$), even though sequential filenames (`IMG_0106`, `IMG_0107`, …) obscure this grouping; and (ii) Kligler `test` contains only **$3$ unique physical documents** ($2$ qualifying documents under Tesseract OCR), whereas Jung `test` ($C=20$, minimum pairwise $d=18$) and Jung `train` ($C=65$, with only two near-duplicate pairs `rect_52`--`rect_54` at $d=0$ and `rect_53`--`rect_55` at $d=2$) consist almost entirely of independent physical pages.
 
-$$
-\mathcal{L}_{\text{pol}}(\hat{Y}, Y) = \mathbb{E}\!\left[W \cdot \mathcal{D}(\hat{L}, L)\right] + 0.5\,\mathbb{E}\!\left[W \cdot \Phi(\hat{L}, L)\right].
-$$ {#eq-pol}
+## Training Protocol, Checkpoint Audit, and Two-Level Statistical Testing {#sec-method-stats}
 
-5. **Illumination Smoothness Regularization ($\mathcal{L}_{\text{tv}}$):** Because physical cast shadows vary smoothly across paper except at shadow boundaries, we apply anisotropic $L_1$ total variation regularization directly to the predicted log-gain field $\hat{g}$:
+### Optimization and `last.pt` Primary Protocol
 
-$$
-\mathcal{L}_{\text{tv}}(\hat{g}) = \mathbb{E}\!\left[|\nabla_h \hat{g}|\right] + \mathbb{E}\!\left[|\nabla_w \hat{g}|\right],
-$$ {#eq-tv}
+All 15 multi-seed runs (`A0_ssim`, `A1`, `A4` $\times$ seeds `7, 42, 123, 999, 2026`) were trained identically for 50 epochs on $256\times 256$ random crops (batch size 8, AdamW [@loshchilov2019adamw] with weight decay $10^{-4}$, cosine annealing [@loshchilov2017sgdr] from $3\times 10^{-4}$ to $10^{-6}$, horizontal/vertical flips and $90^\circ$ rotations). Full-resolution inference pads inputs to multiples of 32 via reflect padding and crops back to the exact original dimensions $(H, W)$.
 
-which prevents $\hat{g}$ from absorbing high-frequency text strokes into the illumination field.
+Because SD7K provides no separate validation split outside `test`, selecting `best.pt` by peak `test` PSNR risks optimistic checkpoint bias. We therefore adopt the **final-epoch checkpoint (`last.pt`, epoch 50)** as our primary protocol across all 15 runs, eliminating test-set checkpoint selection entirely. As audited in @tbl-epoch-audit, 12 of 15 runs achieve their peak validation PSNR at epoch 50 anyway; in the three remaining runs (`A1_seed123`, `A1_seed999`, `A4_seed7`), epoch-50 `val_ssim` still reached its run maximum while `val_psnr` differed by only $0.01$--$0.13\text{ dB}$ from the earlier peak (`A1_seed123` settled into a $\sim 0.5\text{ dB}$ lower basin already by epoch 40: `30.81`, `30.90`, and `30.81 dB` at epochs 40, 45, and 50).
 
-In the full PhysStroke-DSR configuration (`A4`), the loss weights are fixed at $\lambda_{\text{charb}} = 1.0$, $\lambda_{\text{ssim}} = 0.2$, $\lambda_{\text{fft}} = 0.05$, $\lambda_{\text{pol}} = 0.10$, and $\lambda_{\text{tv}} = 0.01$.
+| Model Variant | `seed=7` | `seed=42` | `seed=123` | `seed=999` | `seed=2026` | Runs Peaking at Epoch 50 |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| `A0_ssim` | 50 / 50 | 50 / 50 | 50 / 50 | 50 / 50 | 50 / 50 | 5 / 5 |
+| `A1` | 50 / 50 | 50 / 50 | 45 / 50 | 45 / 50 | 50 / 50 | 3 / 5 |
+| `A4` | 40 / 50 | 50 / 50 | 50 / 50 | 50 / 50 | 50 / 50 | 4 / 5 |
 
-## Implementation and Training Protocol {#sec-method-impl}
+: Best-epoch (`best.pt`) versus final-epoch (`last.pt`) audit across all 15 training runs. Primary reporting uses `last.pt` (epoch 50) uniformly to eliminate test-set checkpoint selection. {#tbl-epoch-audit}
 
-All models are implemented in PyTorch and trained from scratch exclusively on the SD7K training split ($6,478$ image pairs) using a fixed random seed (`seed=42`) to ensure deterministic, apples-to-apples ablation comparisons across configurations `A0`, `A0_ssim`, and `A1`--`A4`. During training, paired random crops of size $256 \times 256$ are sampled and augmented with random horizontal flips, vertical flips, and $90^\circ$ rotations.
+### Two-Level Hierarchical Bootstrap and Multiple-Testing Control
 
-We optimize all networks for $50$ epochs with batch size $4$ using AdamW [@loshchilov2019adamw] with initial learning rate $3.0 \times 10^{-4}$ and weight decay $1.0 \times 10^{-4}$, paired with a cosine annealing learning-rate schedule [@loshchilov2017sgdr] decaying smoothly to $\eta_{\min} = 1.0 \times 10^{-6}$. Gradient norms are clipped to $1.0$ at every iteration. All training and evaluation runs are executed in full single-precision (`float32`, automatic mixed precision disabled) on a single NVIDIA GeForce RTX 5080 GPU ($16\text{ GB}$ VRAM) to guarantee numerical stability across the exponential gain head and FFT operations. Validation checkpoints are evaluated every $5$ epochs at full resolution up to `max_side=1024`, selecting the checkpoint with the highest validation PSNR (`best.pt`).
+To account simultaneously for **document-level correlation** and **training-seed variability**, we evaluate every pairwise comparison (`prop` minus `base`) using a **two-level hierarchical bootstrap** ($B = 10{,}000$ replicates, fixed RNG `seed=2026`) over the cached $[K, N]$ per-seed, per-page metric matrix. In each replicate, we independently resample $C$ `pHash` ($\tau=8$) document clusters with replacement (retaining all pages inside sampled clusters) and $K=5$ training seeds with replacement (preserving seed pairing for `A1 − A0_ssim`, `A4 − A1`, and `A4 − A0_ssim`; broadcasting deterministic `FSENet` and `Input` scores across seeds). From the resulting bootstrap distribution $\{ \bar{\Delta}^{(b)} \}_{b=1}^B$, we report the 95% percentile interval $[\text{P}_{2.5}, \text{P}_{97.5}]$ and two-sided bootstrap $p$-value:
+
+$$p_{\text{2lvl}} = 2 \min\Big(\frac{1}{B}\sum_{b=1}^B \mathbb{I}[\bar{\Delta}^{(b)} \le 0],\; \frac{1}{B}\sum_{b=1}^B \mathbb{I}[\bar{\Delta}^{(b)} \ge 0]\Big)$$ {#eq-boot-p}
+
+Values reaching zero out of $10{,}000$ replicates are reported as $p < 10^{-4}$ according to bootstrap resolution. Splits with fewer than $C = 8$ unique documents (Kligler `test` $C=3$; Tesseract Kligler `test` $C=2$ and `train` $C=7$) are flagged as **descriptive only** and excluded from bootstrap inference because percentile intervals over very few clusters are unreliable. Across the four qualifying splits (`SD7K test`, `Kligler train`, `Jung test`, `Jung train`), we apply **Holm--Bonferroni correction** per comparison--metric family ($m = 4$, denoted $H_4$). Filename-based clustering ($C_{\text{fname}}$) serves as a sensitivity check.
+
+For metrics, we report PSNR, `skimage` default RGB SSIM (`sk_def`, primary) alongside MATLAB-compatible grayscale Gaussian $11\times 11$ SSIM (`gr_g11`, companion), RMSE, and both AlexNet and VGG LPIPS [@zhang2018lpips] as **relative perceptual metrics** (comparing against `FSENet` rather than asserting absolute improvement over shadowed input). We additionally evaluate stroke-edge gradient cosine similarity (`GradCos`) and gradient-sign agreement (`SignAgr`) on the top-15% ground-truth luminance Sobel edges.
