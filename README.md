@@ -47,7 +47,7 @@ PhysStroke-DSR/
 ├── src/                    # Model architectures, physics illumination module, losses, datasets
 ├── scripts/                # End-to-end pipeline: 02 -> 15 -> 16 -> 17 -> 18 -> 19 -> 10
 │   ├── 02_train.py                       # Train A0_ssim, A1, A4 across 5 seeds
-│   ├── 10_generate_paper_assets.py       # Regenerates figure files fig3–fig6 (300 DPI) from JSON summaries
+│   ├── 10_generate_paper_assets.py       # Regenerates figure files fig4–fig6 (300 DPI) from JSON summaries
 │   ├── 15_eval_unified_lastpt.py         # Unified 15-run last.pt evaluation
 │   ├── 16_eval_a1_ocr_and_clustered_fsenet.py
 │   ├── 17_cache_and_2level_bootstrap.py  # Build .npz caches, GT pHash (τ = 8) audit & 2-level bootstrap
@@ -118,7 +118,7 @@ python scripts/18_eval_ocr_2level_train.py `
 python scripts/19_stratify_phash8.py
 ```
 
-### 4. Regenerate Manuscript Figure Files (`fig3`–`fig6`, `10_generate_paper_assets.py`)
+### 4. Regenerate Manuscript Figure Files (`fig4`–`fig6`, `10_generate_paper_assets.py`)
 
 Works immediately from the tracked JSON summaries in `results/eval_unified_lastpt/` and `results/eval_final_lastpt/`:
 
