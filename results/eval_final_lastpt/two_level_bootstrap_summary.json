@@ -1,0 +1,5137 @@
+{
+  "cluster_mode": "fname",
+  "phash_thr": 8,
+  "min_clusters": 8,
+  "n_boot": 10000,
+  "cluster_audit": {
+    "sd7k_test": {
+      "n_pages": 760,
+      "c_fname": 760,
+      "c_phash_sweep": {
+        "4": 73,
+        "6": 73,
+        "8": 73,
+        "10": 73,
+        "12": 71
+      },
+      "sample_fnames": [
+        "IMG_0106",
+        "IMG_0107",
+        "IMG_0108",
+        "IMG_0109",
+        "IMG_0110",
+        "IMG_0111",
+        "IMG_0112",
+        "IMG_0113"
+      ],
+      "closest_gt_pairs": [
+        [
+          0,
+          "IMG_0106",
+          "IMG_0107"
+        ],
+        [
+          0,
+          "IMG_0106",
+          "IMG_0108"
+        ],
+        [
+          0,
+          "IMG_0106",
+          "IMG_0109"
+        ],
+        [
+          0,
+          "IMG_0106",
+          "IMG_0110"
+        ],
+        [
+          0,
+          "IMG_0106",
+          "IMG_0111"
+        ],
+        [
+          0,
+          "IMG_0106",
+          "IMG_0112"
+        ]
+      ]
+    },
+    "kligler_test": {
+      "n_pages": 28,
+      "c_fname": 3,
+      "c_phash_sweep": {
+        "4": 3,
+        "6": 3,
+        "8": 3,
+        "10": 3,
+        "12": 3
+      },
+      "sample_fnames": [
+        "natiCHW01_01",
+        "natiCHW01_02",
+        "natiCHW01_03",
+        "natiCHW01_04",
+        "natiCHW01_05",
+        "natiCHW01_06",
+        "natiCHW01_07",
+        "natiCHW01_08"
+      ],
+      "closest_gt_pairs": [
+        [
+          0,
+          "natiCHW01_01",
+          "natiCHW01_02"
+        ],
+        [
+          0,
+          "natiCHW01_01",
+          "natiCHW01_03"
+        ],
+        [
+          0,
+          "natiCHW01_01",
+          "natiCHW01_04"
+        ],
+        [
+          0,
+          "natiCHW01_01",
+          "natiCHW01_05"
+        ],
+        [
+          0,
+          "natiCHW01_01",
+          "natiCHW01_06"
+        ],
+        [
+          0,
+          "natiCHW01_01",
+          "natiCHW01_07"
+        ]
+      ]
+    },
+    "kligler_train": {
+      "n_pages": 272,
+      "c_fname": 22,
+      "c_phash_sweep": {
+        "4": 21,
+        "6": 21,
+        "8": 21,
+        "10": 21,
+        "12": 21
+      },
+      "sample_fnames": [
+        "natiCHW04_01",
+        "natiCHW04_02",
+        "natiCHW04_03",
+        "natiCHW04_04",
+        "natiCHW04_05",
+        "natiCHW04_06",
+        "natiCHW04_07",
+        "natiCHW04_08"
+      ],
+      "closest_gt_pairs": [
+        [
+          0,
+          "natiCHW04_01",
+          "natiCHW04_02"
+        ],
+        [
+          0,
+          "natiCHW04_01",
+          "natiCHW04_03"
+        ],
+        [
+          0,
+          "natiCHW04_01",
+          "natiCHW04_04"
+        ],
+        [
+          0,
+          "natiCHW04_01",
+          "natiCHW04_05"
+        ],
+        [
+          0,
+          "natiCHW04_01",
+          "natiCHW04_06"
+        ],
+        [
+          0,
+          "natiCHW04_01",
+          "natiCHW04_07"
+        ]
+      ]
+    },
+    "Kligler_all": {
+      "n_pages": 300,
+      "c_fname": 25,
+      "c_phash_sweep": {
+        "4": 24,
+        "6": 24,
+        "8": 24,
+        "10": 24,
+        "12": 24
+      },
+      "sample_fnames": [
+        "natiCHW01_01",
+        "natiCHW01_02",
+        "natiCHW01_03",
+        "natiCHW01_04",
+        "natiCHW01_05",
+        "natiCHW01_06",
+        "natiCHW01_07",
+        "natiCHW01_08"
+      ],
+      "closest_gt_pairs": [
+        [
+          0,
+          "natiCHW01_01",
+          "natiCHW01_02"
+        ],
+        [
+          0,
+          "natiCHW01_01",
+          "natiCHW01_03"
+        ],
+        [
+          0,
+          "natiCHW01_01",
+          "natiCHW01_04"
+        ],
+        [
+          0,
+          "natiCHW01_01",
+          "natiCHW01_05"
+        ],
+        [
+          0,
+          "natiCHW01_01",
+          "natiCHW01_06"
+        ],
+        [
+          0,
+          "natiCHW01_01",
+          "natiCHW01_07"
+        ]
+      ]
+    },
+    "jung_test": {
+      "n_pages": 20,
+      "c_fname": 20,
+      "c_phash_sweep": {
+        "4": 20,
+        "6": 20,
+        "8": 20,
+        "10": 20,
+        "12": 20
+      },
+      "sample_fnames": [
+        "rect_1",
+        "rect_10",
+        "rect_11",
+        "rect_12",
+        "rect_13",
+        "rect_14",
+        "rect_15",
+        "rect_16"
+      ],
+      "closest_gt_pairs": [
+        [
+          18,
+          "rect_14",
+          "rect_15"
+        ],
+        [
+          20,
+          "rect_1",
+          "rect_13"
+        ],
+        [
+          20,
+          "rect_1",
+          "rect_3"
+        ],
+        [
+          20,
+          "rect_13",
+          "rect_3"
+        ],
+        [
+          20,
+          "rect_14",
+          "rect_16"
+        ],
+        [
+          20,
+          "rect_14",
+          "rect_4"
+        ]
+      ]
+    },
+    "jung_train": {
+      "n_pages": 67,
+      "c_fname": 67,
+      "c_phash_sweep": {
+        "4": 65,
+        "6": 65,
+        "8": 65,
+        "10": 62,
+        "12": 58
+      },
+      "sample_fnames": [
+        "rect_21",
+        "rect_22",
+        "rect_23",
+        "rect_24",
+        "rect_25",
+        "rect_26",
+        "rect_27",
+        "rect_28"
+      ],
+      "closest_gt_pairs": [
+        [
+          0,
+          "rect_52",
+          "rect_54"
+        ],
+        [
+          2,
+          "rect_53",
+          "rect_55"
+        ],
+        [
+          10,
+          "rect_60",
+          "rect_61"
+        ],
+        [
+          10,
+          "rect_64",
+          "rect_65"
+        ],
+        [
+          10,
+          "rect_81",
+          "rect_84"
+        ],
+        [
+          12,
+          "rect_29",
+          "rect_45"
+        ]
+      ]
+    },
+    "Jung_all": {
+      "n_pages": 87,
+      "c_fname": 87,
+      "c_phash_sweep": {
+        "4": 85,
+        "6": 85,
+        "8": 84,
+        "10": 80,
+        "12": 75
+      },
+      "sample_fnames": [
+        "rect_1",
+        "rect_10",
+        "rect_11",
+        "rect_12",
+        "rect_13",
+        "rect_14",
+        "rect_15",
+        "rect_16"
+      ],
+      "closest_gt_pairs": [
+        [
+          0,
+          "rect_52",
+          "rect_54"
+        ],
+        [
+          2,
+          "rect_53",
+          "rect_55"
+        ],
+        [
+          8,
+          "rect_15",
+          "rect_40"
+        ],
+        [
+          10,
+          "rect_18",
+          "rect_32"
+        ],
+        [
+          10,
+          "rect_60",
+          "rect_61"
+        ],
+        [
+          10,
+          "rect_64",
+          "rect_65"
+        ]
+      ]
+    }
+  },
+  "scopes": {
+    "data/sd7k_1024/test": {
+      "n_pages": 760,
+      "n_clusters": 760,
+      "is_primary_split": true,
+      "descriptive_only": false,
+      "means": {
+        "Input": {
+          "psnr": 15.969259103555252,
+          "ssim": 0.8965163208152118,
+          "ssim_g11": 0.9067214596456442,
+          "rmse": 44.01960750755511,
+          "lpips_alex": 0.10603433358605559,
+          "lpips_vgg": 0.15024974023629176,
+          "grad_cos": 0.9883266249769612,
+          "sign_agree": 0.9609429181015566
+        },
+        "FSENet": {
+          "psnr": 29.25553287432216,
+          "ssim": 0.9583349153399467,
+          "ssim_g11": 0.9680502369999833,
+          "rmse": 9.117146252958397,
+          "lpips_alex": 0.058825996812236936,
+          "lpips_vgg": 0.13504479781381393,
+          "grad_cos": 0.9825241638641609,
+          "sign_agree": 0.9529878424110684
+        },
+        "A0_ssim": {
+          "psnr": 31.3060132758862,
+          "ssim": 0.9753570600089274,
+          "ssim_g11": 0.9811179823402206,
+          "rmse": 7.184460167508377,
+          "lpips_alex": 0.021005111961306906,
+          "lpips_vgg": 0.08640330277579396,
+          "grad_cos": 0.9899215452451455,
+          "sign_agree": 0.9643873466321546
+        },
+        "A1": {
+          "psnr": 31.2370080791085,
+          "ssim": 0.974650504306743,
+          "ssim_g11": 0.980806292414728,
+          "rmse": 7.247584354501021,
+          "lpips_alex": 0.021471683754781753,
+          "lpips_vgg": 0.08798039326150166,
+          "grad_cos": 0.9899707117363026,
+          "sign_agree": 0.9643915442146835
+        },
+        "A4": {
+          "psnr": 31.327818886484433,
+          "ssim": 0.9755818180190889,
+          "ssim_g11": 0.9816575659656122,
+          "rmse": 7.16887179380969,
+          "lpips_alex": 0.021880689156731886,
+          "lpips_vgg": 0.09578887440558327,
+          "grad_cos": 0.99018880147683,
+          "sign_agree": 0.9651181932689322
+        }
+      },
+      "comparisons": {
+        "A1_minus_A0_ssim": {
+          "psnr": {
+            "delta": -0.06900519677769787,
+            "ci95_2level": [
+              -0.30414330283684854,
+              0.07257141745652902
+            ],
+            "p_2level": 0.6644,
+            "status": "inferential",
+            "p_holm_qual": 1.0,
+            "holm_m": 4
+          },
+          "ssim": {
+            "delta": -0.000706555702184376,
+            "ci95_2level": [
+              -0.0009171839568175768,
+              -0.0005253544340008185
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "ssim_g11": {
+            "delta": -0.00031168992549257264,
+            "ci95_2level": [
+              -0.00048197086228683874,
+              -0.0001894250223416004
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "rmse": {
+            "delta": 0.06312418699264527,
+            "ci95_2level": [
+              -0.04843782505079319,
+              0.2510345620920783
+            ],
+            "p_2level": 0.6502,
+            "status": "inferential",
+            "p_holm_qual": 1.0,
+            "holm_m": 4
+          },
+          "lpips_alex": {
+            "delta": 0.00046657179347484517,
+            "ci95_2level": [
+              6.971362880492388e-05,
+              0.000896954774920902
+            ],
+            "p_2level": 0.0196,
+            "status": "inferential",
+            "p_holm_qual": 0.0784,
+            "holm_m": 4
+          },
+          "lpips_vgg": {
+            "delta": 0.0015770904857077097,
+            "ci95_2level": [
+              -7.21302331351723e-05,
+              0.002978053186431919
+            ],
+            "p_2level": 0.0582,
+            "status": "inferential",
+            "p_holm_qual": 0.1746,
+            "holm_m": 4
+          },
+          "grad_cos": {
+            "delta": 4.916649115713019e-05,
+            "ci95_2level": [
+              -3.871483120479082e-05,
+              0.0001617042187013124
+            ],
+            "p_2level": 0.3154,
+            "status": "inferential",
+            "p_holm_qual": 0.7776,
+            "holm_m": 4
+          },
+          "sign_agree": {
+            "delta": 4.197582528768083e-06,
+            "ci95_2level": [
+              -7.983514707789087e-05,
+              0.00011974683894375934
+            ],
+            "p_2level": 0.974,
+            "status": "inferential",
+            "p_holm_qual": 1.0,
+            "holm_m": 4
+          }
+        },
+        "A4_minus_A1": {
+          "psnr": {
+            "delta": 0.09081080737593494,
+            "ci95_2level": [
+              -0.07468793277529917,
+              0.35729924088263026
+            ],
+            "p_2level": 0.6286,
+            "status": "inferential",
+            "p_holm_qual": 1.0,
+            "holm_m": 4
+          },
+          "ssim": {
+            "delta": 0.0009313137123459264,
+            "ci95_2level": [
+              0.0007509137615561485,
+              0.0010973222138066041
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "ssim_g11": {
+            "delta": 0.0008512735508840679,
+            "ci95_2level": [
+              0.0006825174989452115,
+              0.0010146081528768184
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "rmse": {
+            "delta": -0.07871256069133156,
+            "ci95_2level": [
+              -0.2845355244514189,
+              0.05057160484633947
+            ],
+            "p_2level": 0.5608,
+            "status": "inferential",
+            "p_holm_qual": 1.0,
+            "holm_m": 4
+          },
+          "lpips_alex": {
+            "delta": 0.0004090054019501335,
+            "ci95_2level": [
+              -6.215772319793406e-05,
+              0.0009568816923603754
+            ],
+            "p_2level": 0.098,
+            "status": "inferential",
+            "p_holm_qual": 0.392,
+            "holm_m": 4
+          },
+          "lpips_vgg": {
+            "delta": 0.007808481144081605,
+            "ci95_2level": [
+              0.006013805269312701,
+              0.009619313677503287
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "grad_cos": {
+            "delta": 0.0002180897405273036,
+            "ci95_2level": [
+              0.00014397746167684855,
+              0.0003056410213834361
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "sign_agree": {
+            "delta": 0.0007266490542486504,
+            "ci95_2level": [
+              0.0006810689826919674,
+              0.0007685934697412496
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          }
+        },
+        "A4_minus_A0_ssim": {
+          "psnr": {
+            "delta": 0.021805610598237074,
+            "ci95_2level": [
+              -0.04792150411549776,
+              0.0924188679932982
+            ],
+            "p_2level": 0.5282,
+            "status": "inferential",
+            "p_holm_qual": 1.0,
+            "holm_m": 4
+          },
+          "ssim": {
+            "delta": 0.00022475801016155043,
+            "ci95_2level": [
+              3.9563247247746115e-05,
+              0.00042335025025041475
+            ],
+            "p_2level": 0.0104,
+            "status": "inferential",
+            "p_holm_qual": 0.0208,
+            "holm_m": 4
+          },
+          "ssim_g11": {
+            "delta": 0.0005395836253914954,
+            "ci95_2level": [
+              0.00040135224358319924,
+              0.0006926314045456802
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "rmse": {
+            "delta": -0.015588373698686299,
+            "ci95_2level": [
+              -0.0597503310630196,
+              0.03199791297473405
+            ],
+            "p_2level": 0.4824,
+            "status": "inferential",
+            "p_holm_qual": 0.9648,
+            "holm_m": 4
+          },
+          "lpips_alex": {
+            "delta": 0.0008755771954249787,
+            "ci95_2level": [
+              0.00042785404482243686,
+              0.001299287643335686
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "lpips_vgg": {
+            "delta": 0.009385571629789315,
+            "ci95_2level": [
+              0.007307377708634656,
+              0.011697201113902817
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "grad_cos": {
+            "delta": 0.0002672562316844338,
+            "ci95_2level": [
+              0.00016669038722389622,
+              0.00040014007922850153
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "sign_agree": {
+            "delta": 0.0007308466367774184,
+            "ci95_2level": [
+              0.0006574156795056376,
+              0.000819441735226709
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          }
+        },
+        "A4_minus_FSENet": {
+          "psnr": {
+            "delta": 2.072286012162277,
+            "ci95_2level": [
+              1.913616151138736,
+              2.233504071715765
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "ssim": {
+            "delta": 0.0172469026791422,
+            "ci95_2level": [
+              0.016620372104409493,
+              0.017893309430072182
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "ssim_g11": {
+            "delta": 0.013607328965628848,
+            "ci95_2level": [
+              0.013104460089126954,
+              0.014126678407540599
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "rmse": {
+            "delta": -1.9482744591487082,
+            "ci95_2level": [
+              -2.100486415108568,
+              -1.7971241909516487
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "lpips_alex": {
+            "delta": -0.03694530765550505,
+            "ci95_2level": [
+              -0.03787437882633745,
+              -0.03602843588458889
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "lpips_vgg": {
+            "delta": -0.03925592340823067,
+            "ci95_2level": [
+              -0.04102493847605135,
+              -0.03740716957952827
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "grad_cos": {
+            "delta": 0.007664637612669092,
+            "ci95_2level": [
+              0.007293082991320836,
+              0.008037422202527523
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "sign_agree": {
+            "delta": 0.0121303508578637,
+            "ci95_2level": [
+              0.0117735332645243,
+              0.012489086559118845
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          }
+        },
+        "A1_minus_FSENet": {
+          "psnr": {
+            "delta": 1.9814752047863422,
+            "ci95_2level": [
+              1.7243808260488283,
+              2.1960266093221916
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "ssim": {
+            "delta": 0.016315588966796274,
+            "ci95_2level": [
+              0.0156934165244824,
+              0.01695378679703725
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "ssim_g11": {
+            "delta": 0.012756055414744779,
+            "ci95_2level": [
+              0.012249703761448105,
+              0.013265389190840485
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "rmse": {
+            "delta": -1.8695618984573765,
+            "ci95_2level": [
+              -2.0639419723059,
+              -1.650522437821878
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "lpips_alex": {
+            "delta": -0.03735431305745519,
+            "ci95_2level": [
+              -0.03827974719313084,
+              -0.03644171523247956
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "lpips_vgg": {
+            "delta": -0.047064404552312276,
+            "ci95_2level": [
+              -0.04909067380487135,
+              -0.04508322457709399
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "grad_cos": {
+            "delta": 0.007446547872141788,
+            "ci95_2level": [
+              0.007075483629970175,
+              0.007825646936501328
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "sign_agree": {
+            "delta": 0.01140370180361505,
+            "ci95_2level": [
+              0.011045116121719751,
+              0.01176260296202422
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          }
+        },
+        "A0_ssim_minus_FSENet": {
+          "psnr": {
+            "delta": 2.05048040156404,
+            "ci95_2level": [
+              1.9097717880117526,
+              2.192053575484
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "ssim": {
+            "delta": 0.017022144668980648,
+            "ci95_2level": [
+              0.016378786442311187,
+              0.017682441345170923
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "ssim_g11": {
+            "delta": 0.013067745340237354,
+            "ci95_2level": [
+              0.012557579996758937,
+              0.013586016570767084
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "rmse": {
+            "delta": -1.9326860854500219,
+            "ci95_2level": [
+              -2.0755784795582293,
+              -1.7899014037031877
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "lpips_alex": {
+            "delta": -0.037820884850930034,
+            "ci95_2level": [
+              -0.03871064307869069,
+              -0.0369452601182826
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "lpips_vgg": {
+            "delta": -0.04864149503801998,
+            "ci95_2level": [
+              -0.05052936885662769,
+              -0.046809092169505004
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "grad_cos": {
+            "delta": 0.007397381380984658,
+            "ci95_2level": [
+              0.007000379515713767,
+              0.007792835507345827
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "sign_agree": {
+            "delta": 0.011399504221086283,
+            "ci95_2level": [
+              0.011029977026470196,
+              0.011772294987525056
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          }
+        },
+        "A4_minus_Input": {
+          "psnr": {
+            "delta": 15.358559782929186,
+            "ci95_2level": [
+              15.042942855277087,
+              15.67581395161239
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "ssim": {
+            "delta": 0.0790654972038771,
+            "ci95_2level": [
+              0.07431258598362145,
+              0.08398795447420132
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "ssim_g11": {
+            "delta": 0.07493610631996794,
+            "ci95_2level": [
+              0.07018295622229494,
+              0.07991786411872448
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "rmse": {
+            "delta": -36.850735713745415,
+            "ci95_2level": [
+              -38.29026623348656,
+              -35.43858639811058
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "lpips_alex": {
+            "delta": -0.0841536444293237,
+            "ci95_2level": [
+              -0.08904599051342628,
+              -0.07938076120730196
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "lpips_vgg": {
+            "delta": -0.05446086583070849,
+            "ci95_2level": [
+              -0.058610229368836274,
+              -0.05040703831681688
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "grad_cos": {
+            "delta": 0.001862176499868694,
+            "ci95_2level": [
+              0.0013465627322071477,
+              0.0024500762012444038
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "sign_agree": {
+            "delta": 0.004175275167375465,
+            "ci95_2level": [
+              0.003790177956929182,
+              0.004582737835156274
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          }
+        },
+        "A1_minus_Input": {
+          "psnr": {
+            "delta": 15.26774897555325,
+            "ci95_2level": [
+              14.898389053049842,
+              15.62200541208769
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "ssim": {
+            "delta": 0.07813418349153117,
+            "ci95_2level": [
+              0.07338265717500134,
+              0.08306781361644205
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "ssim_g11": {
+            "delta": 0.07408483276908387,
+            "ci95_2level": [
+              0.06933181592266544,
+              0.07906586325409531
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "rmse": {
+            "delta": -36.772023153054086,
+            "ci95_2level": [
+              -38.23858582549659,
+              -35.3594305970904
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "lpips_alex": {
+            "delta": -0.08456264983127383,
+            "ci95_2level": [
+              -0.08947340606948005,
+              -0.07983671508446386
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "lpips_vgg": {
+            "delta": -0.0622693469747901,
+            "ci95_2level": [
+              -0.06634174801419047,
+              -0.058302821211749685
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "grad_cos": {
+            "delta": 0.0016440867593413904,
+            "ci95_2level": [
+              0.001153817276813482,
+              0.0022012052014470096
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "sign_agree": {
+            "delta": 0.0034486261131268145,
+            "ci95_2level": [
+              0.0030660452390445926,
+              0.003850321800201109
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          }
+        }
+      }
+    },
+    "data/kligler/test": {
+      "n_pages": 28,
+      "n_clusters": 3,
+      "is_primary_split": true,
+      "descriptive_only": true,
+      "means": {
+        "Input": {
+          "psnr": 13.261536680691847,
+          "ssim": 0.810088826077325,
+          "ssim_g11": 0.821989517948629,
+          "rmse": 56.70510605403355,
+          "lpips_alex": 0.11099960096180439,
+          "lpips_vgg": 0.14503118582069874,
+          "grad_cos": 0.9723389851195472,
+          "sign_agree": 0.9260008103466254
+        },
+        "FSENet": {
+          "psnr": 24.394904760220907,
+          "ssim": 0.9087018626076835,
+          "ssim_g11": 0.9266726907219537,
+          "rmse": 19.051685435431345,
+          "lpips_alex": 0.14460571456168378,
+          "lpips_vgg": 0.20719056895801,
+          "grad_cos": 0.9529799499682018,
+          "sign_agree": 0.9128915868086002
+        },
+        "A0_ssim": {
+          "psnr": 21.049720791969,
+          "ssim": 0.9226873763969966,
+          "ssim_g11": 0.936013359855263,
+          "rmse": 25.11067910194397,
+          "lpips_alex": 0.07784815108669656,
+          "lpips_vgg": 0.14774804807135036,
+          "grad_cos": 0.973378901396479,
+          "sign_agree": 0.9267922514656184
+        },
+        "A1": {
+          "psnr": 22.812380873774895,
+          "ssim": 0.9236621720450265,
+          "ssim_g11": 0.9380556324315782,
+          "rmse": 21.581150712285723,
+          "lpips_alex": 0.07009113814149584,
+          "lpips_vgg": 0.13993788318974631,
+          "grad_cos": 0.9732598555939538,
+          "sign_agree": 0.9266420443196696
+        },
+        "A4": {
+          "psnr": 22.02171961600718,
+          "ssim": 0.9253167190722057,
+          "ssim_g11": 0.9383750777400479,
+          "rmse": 22.900948081697738,
+          "lpips_alex": 0.07192488339330469,
+          "lpips_vgg": 0.14537591668111938,
+          "grad_cos": 0.9735088348388672,
+          "sign_agree": 0.9276182317573768
+        }
+      },
+      "comparisons": {
+        "A1_minus_A0_ssim": {
+          "psnr": {
+            "delta": 1.7626600818058928,
+            "status": "descriptive_only (C=3<8)"
+          },
+          "ssim": {
+            "delta": 0.0009747956480298724,
+            "status": "descriptive_only (C=3<8)"
+          },
+          "ssim_g11": {
+            "delta": 0.002042272576315372,
+            "status": "descriptive_only (C=3<8)"
+          },
+          "rmse": {
+            "delta": -3.5295283896582466,
+            "status": "descriptive_only (C=3<8)"
+          },
+          "lpips_alex": {
+            "delta": -0.007757012945200716,
+            "status": "descriptive_only (C=3<8)"
+          },
+          "lpips_vgg": {
+            "delta": -0.0078101648816040585,
+            "status": "descriptive_only (C=3<8)"
+          },
+          "grad_cos": {
+            "delta": -0.0001190458025251116,
+            "status": "descriptive_only (C=3<8)"
+          },
+          "sign_agree": {
+            "delta": -0.0001502071459489131,
+            "status": "descriptive_only (C=3<8)"
+          }
+        },
+        "A4_minus_A1": {
+          "psnr": {
+            "delta": -0.7906612577677191,
+            "status": "descriptive_only (C=3<8)"
+          },
+          "ssim": {
+            "delta": 0.0016545470271791731,
+            "status": "descriptive_only (C=3<8)"
+          },
+          "ssim_g11": {
+            "delta": 0.00031944530846977426,
+            "status": "descriptive_only (C=3<8)"
+          },
+          "rmse": {
+            "delta": 1.3197973694120135,
+            "status": "descriptive_only (C=3<8)"
+          },
+          "lpips_alex": {
+            "delta": 0.0018337452518088478,
+            "status": "descriptive_only (C=3<8)"
+          },
+          "lpips_vgg": {
+            "delta": 0.005438033491373062,
+            "status": "descriptive_only (C=3<8)"
+          },
+          "grad_cos": {
+            "delta": 0.0002489792449133737,
+            "status": "descriptive_only (C=3<8)"
+          },
+          "sign_agree": {
+            "delta": 0.0009761874377071576,
+            "status": "descriptive_only (C=3<8)"
+          }
+        },
+        "A4_minus_A0_ssim": {
+          "psnr": {
+            "delta": 0.9719988240381738,
+            "status": "descriptive_only (C=3<8)"
+          },
+          "ssim": {
+            "delta": 0.0026293426752090456,
+            "status": "descriptive_only (C=3<8)"
+          },
+          "ssim_g11": {
+            "delta": 0.0023617178847851463,
+            "status": "descriptive_only (C=3<8)"
+          },
+          "rmse": {
+            "delta": -2.2097310202462332,
+            "status": "descriptive_only (C=3<8)"
+          },
+          "lpips_alex": {
+            "delta": -0.005923267693391868,
+            "status": "descriptive_only (C=3<8)"
+          },
+          "lpips_vgg": {
+            "delta": -0.0023721313902309964,
+            "status": "descriptive_only (C=3<8)"
+          },
+          "grad_cos": {
+            "delta": 0.00012993344238826205,
+            "status": "descriptive_only (C=3<8)"
+          },
+          "sign_agree": {
+            "delta": 0.0008259802917582445,
+            "status": "descriptive_only (C=3<8)"
+          }
+        },
+        "A4_minus_FSENet": {
+          "psnr": {
+            "delta": -2.3731851442137333,
+            "status": "descriptive_only (C=3<8)"
+          },
+          "ssim": {
+            "delta": 0.016614856464522227,
+            "status": "descriptive_only (C=3<8)"
+          },
+          "ssim_g11": {
+            "delta": 0.01170238701809439,
+            "status": "descriptive_only (C=3<8)"
+          },
+          "rmse": {
+            "delta": 3.8492626462663924,
+            "status": "descriptive_only (C=3<8)"
+          },
+          "lpips_alex": {
+            "delta": -0.0726808311683791,
+            "status": "descriptive_only (C=3<8)"
+          },
+          "lpips_vgg": {
+            "delta": -0.06181465227689062,
+            "status": "descriptive_only (C=3<8)"
+          },
+          "grad_cos": {
+            "delta": 0.020528884870665415,
+            "status": "descriptive_only (C=3<8)"
+          },
+          "sign_agree": {
+            "delta": 0.014726644948776586,
+            "status": "descriptive_only (C=3<8)"
+          }
+        },
+        "A1_minus_FSENet": {
+          "psnr": {
+            "delta": -1.582523886446015,
+            "status": "descriptive_only (C=3<8)"
+          },
+          "ssim": {
+            "delta": 0.014960309437343052,
+            "status": "descriptive_only (C=3<8)"
+          },
+          "ssim_g11": {
+            "delta": 0.011382941709624617,
+            "status": "descriptive_only (C=3<8)"
+          },
+          "rmse": {
+            "delta": 2.529465276854379,
+            "status": "descriptive_only (C=3<8)"
+          },
+          "lpips_alex": {
+            "delta": -0.07451457642018795,
+            "status": "descriptive_only (C=3<8)"
+          },
+          "lpips_vgg": {
+            "delta": -0.06725268576826368,
+            "status": "descriptive_only (C=3<8)"
+          },
+          "grad_cos": {
+            "delta": 0.02027990562575204,
+            "status": "descriptive_only (C=3<8)"
+          },
+          "sign_agree": {
+            "delta": 0.01375045751106943,
+            "status": "descriptive_only (C=3<8)"
+          }
+        },
+        "A0_ssim_minus_FSENet": {
+          "psnr": {
+            "delta": -3.3451839682519076,
+            "status": "descriptive_only (C=3<8)"
+          },
+          "ssim": {
+            "delta": 0.01398551378931318,
+            "status": "descriptive_only (C=3<8)"
+          },
+          "ssim_g11": {
+            "delta": 0.009340669133309245,
+            "status": "descriptive_only (C=3<8)"
+          },
+          "rmse": {
+            "delta": 6.058993666512626,
+            "status": "descriptive_only (C=3<8)"
+          },
+          "lpips_alex": {
+            "delta": -0.06675756347498724,
+            "status": "descriptive_only (C=3<8)"
+          },
+          "lpips_vgg": {
+            "delta": -0.05944252088665962,
+            "status": "descriptive_only (C=3<8)"
+          },
+          "grad_cos": {
+            "delta": 0.020398951428277152,
+            "status": "descriptive_only (C=3<8)"
+          },
+          "sign_agree": {
+            "delta": 0.013900664657018344,
+            "status": "descriptive_only (C=3<8)"
+          }
+        },
+        "A4_minus_Input": {
+          "psnr": {
+            "delta": 8.76018293531533,
+            "status": "descriptive_only (C=3<8)"
+          },
+          "ssim": {
+            "delta": 0.11522789299488068,
+            "status": "descriptive_only (C=3<8)"
+          },
+          "ssim_g11": {
+            "delta": 0.1163855597914192,
+            "status": "descriptive_only (C=3<8)"
+          },
+          "rmse": {
+            "delta": -33.804157972335815,
+            "status": "descriptive_only (C=3<8)"
+          },
+          "lpips_alex": {
+            "delta": -0.0390747175684997,
+            "status": "descriptive_only (C=3<8)"
+          },
+          "lpips_vgg": {
+            "delta": 0.00034473086042063574,
+            "status": "descriptive_only (C=3<8)"
+          },
+          "grad_cos": {
+            "delta": 0.0011698497193200247,
+            "status": "descriptive_only (C=3<8)"
+          },
+          "sign_agree": {
+            "delta": 0.001617421410751274,
+            "status": "descriptive_only (C=3<8)"
+          }
+        },
+        "A1_minus_Input": {
+          "psnr": {
+            "delta": 9.550844193083051,
+            "status": "descriptive_only (C=3<8)"
+          },
+          "ssim": {
+            "delta": 0.11357334596770151,
+            "status": "descriptive_only (C=3<8)"
+          },
+          "ssim_g11": {
+            "delta": 0.11606611448294941,
+            "status": "descriptive_only (C=3<8)"
+          },
+          "rmse": {
+            "delta": -35.12395534174783,
+            "status": "descriptive_only (C=3<8)"
+          },
+          "lpips_alex": {
+            "delta": -0.04090846282030855,
+            "status": "descriptive_only (C=3<8)"
+          },
+          "lpips_vgg": {
+            "delta": -0.005093302630952427,
+            "status": "descriptive_only (C=3<8)"
+          },
+          "grad_cos": {
+            "delta": 0.0009208704744066511,
+            "status": "descriptive_only (C=3<8)"
+          },
+          "sign_agree": {
+            "delta": 0.0006412339730441165,
+            "status": "descriptive_only (C=3<8)"
+          }
+        }
+      }
+    },
+    "data/kligler/train": {
+      "n_pages": 272,
+      "n_clusters": 22,
+      "is_primary_split": true,
+      "descriptive_only": false,
+      "means": {
+        "Input": {
+          "psnr": 14.887596871377747,
+          "ssim": 0.8663131520152092,
+          "ssim_g11": 0.8743935573878572,
+          "rmse": 47.44265343687113,
+          "lpips_alex": 0.10286325556636952,
+          "lpips_vgg": 0.17374363782651284,
+          "grad_cos": 0.9526320169953739,
+          "sign_agree": 0.9182503139943482
+        },
+        "FSENet": {
+          "psnr": 27.041140946271245,
+          "ssim": 0.939951815368498,
+          "ssim_g11": 0.9517972724842394,
+          "rmse": 11.89559781551361,
+          "lpips_alex": 0.11528667267959784,
+          "lpips_vgg": 0.23858824279159307,
+          "grad_cos": 0.9539202631396406,
+          "sign_agree": 0.9179669391424747
+        },
+        "A0_ssim": {
+          "psnr": 24.10524544528843,
+          "ssim": 0.9409694966586197,
+          "ssim_g11": 0.9510556169263145,
+          "rmse": 16.947566520466523,
+          "lpips_alex": 0.06526292074430624,
+          "lpips_vgg": 0.17922829803188933,
+          "grad_cos": 0.9542072755887228,
+          "sign_agree": 0.9190358460413198
+        },
+        "A1": {
+          "psnr": 24.366039549398995,
+          "ssim": 0.9405801209895049,
+          "ssim_g11": 0.9509447638376113,
+          "rmse": 16.523360746397692,
+          "lpips_alex": 0.062277779928134644,
+          "lpips_vgg": 0.17476186062592794,
+          "grad_cos": 0.9535772723748404,
+          "sign_agree": 0.9185554949934512
+        },
+        "A4": {
+          "psnr": 24.10297663327954,
+          "ssim": 0.9418388686635915,
+          "ssim_g11": 0.952066039598837,
+          "rmse": 16.892057822381748,
+          "lpips_alex": 0.06535993961631047,
+          "lpips_vgg": 0.18170026908902562,
+          "grad_cos": 0.954256996512413,
+          "sign_agree": 0.9193003161147595
+        }
+      },
+      "comparisons": {
+        "A1_minus_A0_ssim": {
+          "psnr": {
+            "delta": 0.2607941041105736,
+            "ci95_2level": [
+              -1.9334549801148884,
+              2.372601065716805
+            ],
+            "p_2level": 0.825,
+            "status": "inferential",
+            "p_holm_qual": 1.0,
+            "holm_m": 4
+          },
+          "ssim": {
+            "delta": -0.00038937566911472995,
+            "ci95_2level": [
+              -0.002946990332207851,
+              0.0021002121707790877
+            ],
+            "p_2level": 0.7546,
+            "status": "inferential",
+            "p_holm_qual": 0.7546,
+            "holm_m": 4
+          },
+          "ssim_g11": {
+            "delta": -0.00011085308870312308,
+            "ci95_2level": [
+              -0.0025854754800633977,
+              0.00228796602364235
+            ],
+            "p_2level": 0.9292,
+            "status": "inferential",
+            "p_holm_qual": 0.9292,
+            "holm_m": 4
+          },
+          "rmse": {
+            "delta": -0.4242057740688324,
+            "ci95_2level": [
+              -4.385285502769295,
+              3.6074288825197245
+            ],
+            "p_2level": 0.8494,
+            "status": "inferential",
+            "p_holm_qual": 1.0,
+            "holm_m": 4
+          },
+          "lpips_alex": {
+            "delta": -0.002985140816171599,
+            "ci95_2level": [
+              -0.010010533823906305,
+              0.004053128991544133
+            ],
+            "p_2level": 0.4216,
+            "status": "inferential",
+            "p_holm_qual": 0.8562,
+            "holm_m": 4
+          },
+          "lpips_vgg": {
+            "delta": -0.004466437405961401,
+            "ci95_2level": [
+              -0.007709357540702495,
+              -0.0012772925364187965
+            ],
+            "p_2level": 0.0078,
+            "status": "inferential",
+            "p_holm_qual": 0.0312,
+            "holm_m": 4
+          },
+          "grad_cos": {
+            "delta": -0.0006300032138824463,
+            "ci95_2level": [
+              -0.0013908015529774274,
+              0.00015936941258843138
+            ],
+            "p_2level": 0.1074,
+            "status": "inferential",
+            "p_holm_qual": 0.4296,
+            "holm_m": 4
+          },
+          "sign_agree": {
+            "delta": -0.0004803510478686822,
+            "ci95_2level": [
+              -0.0010470436102973718,
+              5.304814192515125e-05
+            ],
+            "p_2level": 0.0732,
+            "status": "inferential",
+            "p_holm_qual": 0.21960000000000002,
+            "holm_m": 4
+          }
+        },
+        "A4_minus_A1": {
+          "psnr": {
+            "delta": -0.2630629161194611,
+            "ci95_2level": [
+              -1.8066405414468585,
+              0.9527894448409785
+            ],
+            "p_2level": 0.7732,
+            "status": "inferential",
+            "p_holm_qual": 1.0,
+            "holm_m": 4
+          },
+          "ssim": {
+            "delta": 0.0012587476740865146,
+            "ci95_2level": [
+              -0.0005937737486416234,
+              0.003048076861460689
+            ],
+            "p_2level": 0.18,
+            "status": "inferential",
+            "p_holm_qual": 0.2832,
+            "holm_m": 4
+          },
+          "ssim_g11": {
+            "delta": 0.0011212757612257907,
+            "ci95_2level": [
+              -0.0005695303689535223,
+              0.00270885130205385
+            ],
+            "p_2level": 0.1834,
+            "status": "inferential",
+            "p_holm_qual": 0.358,
+            "holm_m": 4
+          },
+          "rmse": {
+            "delta": 0.36869707598405727,
+            "ci95_2level": [
+              -1.9732836825803601,
+              3.203492914580673
+            ],
+            "p_2level": 0.8462,
+            "status": "inferential",
+            "p_holm_qual": 1.0,
+            "holm_m": 4
+          },
+          "lpips_alex": {
+            "delta": 0.0030821596881758203,
+            "ci95_2level": [
+              -0.0026254603839394207,
+              0.009123092567493178
+            ],
+            "p_2level": 0.3088,
+            "status": "inferential",
+            "p_holm_qual": 0.6176,
+            "holm_m": 4
+          },
+          "lpips_vgg": {
+            "delta": 0.0069384084630976705,
+            "ci95_2level": [
+              0.0008779195366046762,
+              0.013068432493087789
+            ],
+            "p_2level": 0.0248,
+            "status": "inferential",
+            "p_holm_qual": 0.0744,
+            "holm_m": 4
+          },
+          "grad_cos": {
+            "delta": 0.0006797241375726812,
+            "ci95_2level": [
+              0.00012947750314317572,
+              0.0013515267521250394
+            ],
+            "p_2level": 0.0118,
+            "status": "inferential",
+            "p_holm_qual": 0.0354,
+            "holm_m": 4
+          },
+          "sign_agree": {
+            "delta": 0.0007448211213082712,
+            "ci95_2level": [
+              0.0003589630126882276,
+              0.0011630530558921044
+            ],
+            "p_2level": 0.0004,
+            "status": "inferential",
+            "p_holm_qual": 0.0008,
+            "holm_m": 4
+          }
+        },
+        "A4_minus_A0_ssim": {
+          "psnr": {
+            "delta": -0.0022688120088876847,
+            "ci95_2level": [
+              -1.2842658639027738,
+              1.128997849533069
+            ],
+            "p_2level": 0.9782,
+            "status": "inferential",
+            "p_holm_qual": 1.0,
+            "holm_m": 4
+          },
+          "ssim": {
+            "delta": 0.0008693720049717847,
+            "ci95_2level": [
+              -0.0003014410613702894,
+              0.0019829619277546826
+            ],
+            "p_2level": 0.137,
+            "status": "inferential",
+            "p_holm_qual": 0.137,
+            "holm_m": 4
+          },
+          "ssim_g11": {
+            "delta": 0.0010104226725226677,
+            "ci95_2level": [
+              -0.00023093658196381424,
+              0.0021712815858487985
+            ],
+            "p_2level": 0.1042,
+            "status": "inferential",
+            "p_holm_qual": 0.1042,
+            "holm_m": 4
+          },
+          "rmse": {
+            "delta": -0.05550869808477514,
+            "ci95_2level": [
+              -2.1642867913221364,
+              2.2049582535517374
+            ],
+            "p_2level": 0.9494,
+            "status": "inferential",
+            "p_holm_qual": 0.9648,
+            "holm_m": 4
+          },
+          "lpips_alex": {
+            "delta": 9.701887200422147e-05,
+            "ci95_2level": [
+              -0.0062456404321973085,
+              0.005272503423814972
+            ],
+            "p_2level": 0.91,
+            "status": "inferential",
+            "p_holm_qual": 0.91,
+            "holm_m": 4
+          },
+          "lpips_vgg": {
+            "delta": 0.002471971057136269,
+            "ci95_2level": [
+              -0.005320439449883857,
+              0.009179789366701276
+            ],
+            "p_2level": 0.4804,
+            "status": "inferential",
+            "p_holm_qual": 0.9608,
+            "holm_m": 4
+          },
+          "grad_cos": {
+            "delta": 4.9720923690234914e-05,
+            "ci95_2level": [
+              -0.0005992301396387938,
+              0.0008403256662524828
+            ],
+            "p_2level": 0.9618,
+            "status": "inferential",
+            "p_holm_qual": 1.0,
+            "holm_m": 4
+          },
+          "sign_agree": {
+            "delta": 0.00026447007343958893,
+            "ci95_2level": [
+              -0.00034743855285020555,
+              0.0008882988739033612
+            ],
+            "p_2level": 0.3826,
+            "status": "inferential",
+            "p_holm_qual": 0.624,
+            "holm_m": 4
+          }
+        },
+        "A4_minus_FSENet": {
+          "psnr": {
+            "delta": -2.9381643129917023,
+            "ci95_2level": [
+              -4.486761791639838,
+              -1.4119781843687205
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "ssim": {
+            "delta": 0.0018870532950934242,
+            "ci95_2level": [
+              -0.001523575847176522,
+              0.005505391366183178
+            ],
+            "p_2level": 0.3042,
+            "status": "inferential",
+            "p_holm_qual": 0.3042,
+            "holm_m": 4
+          },
+          "ssim_g11": {
+            "delta": 0.0002687671145979366,
+            "ci95_2level": [
+              -0.002052174263514187,
+              0.002668871099983059
+            ],
+            "p_2level": 0.845,
+            "status": "inferential",
+            "p_holm_qual": 0.845,
+            "holm_m": 4
+          },
+          "rmse": {
+            "delta": 4.996460006868138,
+            "ci95_2level": [
+              2.474950421211172,
+              7.680009776781099
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "lpips_alex": {
+            "delta": -0.049926733063287376,
+            "ci95_2level": [
+              -0.059508808672253846,
+              -0.04134872108356229
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "lpips_vgg": {
+            "delta": -0.056887973702567464,
+            "ci95_2level": [
+              -0.06898101579276256,
+              -0.04566733650931293
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "grad_cos": {
+            "delta": 0.0003367333727724412,
+            "ci95_2level": [
+              -0.0018088312700590978,
+              0.0024301319642962343
+            ],
+            "p_2level": 0.7444,
+            "status": "inferential",
+            "p_holm_qual": 0.7444,
+            "holm_m": 4
+          },
+          "sign_agree": {
+            "delta": 0.0013333769722847228,
+            "ci95_2level": [
+              -0.0009590801146850765,
+              0.0037608003553631256
+            ],
+            "p_2level": 0.2768,
+            "status": "inferential",
+            "p_holm_qual": 0.5536,
+            "holm_m": 4
+          }
+        },
+        "A1_minus_FSENet": {
+          "psnr": {
+            "delta": -2.675101396872242,
+            "ci95_2level": [
+              -4.5150358243921085,
+              -0.8781414177664545
+            ],
+            "p_2level": 0.0022,
+            "status": "inferential",
+            "p_holm_qual": 0.0044,
+            "holm_m": 4
+          },
+          "ssim": {
+            "delta": 0.0006283056210069095,
+            "ci95_2level": [
+              -0.0034934100099209943,
+              0.004831692953905241
+            ],
+            "p_2level": 0.7826,
+            "status": "inferential",
+            "p_holm_qual": 0.7826,
+            "holm_m": 4
+          },
+          "ssim_g11": {
+            "delta": -0.0008525086466278541,
+            "ci95_2level": [
+              -0.0038467031549314344,
+              0.0021118793942944566
+            ],
+            "p_2level": 0.5628,
+            "status": "inferential",
+            "p_holm_qual": 0.5744,
+            "holm_m": 4
+          },
+          "rmse": {
+            "delta": 4.627762930884081,
+            "ci95_2level": [
+              1.6103058503514358,
+              7.936987463738636
+            ],
+            "p_2level": 0.0008,
+            "status": "inferential",
+            "p_holm_qual": 0.0016,
+            "holm_m": 4
+          },
+          "lpips_alex": {
+            "delta": -0.0530088927514632,
+            "ci95_2level": [
+              -0.06214186609772101,
+              -0.04420672040477209
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "lpips_vgg": {
+            "delta": -0.06382638216566514,
+            "ci95_2level": [
+              -0.07550771473112267,
+              -0.05183831224554785
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "grad_cos": {
+            "delta": -0.00034299076480024,
+            "ci95_2level": [
+              -0.0028862098606055207,
+              0.00206217093495709
+            ],
+            "p_2level": 0.8092,
+            "status": "inferential",
+            "p_holm_qual": 0.8092,
+            "holm_m": 4
+          },
+          "sign_agree": {
+            "delta": 0.0005885558509764516,
+            "ci95_2level": [
+              -0.0018244958765617108,
+              0.003085875323454524
+            ],
+            "p_2level": 0.6516,
+            "status": "inferential",
+            "p_holm_qual": 1.0,
+            "holm_m": 4
+          }
+        },
+        "A0_ssim_minus_FSENet": {
+          "psnr": {
+            "delta": -2.935895500982815,
+            "ci95_2level": [
+              -4.601261893154306,
+              -1.3038914874688385
+            ],
+            "p_2level": 0.0002,
+            "status": "inferential",
+            "p_holm_qual": 0.0004,
+            "holm_m": 4
+          },
+          "ssim": {
+            "delta": 0.0010176812901216395,
+            "ci95_2level": [
+              -0.0028989288576652195,
+              0.0050948595731472165
+            ],
+            "p_2level": 0.635,
+            "status": "inferential",
+            "p_holm_qual": 1.0,
+            "holm_m": 4
+          },
+          "ssim_g11": {
+            "delta": -0.000741655557924731,
+            "ci95_2level": [
+              -0.0036519391999074347,
+              0.0021699102012245988
+            ],
+            "p_2level": 0.6066,
+            "status": "inferential",
+            "p_holm_qual": 1.0,
+            "holm_m": 4
+          },
+          "rmse": {
+            "delta": 5.051968704952913,
+            "ci95_2level": [
+              2.3128878536036765,
+              8.008596672681104
+            ],
+            "p_2level": 0.0002,
+            "status": "inferential",
+            "p_holm_qual": 0.0004,
+            "holm_m": 4
+          },
+          "lpips_alex": {
+            "delta": -0.0500237519352916,
+            "ci95_2level": [
+              -0.058843680732964004,
+              -0.04187095101056479
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "lpips_vgg": {
+            "delta": -0.059359944759703735,
+            "ci95_2level": [
+              -0.07081508157801134,
+              -0.04774002854390838
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "grad_cos": {
+            "delta": 0.00028701244908220627,
+            "ci95_2level": [
+              -0.002223750491493906,
+              0.002720813468645944
+            ],
+            "p_2level": 0.801,
+            "status": "inferential",
+            "p_holm_qual": 0.801,
+            "holm_m": 4
+          },
+          "sign_agree": {
+            "delta": 0.0010689068988451338,
+            "ci95_2level": [
+              -0.001309959277842077,
+              0.003482469397427782
+            ],
+            "p_2level": 0.3934,
+            "status": "inferential",
+            "p_holm_qual": 0.7868,
+            "holm_m": 4
+          }
+        },
+        "A4_minus_Input": {
+          "psnr": {
+            "delta": 9.215379761901792,
+            "ci95_2level": [
+              7.981023866031686,
+              10.587481085289689
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "ssim": {
+            "delta": 0.0755257166483823,
+            "ci95_2level": [
+              0.06689275637556531,
+              0.08635162837193223
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "ssim_g11": {
+            "delta": 0.07767248221097979,
+            "ci95_2level": [
+              0.06928982677972564,
+              0.08810734312788933
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "rmse": {
+            "delta": -30.55059561448939,
+            "ci95_2level": [
+              -33.84726194669245,
+              -27.60162556550414
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "lpips_alex": {
+            "delta": -0.037503315950059055,
+            "ci95_2level": [
+              -0.04566532086781141,
+              -0.029735300501622694
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "lpips_vgg": {
+            "delta": 0.007956631262512767,
+            "ci95_2level": [
+              -0.0005547387349284407,
+              0.01698407492168098
+            ],
+            "p_2level": 0.067,
+            "status": "inferential",
+            "p_holm_qual": 0.067,
+            "holm_m": 4
+          },
+          "grad_cos": {
+            "delta": 0.0016249795170391306,
+            "ci95_2level": [
+              0.0005317063137837614,
+              0.0028015851775752645
+            ],
+            "p_2level": 0.0024,
+            "status": "inferential",
+            "p_holm_qual": 0.0072,
+            "holm_m": 4
+          },
+          "sign_agree": {
+            "delta": 0.0010500021204112625,
+            "ci95_2level": [
+              0.00019313697888047231,
+              0.0019340697241973337
+            ],
+            "p_2level": 0.0148,
+            "status": "inferential",
+            "p_holm_qual": 0.0148,
+            "holm_m": 4
+          }
+        },
+        "A1_minus_Input": {
+          "psnr": {
+            "delta": 9.478442678021255,
+            "ci95_2level": [
+              7.820115771877578,
+              11.164042016971798
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "ssim": {
+            "delta": 0.07426696897429579,
+            "ci95_2level": [
+              0.06513039668765548,
+              0.08538828060615646
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "ssim_g11": {
+            "delta": 0.076551206449754,
+            "ci95_2level": [
+              0.06769746765154737,
+              0.08744154291989253
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "rmse": {
+            "delta": -30.919292690473444,
+            "ci95_2level": [
+              -34.65483480367826,
+              -27.212056577236183
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "lpips_alex": {
+            "delta": -0.04058547563823488,
+            "ci95_2level": [
+              -0.048667512224828534,
+              -0.0324755163606658
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "lpips_vgg": {
+            "delta": 0.0010182227994150975,
+            "ci95_2level": [
+              -0.006697938847825704,
+              0.009628290934322905
+            ],
+            "p_2level": 0.8232,
+            "status": "inferential",
+            "p_holm_qual": 0.8232,
+            "holm_m": 4
+          },
+          "grad_cos": {
+            "delta": 0.0009452553794664495,
+            "ci95_2level": [
+              0.0001545750491590385,
+              0.001780275362125763
+            ],
+            "p_2level": 0.017,
+            "status": "inferential",
+            "p_holm_qual": 0.0426,
+            "holm_m": 4
+          },
+          "sign_agree": {
+            "delta": 0.00030518099910299126,
+            "ci95_2level": [
+              -0.00039208050513784074,
+              0.0010201940208639448
+            ],
+            "p_2level": 0.403,
+            "status": "inferential",
+            "p_holm_qual": 0.403,
+            "holm_m": 4
+          }
+        }
+      }
+    },
+    "data/jung/test": {
+      "n_pages": 20,
+      "n_clusters": 20,
+      "is_primary_split": true,
+      "descriptive_only": false,
+      "means": {
+        "Input": {
+          "psnr": 12.92982018396584,
+          "ssim": 0.7891995310783386,
+          "ssim_g11": 0.7916349449917595,
+          "rmse": 61.33574676513672,
+          "lpips_alex": 0.12716906908899545,
+          "lpips_vgg": 0.18895635418593884,
+          "grad_cos": 0.8360126242041588,
+          "sign_agree": 0.8485446978462254
+        },
+        "FSENet": {
+          "psnr": 17.449141950690777,
+          "ssim": 0.8337960481643677,
+          "ssim_g11": 0.8373162738176274,
+          "rmse": 37.8977735042572,
+          "lpips_alex": 0.15879037901759147,
+          "lpips_vgg": 0.20097810998559,
+          "grad_cos": 0.8449215233325958,
+          "sign_agree": 0.8493686043494684
+        },
+        "A0_ssim": {
+          "psnr": 16.549869568612518,
+          "ssim": 0.8452717682719231,
+          "ssim_g11": 0.8444938568395415,
+          "rmse": 38.74590970993042,
+          "lpips_alex": 0.07972939491271973,
+          "lpips_vgg": 0.1650203162431717,
+          "grad_cos": 0.8384745900332927,
+          "sign_agree": 0.850595981775429
+        },
+        "A1": {
+          "psnr": 17.089167818655564,
+          "ssim": 0.8477471655607224,
+          "ssim_g11": 0.8471134409103368,
+          "rmse": 36.512917289733885,
+          "lpips_alex": 0.0770298844948411,
+          "lpips_vgg": 0.16211425691843032,
+          "grad_cos": 0.8381884956359863,
+          "sign_agree": 0.8503996736299189
+        },
+        "A4": {
+          "psnr": 17.082561861803086,
+          "ssim": 0.849072948396206,
+          "ssim_g11": 0.8482107091852923,
+          "rmse": 36.5094527053833,
+          "lpips_alex": 0.0775831451639533,
+          "lpips_vgg": 0.16456269182264804,
+          "grad_cos": 0.838538309186697,
+          "sign_agree": 0.8508984903584518
+        }
+      },
+      "comparisons": {
+        "A1_minus_A0_ssim": {
+          "psnr": {
+            "delta": 0.5392982500430453,
+            "ci95_2level": [
+              0.0015774537054035996,
+              0.9647415059505413
+            ],
+            "p_2level": 0.0492,
+            "status": "inferential",
+            "p_holm_qual": 0.1968,
+            "holm_m": 4
+          },
+          "ssim": {
+            "delta": 0.002475397288799286,
+            "ci95_2level": [
+              -0.0008172186017036437,
+              0.005476151615381239
+            ],
+            "p_2level": 0.125,
+            "status": "inferential",
+            "p_holm_qual": 0.375,
+            "holm_m": 4
+          },
+          "ssim_g11": {
+            "delta": 0.0026195840707954813,
+            "ci95_2level": [
+              -0.0002731900190207462,
+              0.005321668899848632
+            ],
+            "p_2level": 0.0732,
+            "status": "inferential",
+            "p_holm_qual": 0.21960000000000002,
+            "holm_m": 4
+          },
+          "rmse": {
+            "delta": -2.232992420196533,
+            "ci95_2level": [
+              -4.140769458770752,
+              0.14837448549270488
+            ],
+            "p_2level": 0.0648,
+            "status": "inferential",
+            "p_holm_qual": 0.2592,
+            "holm_m": 4
+          },
+          "lpips_alex": {
+            "delta": -0.002699510417878628,
+            "ci95_2level": [
+              -0.008201373061165213,
+              0.003414594770409166
+            ],
+            "p_2level": 0.3366,
+            "status": "inferential",
+            "p_holm_qual": 0.8562,
+            "holm_m": 4
+          },
+          "lpips_vgg": {
+            "delta": -0.0029060593247413635,
+            "ci95_2level": [
+              -0.007330264445394277,
+              0.0023276332281529774
+            ],
+            "p_2level": 0.2174,
+            "status": "inferential",
+            "p_holm_qual": 0.4348,
+            "holm_m": 4
+          },
+          "grad_cos": {
+            "delta": -0.0002860943973064423,
+            "ci95_2level": [
+              -0.0027112238071858885,
+              0.0018436641842126808
+            ],
+            "p_2level": 0.7968,
+            "status": "inferential",
+            "p_holm_qual": 0.7968,
+            "holm_m": 4
+          },
+          "sign_agree": {
+            "delta": -0.00019630814551023002,
+            "ci95_2level": [
+              -0.0011020870233443387,
+              0.0005706492995124724
+            ],
+            "p_2level": 0.6264,
+            "status": "inferential",
+            "p_holm_qual": 1.0,
+            "holm_m": 4
+          }
+        },
+        "A4_minus_A1": {
+          "psnr": {
+            "delta": -0.006605956852477171,
+            "ci95_2level": [
+              -0.2233098903729095,
+              0.21210183224881463
+            ],
+            "p_2level": 0.9526,
+            "status": "inferential",
+            "p_holm_qual": 1.0,
+            "holm_m": 4
+          },
+          "ssim": {
+            "delta": 0.001325782835483551,
+            "ci95_2level": [
+              -0.000521415814757347,
+              0.002981876134872436
+            ],
+            "p_2level": 0.1416,
+            "status": "inferential",
+            "p_holm_qual": 0.2832,
+            "holm_m": 4
+          },
+          "ssim_g11": {
+            "delta": 0.0010972682749552309,
+            "ci95_2level": [
+              -0.0006125711721456188,
+              0.00255790006453432
+            ],
+            "p_2level": 0.179,
+            "status": "inferential",
+            "p_holm_qual": 0.358,
+            "holm_m": 4
+          },
+          "rmse": {
+            "delta": -0.0034645843505859376,
+            "ci95_2level": [
+              -0.9674481978416443,
+              0.9307129297256468
+            ],
+            "p_2level": 0.9914,
+            "status": "inferential",
+            "p_holm_qual": 1.0,
+            "holm_m": 4
+          },
+          "lpips_alex": {
+            "delta": 0.0005532606691122055,
+            "ci95_2level": [
+              -0.0018351462204009295,
+              0.004259484653361141
+            ],
+            "p_2level": 0.8438,
+            "status": "inferential",
+            "p_holm_qual": 0.8438,
+            "holm_m": 4
+          },
+          "lpips_vgg": {
+            "delta": 0.00244843490421772,
+            "ci95_2level": [
+              -0.0009564693570137023,
+              0.0065210098866373255
+            ],
+            "p_2level": 0.1628,
+            "status": "inferential",
+            "p_holm_qual": 0.3256,
+            "holm_m": 4
+          },
+          "grad_cos": {
+            "delta": 0.0003498135507106781,
+            "ci95_2level": [
+              -0.0019010074995458124,
+              0.0025537124723196023
+            ],
+            "p_2level": 0.7072,
+            "status": "inferential",
+            "p_holm_qual": 0.7072,
+            "holm_m": 4
+          },
+          "sign_agree": {
+            "delta": 0.000498816728533058,
+            "ci95_2level": [
+              -0.00030119717791415065,
+              0.0012984110804001943
+            ],
+            "p_2level": 0.197,
+            "status": "inferential",
+            "p_holm_qual": 0.197,
+            "holm_m": 4
+          }
+        },
+        "A4_minus_A0_ssim": {
+          "psnr": {
+            "delta": 0.532692293190568,
+            "ci95_2level": [
+              0.1357731163985547,
+              0.9056401690536132
+            ],
+            "p_2level": 0.008,
+            "status": "inferential",
+            "p_holm_qual": 0.032,
+            "holm_m": 4
+          },
+          "ssim": {
+            "delta": 0.003801180124282837,
+            "ci95_2level": [
+              0.0010576240196824075,
+              0.006752934284508227
+            ],
+            "p_2level": 0.0052,
+            "status": "inferential",
+            "p_holm_qual": 0.0156,
+            "holm_m": 4
+          },
+          "ssim_g11": {
+            "delta": 0.0037168523457507124,
+            "ci95_2level": [
+              0.0011344900552639778,
+              0.006474542413741588
+            ],
+            "p_2level": 0.003,
+            "status": "inferential",
+            "p_holm_qual": 0.006,
+            "holm_m": 4
+          },
+          "rmse": {
+            "delta": -2.2364570045471193,
+            "ci95_2level": [
+              -3.877146933078766,
+              -0.501148942947388
+            ],
+            "p_2level": 0.0116,
+            "status": "inferential",
+            "p_holm_qual": 0.0464,
+            "holm_m": 4
+          },
+          "lpips_alex": {
+            "delta": -0.0021462497487664224,
+            "ci95_2level": [
+              -0.007216422673314809,
+              0.00370836251415312
+            ],
+            "p_2level": 0.4104,
+            "status": "inferential",
+            "p_holm_qual": 0.8208,
+            "holm_m": 4
+          },
+          "lpips_vgg": {
+            "delta": -0.0004576244205236435,
+            "ci95_2level": [
+              -0.004389798635616898,
+              0.005362823104485867
+            ],
+            "p_2level": 0.7354,
+            "status": "inferential",
+            "p_holm_qual": 0.9608,
+            "holm_m": 4
+          },
+          "grad_cos": {
+            "delta": 6.371915340423584e-05,
+            "ci95_2level": [
+              -0.001662984788417816,
+              0.002027047656476497
+            ],
+            "p_2level": 0.98,
+            "status": "inferential",
+            "p_holm_qual": 1.0,
+            "holm_m": 4
+          },
+          "sign_agree": {
+            "delta": 0.00030250858302282804,
+            "ci95_2level": [
+              -0.00031373727260578123,
+              0.000996541760902934
+            ],
+            "p_2level": 0.312,
+            "status": "inferential",
+            "p_holm_qual": 0.624,
+            "holm_m": 4
+          }
+        },
+        "A4_minus_FSENet": {
+          "psnr": {
+            "delta": -0.36658008888769134,
+            "ci95_2level": [
+              -1.879073590933596,
+              1.147257143280055
+            ],
+            "p_2level": 0.6358,
+            "status": "inferential",
+            "p_holm_qual": 0.6358,
+            "holm_m": 4
+          },
+          "ssim": {
+            "delta": 0.015276900231838227,
+            "ci95_2level": [
+              0.005551305897533894,
+              0.026139072902500626
+            ],
+            "p_2level": 0.0016,
+            "status": "inferential",
+            "p_holm_qual": 0.0048000000000000004,
+            "holm_m": 4
+          },
+          "ssim_g11": {
+            "delta": 0.010894435367664884,
+            "ci95_2level": [
+              0.0017741394231265255,
+              0.020900915595312708
+            ],
+            "p_2level": 0.0168,
+            "status": "inferential",
+            "p_holm_qual": 0.04920000000000001,
+            "holm_m": 4
+          },
+          "rmse": {
+            "delta": -1.3883207988739015,
+            "ci95_2level": [
+              -7.737186438560486,
+              4.5248410964012145
+            ],
+            "p_2level": 0.6784,
+            "status": "inferential",
+            "p_holm_qual": 0.6784,
+            "holm_m": 4
+          },
+          "lpips_alex": {
+            "delta": -0.08120723385363818,
+            "ci95_2level": [
+              -0.09872910163737833,
+              -0.065771873453632
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "lpips_vgg": {
+            "delta": -0.036415418162941936,
+            "ci95_2level": [
+              -0.046403049567714336,
+              -0.027288356140255928
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "grad_cos": {
+            "delta": -0.006383214145898819,
+            "ci95_2level": [
+              -0.016824507270008324,
+              0.0024744890332221983
+            ],
+            "p_2level": 0.1762,
+            "status": "inferential",
+            "p_holm_qual": 0.3524,
+            "holm_m": 4
+          },
+          "sign_agree": {
+            "delta": 0.0015298860089833532,
+            "ci95_2level": [
+              -0.0026596693404350065,
+              0.0052354235452890755
+            ],
+            "p_2level": 0.4568,
+            "status": "inferential",
+            "p_holm_qual": 0.5536,
+            "holm_m": 4
+          }
+        },
+        "A1_minus_FSENet": {
+          "psnr": {
+            "delta": -0.35997413203521417,
+            "ci95_2level": [
+              -1.8339915434247365,
+              1.097123556672264
+            ],
+            "p_2level": 0.624,
+            "status": "inferential",
+            "p_holm_qual": 0.624,
+            "holm_m": 4
+          },
+          "ssim": {
+            "delta": 0.013951117396354676,
+            "ci95_2level": [
+              0.004180940240621566,
+              0.02475829531252384
+            ],
+            "p_2level": 0.0038,
+            "status": "inferential",
+            "p_holm_qual": 0.0114,
+            "holm_m": 4
+          },
+          "ssim_g11": {
+            "delta": 0.009797167092709651,
+            "ci95_2level": [
+              0.0006425756686248002,
+              0.01975764710499372
+            ],
+            "p_2level": 0.0344,
+            "status": "inferential",
+            "p_holm_qual": 0.1032,
+            "holm_m": 4
+          },
+          "rmse": {
+            "delta": -1.3848562145233154,
+            "ci95_2level": [
+              -7.645428035259246,
+              4.491081964969634
+            ],
+            "p_2level": 0.679,
+            "status": "inferential",
+            "p_holm_qual": 0.679,
+            "holm_m": 4
+          },
+          "lpips_alex": {
+            "delta": -0.08176049452275037,
+            "ci95_2level": [
+              -0.10012863411568106,
+              -0.06549034468736499
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "lpips_vgg": {
+            "delta": -0.03886385306715965,
+            "ci95_2level": [
+              -0.04910982678085566,
+              -0.029275552920997146
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "grad_cos": {
+            "delta": -0.0067330276966094975,
+            "ci95_2level": [
+              -0.016862368173897267,
+              0.0019349546134471876
+            ],
+            "p_2level": 0.143,
+            "status": "inferential",
+            "p_holm_qual": 0.286,
+            "holm_m": 4
+          },
+          "sign_agree": {
+            "delta": 0.0010310692804502953,
+            "ci95_2level": [
+              -0.003055859712018667,
+              0.004692201554085345
+            ],
+            "p_2level": 0.598,
+            "status": "inferential",
+            "p_holm_qual": 1.0,
+            "holm_m": 4
+          }
+        },
+        "A0_ssim_minus_FSENet": {
+          "psnr": {
+            "delta": -0.8992723820782595,
+            "ci95_2level": [
+              -2.366361854809701,
+              0.5837988475298664
+            ],
+            "p_2level": 0.2276,
+            "status": "inferential",
+            "p_holm_qual": 0.2276,
+            "holm_m": 4
+          },
+          "ssim": {
+            "delta": 0.01147572010755539,
+            "ci95_2level": [
+              0.0021641159132122995,
+              0.02203386273235082
+            ],
+            "p_2level": 0.014,
+            "status": "inferential",
+            "p_holm_qual": 0.042,
+            "holm_m": 4
+          },
+          "ssim_g11": {
+            "delta": 0.007177583021914169,
+            "ci95_2level": [
+              -0.0015945444143210148,
+              0.016856233945162682
+            ],
+            "p_2level": 0.1126,
+            "status": "inferential",
+            "p_holm_qual": 0.3378,
+            "holm_m": 4
+          },
+          "rmse": {
+            "delta": 0.8481362056732178,
+            "ci95_2level": [
+              -5.457064547538757,
+              6.695908350944517
+            ],
+            "p_2level": 0.76,
+            "status": "inferential",
+            "p_holm_qual": 0.76,
+            "holm_m": 4
+          },
+          "lpips_alex": {
+            "delta": -0.07906098410487175,
+            "ci95_2level": [
+              -0.09774722994770854,
+              -0.06292143354564905
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "lpips_vgg": {
+            "delta": -0.03595779374241829,
+            "ci95_2level": [
+              -0.04687360357120633,
+              -0.025994550989940763
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "grad_cos": {
+            "delta": -0.006446933299303055,
+            "ci95_2level": [
+              -0.016666514072567227,
+              0.002217913985252379
+            ],
+            "p_2level": 0.1668,
+            "status": "inferential",
+            "p_holm_qual": 0.3336,
+            "holm_m": 4
+          },
+          "sign_agree": {
+            "delta": 0.0012273774259605253,
+            "ci95_2level": [
+              -0.0028494743733956506,
+              0.004839198790888644
+            ],
+            "p_2level": 0.5388,
+            "status": "inferential",
+            "p_holm_qual": 0.7868,
+            "holm_m": 4
+          }
+        },
+        "A4_minus_Input": {
+          "psnr": {
+            "delta": 4.1527416778372475,
+            "ci95_2level": [
+              2.807919028690592,
+              5.414860977549052
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "ssim": {
+            "delta": 0.05987341731786728,
+            "ci95_2level": [
+              0.039668321311473846,
+              0.08623850697278974
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "ssim_g11": {
+            "delta": 0.05657576419353272,
+            "ci95_2level": [
+              0.03717623652455566,
+              0.08167286005003811
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "rmse": {
+            "delta": -24.82629405975342,
+            "ci95_2level": [
+              -34.36166296672821,
+              -16.363314661026006
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "lpips_alex": {
+            "delta": -0.04958592392504215,
+            "ci95_2level": [
+              -0.0696144631979987,
+              -0.03188303859904408
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "lpips_vgg": {
+            "delta": -0.024393662363290786,
+            "ci95_2level": [
+              -0.03551317200623453,
+              -0.01360517255403102
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "grad_cos": {
+            "delta": 0.0025256849825382234,
+            "ci95_2level": [
+              0.0002784737460315228,
+              0.00580029308795929
+            ],
+            "p_2level": 0.0194,
+            "status": "inferential",
+            "p_holm_qual": 0.0388,
+            "holm_m": 4
+          },
+          "sign_agree": {
+            "delta": 0.0023537925122263693,
+            "ci95_2level": [
+              0.0013998706441626773,
+              0.003621420874756379
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          }
+        },
+        "A1_minus_Input": {
+          "psnr": {
+            "delta": 4.159347634689724,
+            "ci95_2level": [
+              2.8247511887882806,
+              5.393286670106083
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "ssim": {
+            "delta": 0.05854763448238373,
+            "ci95_2level": [
+              0.037929532259702685,
+              0.08537613563984632
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "ssim_g11": {
+            "delta": 0.05547849591857748,
+            "ci95_2level": [
+              0.03572317487453588,
+              0.08118746918941219
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "rmse": {
+            "delta": -24.82282947540283,
+            "ci95_2level": [
+              -34.28300122690201,
+              -16.383939919471747
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "lpips_alex": {
+            "delta": -0.05013918459415436,
+            "ci95_2level": [
+              -0.07025390134565532,
+              -0.03216175238601864
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "lpips_vgg": {
+            "delta": -0.026842097267508507,
+            "ci95_2level": [
+              -0.03749436975829303,
+              -0.01635713477432728
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "grad_cos": {
+            "delta": 0.0021758714318275453,
+            "ci95_2level": [
+              0.00031232839822769166,
+              0.0046880018673837185
+            ],
+            "p_2level": 0.0142,
+            "status": "inferential",
+            "p_holm_qual": 0.0426,
+            "holm_m": 4
+          },
+          "sign_agree": {
+            "delta": 0.0018549757836933112,
+            "ci95_2level": [
+              0.0009364299652732021,
+              0.0029069464536454134
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          }
+        }
+      }
+    },
+    "data/jung/train": {
+      "n_pages": 67,
+      "n_clusters": 67,
+      "is_primary_split": true,
+      "descriptive_only": false,
+      "means": {
+        "Input": {
+          "psnr": 15.468684247807657,
+          "ssim": 0.9087341498972764,
+          "ssim_g11": 0.9139991847429334,
+          "rmse": 43.623511869515944,
+          "lpips_alex": 0.10256453976035118,
+          "lpips_vgg": 0.19059120941517957,
+          "grad_cos": 0.9774824879062709,
+          "sign_agree": 0.9224952132788137
+        },
+        "FSENet": {
+          "psnr": 21.94310251294492,
+          "ssim": 0.9318566215572073,
+          "ssim_g11": 0.9345619954879738,
+          "rmse": 21.012526198999204,
+          "lpips_alex": 0.10859240608206436,
+          "lpips_vgg": 0.18164416146812154,
+          "grad_cos": 0.9686114592338676,
+          "sign_agree": 0.913652934015114
+        },
+        "A0_ssim": {
+          "psnr": 18.415314769922983,
+          "ssim": 0.9314837667479444,
+          "ssim_g11": 0.934096508706217,
+          "rmse": 31.326145137957674,
+          "lpips_alex": 0.06555637728923293,
+          "lpips_vgg": 0.1660172896598702,
+          "grad_cos": 0.9774365515851263,
+          "sign_agree": 0.9227874308120684
+        },
+        "A1": {
+          "psnr": 18.825859146643275,
+          "ssim": 0.9332655501009813,
+          "ssim_g11": 0.9358481653757722,
+          "rmse": 29.797696019642387,
+          "lpips_alex": 0.06255437697826037,
+          "lpips_vgg": 0.16172640379240263,
+          "grad_cos": 0.9774017189865681,
+          "sign_agree": 0.9228851448520912
+        },
+        "A4": {
+          "psnr": 18.823794152571125,
+          "ssim": 0.9355121498677268,
+          "ssim_g11": 0.9375419622348352,
+          "rmse": 29.65839009640822,
+          "lpips_alex": 0.061327738370468364,
+          "lpips_vgg": 0.15995191822745908,
+          "grad_cos": 0.9775420290320667,
+          "sign_agree": 0.9231139218996839
+        }
+      },
+      "comparisons": {
+        "A1_minus_A0_ssim": {
+          "psnr": {
+            "delta": 0.41054437672029176,
+            "ci95_2level": [
+              -0.030890339786205083,
+              0.7979162006020216
+            ],
+            "p_2level": 0.0692,
+            "status": "inferential",
+            "p_holm_qual": 0.2076,
+            "holm_m": 4
+          },
+          "ssim": {
+            "delta": 0.001781783353036909,
+            "ci95_2level": [
+              -0.0010540989352695977,
+              0.003938796391238027
+            ],
+            "p_2level": 0.1692,
+            "status": "inferential",
+            "p_holm_qual": 0.375,
+            "holm_m": 4
+          },
+          "ssim_g11": {
+            "delta": 0.0017516566695552989,
+            "ci95_2level": [
+              -0.0005435360082973907,
+              0.0033480494125255203
+            ],
+            "p_2level": 0.1126,
+            "status": "inferential",
+            "p_holm_qual": 0.2252,
+            "holm_m": 4
+          },
+          "rmse": {
+            "delta": -1.528449118315284,
+            "ci95_2level": [
+              -2.872462725710513,
+              0.12908390429482403
+            ],
+            "p_2level": 0.0696,
+            "status": "inferential",
+            "p_holm_qual": 0.2592,
+            "holm_m": 4
+          },
+          "lpips_alex": {
+            "delta": -0.0030020003109725553,
+            "ci95_2level": [
+              -0.00869337641884253,
+              0.00243962552231639
+            ],
+            "p_2level": 0.2854,
+            "status": "inferential",
+            "p_holm_qual": 0.8562,
+            "holm_m": 4
+          },
+          "lpips_vgg": {
+            "delta": -0.004290885867467567,
+            "ci95_2level": [
+              -0.012523747793774107,
+              0.0029607037766211067
+            ],
+            "p_2level": 0.2834,
+            "status": "inferential",
+            "p_holm_qual": 0.4348,
+            "holm_m": 4
+          },
+          "grad_cos": {
+            "delta": -3.483259855811276e-05,
+            "ci95_2level": [
+              -9.802873454876799e-05,
+              2.932120614977025e-05
+            ],
+            "p_2level": 0.2592,
+            "status": "inferential",
+            "p_holm_qual": 0.7776,
+            "holm_m": 4
+          },
+          "sign_agree": {
+            "delta": 9.771404002265649e-05,
+            "ci95_2level": [
+              2.1540043374990334e-05,
+              0.0001707563312840622
+            ],
+            "p_2level": 0.0148,
+            "status": "inferential",
+            "p_holm_qual": 0.0592,
+            "holm_m": 4
+          }
+        },
+        "A4_minus_A1": {
+          "psnr": {
+            "delta": -0.0020649940721493222,
+            "ci95_2level": [
+              -0.18604125943762034,
+              0.1869748570695357
+            ],
+            "p_2level": 0.9556,
+            "status": "inferential",
+            "p_holm_qual": 1.0,
+            "holm_m": 4
+          },
+          "ssim": {
+            "delta": 0.0022465997667454963,
+            "ci95_2level": [
+              0.0014086689255130825,
+              0.0031252629454456156
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "ssim_g11": {
+            "delta": 0.001693796859063157,
+            "ci95_2level": [
+              0.0010477957994301495,
+              0.00237470783398863
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "rmse": {
+            "delta": -0.13930592323417093,
+            "ci95_2level": [
+              -0.7883056279082796,
+              0.49369983929306677
+            ],
+            "p_2level": 0.7076,
+            "status": "inferential",
+            "p_holm_qual": 1.0,
+            "holm_m": 4
+          },
+          "lpips_alex": {
+            "delta": -0.0012266386077920003,
+            "ci95_2level": [
+              -0.002685251053728497,
+              0.00041340022139362426
+            ],
+            "p_2level": 0.1296,
+            "status": "inferential",
+            "p_holm_qual": 0.392,
+            "holm_m": 4
+          },
+          "lpips_vgg": {
+            "delta": -0.00177448556494357,
+            "ci95_2level": [
+              -0.005305097208761457,
+              0.002181083524405066
+            ],
+            "p_2level": 0.3646,
+            "status": "inferential",
+            "p_holm_qual": 0.3646,
+            "holm_m": 4
+          },
+          "grad_cos": {
+            "delta": 0.00014031004549852058,
+            "ci95_2level": [
+              1.2571429138752952e-05,
+              0.000264513603786924
+            ],
+            "p_2level": 0.0324,
+            "status": "inferential",
+            "p_holm_qual": 0.0648,
+            "holm_m": 4
+          },
+          "sign_agree": {
+            "delta": 0.00022877704759280307,
+            "ci95_2level": [
+              0.0001478869492791654,
+              0.0003086694172435924
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          }
+        },
+        "A4_minus_A0_ssim": {
+          "psnr": {
+            "delta": 0.40847938264814243,
+            "ci95_2level": [
+              0.009130150589043385,
+              0.7629702618481905
+            ],
+            "p_2level": 0.0438,
+            "status": "inferential",
+            "p_holm_qual": 0.1314,
+            "holm_m": 4
+          },
+          "ssim": {
+            "delta": 0.004028383119782405,
+            "ci95_2level": [
+              0.0018348256643138717,
+              0.005771153680424192
+            ],
+            "p_2level": 0.0012,
+            "status": "inferential",
+            "p_holm_qual": 0.0048,
+            "holm_m": 4
+          },
+          "ssim_g11": {
+            "delta": 0.003445453528618456,
+            "ci95_2level": [
+              0.0015960143867254893,
+              0.004857562740209682
+            ],
+            "p_2level": 0.001,
+            "status": "inferential",
+            "p_holm_qual": 0.003,
+            "holm_m": 4
+          },
+          "rmse": {
+            "delta": -1.6677550415494549,
+            "ci95_2level": [
+              -2.922966976308111,
+              -0.26019035524396755
+            ],
+            "p_2level": 0.021,
+            "status": "inferential",
+            "p_holm_qual": 0.063,
+            "holm_m": 4
+          },
+          "lpips_alex": {
+            "delta": -0.004228638918764556,
+            "ci95_2level": [
+              -0.00909366171862652,
+              0.0007697898531749615
+            ],
+            "p_2level": 0.1012,
+            "status": "inferential",
+            "p_holm_qual": 0.3036,
+            "holm_m": 4
+          },
+          "lpips_vgg": {
+            "delta": -0.006065371432411137,
+            "ci95_2level": [
+              -0.010918676529024073,
+              -0.0017633911099896504
+            ],
+            "p_2level": 0.0042,
+            "status": "inferential",
+            "p_holm_qual": 0.0126,
+            "holm_m": 4
+          },
+          "grad_cos": {
+            "delta": 0.00010547744694040783,
+            "ci95_2level": [
+              9.64856859463368e-07,
+              0.00019841590034427926
+            ],
+            "p_2level": 0.049,
+            "status": "inferential",
+            "p_holm_qual": 0.14700000000000002,
+            "holm_m": 4
+          },
+          "sign_agree": {
+            "delta": 0.0003264910876154596,
+            "ci95_2level": [
+              0.0002518486311763313,
+              0.00039975369175298885
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          }
+        },
+        "A4_minus_FSENet": {
+          "psnr": {
+            "delta": -3.119308360373798,
+            "ci95_2level": [
+              -3.601390491374744,
+              -2.631121554155768
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "ssim": {
+            "delta": 0.0036555283105195457,
+            "ci95_2level": [
+              0.001103127189536593,
+              0.006017755207730762
+            ],
+            "p_2level": 0.0056,
+            "status": "inferential",
+            "p_holm_qual": 0.0112,
+            "holm_m": 4
+          },
+          "ssim_g11": {
+            "delta": 0.0029799667468614756,
+            "ci95_2level": [
+              0.0005544763009843254,
+              0.005209402251314771
+            ],
+            "p_2level": 0.0164,
+            "status": "inferential",
+            "p_holm_qual": 0.04920000000000001,
+            "holm_m": 4
+          },
+          "rmse": {
+            "delta": 8.645863897409011,
+            "ci95_2level": [
+              7.1809745116732016,
+              10.106963994040418
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "lpips_alex": {
+            "delta": -0.047264667711595994,
+            "ci95_2level": [
+              -0.05328779213505783,
+              -0.041132874770868404
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "lpips_vgg": {
+            "delta": -0.021692243240662476,
+            "ci95_2level": [
+              -0.02549710596397297,
+              -0.017912341763835344
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "grad_cos": {
+            "delta": 0.008930569798199098,
+            "ci95_2level": [
+              0.007280516415389616,
+              0.010922411173137267
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "sign_agree": {
+            "delta": 0.009460987884569968,
+            "ci95_2level": [
+              0.008493917487191145,
+              0.010494543385518269
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          }
+        },
+        "A1_minus_FSENet": {
+          "psnr": {
+            "delta": -3.117243366301649,
+            "ci95_2level": [
+              -3.617302246686699,
+              -2.613049411439255
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "ssim": {
+            "delta": 0.0014089285437740497,
+            "ci95_2level": [
+              -0.0011589433141608735,
+              0.0038978788301126267
+            ],
+            "p_2level": 0.283,
+            "status": "inferential",
+            "p_holm_qual": 0.566,
+            "holm_m": 4
+          },
+          "ssim_g11": {
+            "delta": 0.0012861698877983186,
+            "ci95_2level": [
+              -0.0010729850959398475,
+              0.0035691447778966406
+            ],
+            "p_2level": 0.2872,
+            "status": "inferential",
+            "p_holm_qual": 0.5744,
+            "holm_m": 4
+          },
+          "rmse": {
+            "delta": 8.785169820643183,
+            "ci95_2level": [
+              7.220448187216005,
+              10.29983072487276
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "lpips_alex": {
+            "delta": -0.04603802910380399,
+            "ci95_2level": [
+              -0.05207367244941085,
+              -0.039947205646547364
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "lpips_vgg": {
+            "delta": -0.019917757675718906,
+            "ci95_2level": [
+              -0.02489827938322256,
+              -0.014753689893257264
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "grad_cos": {
+            "delta": 0.008790259752700577,
+            "ci95_2level": [
+              0.007103846727022484,
+              0.01083042845352372
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "sign_agree": {
+            "delta": 0.009232210836977166,
+            "ci95_2level": [
+              0.008266102857569351,
+              0.010270413595528416
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          }
+        },
+        "A0_ssim_minus_FSENet": {
+          "psnr": {
+            "delta": -3.5277877430219413,
+            "ci95_2level": [
+              -4.104691745747818,
+              -2.934774930736997
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "ssim": {
+            "delta": -0.0003728548092628593,
+            "ci95_2level": [
+              -0.00353883359414428,
+              0.0027442689173257156
+            ],
+            "p_2level": 0.7998,
+            "status": "inferential",
+            "p_holm_qual": 1.0,
+            "holm_m": 4
+          },
+          "ssim_g11": {
+            "delta": -0.0004654867817569804,
+            "ci95_2level": [
+              -0.003416911078610547,
+              0.00233682362397105
+            ],
+            "p_2level": 0.7464,
+            "status": "inferential",
+            "p_holm_qual": 1.0,
+            "holm_m": 4
+          },
+          "rmse": {
+            "delta": 10.313618938958466,
+            "ci95_2level": [
+              8.339785322787158,
+              12.235581162651972
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "lpips_alex": {
+            "delta": -0.043036028792831436,
+            "ci95_2level": [
+              -0.04977145470970713,
+              -0.036014865648779856
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "lpips_vgg": {
+            "delta": -0.015626871808251338,
+            "ci95_2level": [
+              -0.021501658263602362,
+              -0.009041114383891453
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "grad_cos": {
+            "delta": 0.00882509235125869,
+            "ci95_2level": [
+              0.007155750313801552,
+              0.01086412782989331
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "sign_agree": {
+            "delta": 0.00913449679695451,
+            "ci95_2level": [
+              0.008165078035896995,
+              0.010181051537011621
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          }
+        },
+        "A4_minus_Input": {
+          "psnr": {
+            "delta": 3.3551099047634696,
+            "ci95_2level": [
+              2.847507656404704,
+              3.832054208241624
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "ssim": {
+            "delta": 0.02677799997045033,
+            "ci95_2level": [
+              0.0232600172864857,
+              0.03022112700921386
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "ssim_g11": {
+            "delta": 0.023542777491901763,
+            "ci95_2level": [
+              0.02030669252889392,
+              0.02670120552745545
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "rmse": {
+            "delta": -13.965121773107729,
+            "ci95_2level": [
+              -16.008138697609972,
+              -11.858528683648181
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "lpips_alex": {
+            "delta": -0.04123680138988282,
+            "ci95_2level": [
+              -0.04840121774406019,
+              -0.03420967393818853
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "lpips_vgg": {
+            "delta": -0.030639291187720512,
+            "ci95_2level": [
+              -0.035119296600347134,
+              -0.026155871686094734
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "grad_cos": {
+            "delta": 5.9541125795734463e-05,
+            "ci95_2level": [
+              -0.00012357882154521657,
+              0.00021270095412410903
+            ],
+            "p_2level": 0.469,
+            "status": "inferential",
+            "p_holm_qual": 0.469,
+            "holm_m": 4
+          },
+          "sign_agree": {
+            "delta": 0.0006187086208701394,
+            "ci95_2level": [
+              0.0004586845989568602,
+              0.0007916627685888494
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          }
+        },
+        "A1_minus_Input": {
+          "psnr": {
+            "delta": 3.3571748988356185,
+            "ci95_2level": [
+              2.827735461712972,
+              3.865670164495705
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "ssim": {
+            "delta": 0.024531400203704833,
+            "ci95_2level": [
+              0.021002042315789123,
+              0.02802466908497597
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "ssim_g11": {
+            "delta": 0.021848980632838605,
+            "ci95_2level": [
+              0.01864650041310768,
+              0.024971086664572394
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "rmse": {
+            "delta": -13.825815849873557,
+            "ci95_2level": [
+              -15.886537201155477,
+              -11.669813444365317
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "lpips_alex": {
+            "delta": -0.04001016278209081,
+            "ci95_2level": [
+              -0.04733324717688583,
+              -0.03274069313738328
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "lpips_vgg": {
+            "delta": -0.02886480562277694,
+            "ci95_2level": [
+              -0.034784643486030956,
+              -0.022970997339753964
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          },
+          "grad_cos": {
+            "delta": -8.076891970278612e-05,
+            "ci95_2level": [
+              -0.00021388343021051207,
+              4.197485411345066e-05
+            ],
+            "p_2level": 0.2018,
+            "status": "inferential",
+            "p_holm_qual": 0.2018,
+            "holm_m": 4
+          },
+          "sign_agree": {
+            "delta": 0.0003899315732773363,
+            "ci95_2level": [
+              0.00023287489054409,
+              0.0005555829086058331
+            ],
+            "p_2level": 0.0,
+            "status": "inferential",
+            "p_holm_qual": 0.0,
+            "holm_m": 4
+          }
+        }
+      }
+    },
+    "Kligler_all": {
+      "n_pages": 300,
+      "n_clusters": 25,
+      "is_primary_split": false,
+      "descriptive_only": false,
+      "means": {
+        "Input": {
+          "psnr": 14.7358312535804,
+          "ssim": 0.8610655482610067,
+          "ssim_g11": 0.8695025137068626,
+          "rmse": 48.30714901447296,
+          "lpips_alex": 0.10362264780327678,
+          "lpips_vgg": 0.17106380897263687,
+          "grad_cos": 0.9544713340202967,
+          "sign_agree": 0.9189736936538941
+        },
+        "FSENet": {
+          "psnr": 26.794158902239875,
+          "ssim": 0.9370351531108221,
+          "ssim_g11": 0.9494523115197592,
+          "rmse": 12.563499326705932,
+          "lpips_alex": 0.11802311658859253,
+          "lpips_vgg": 0.235657793233792,
+          "grad_cos": 0.953832500576973,
+          "sign_agree": 0.9174932395913131
+        },
+        "A0_ssim": {
+          "psnr": 23.82006314431195,
+          "ssim": 0.9392631654342015,
+          "ssim_g11": 0.9496516729330163,
+          "rmse": 17.709457028071085,
+          "lpips_alex": 0.06643754224292935,
+          "lpips_vgg": 0.1762901413689057,
+          "grad_cos": 0.9559966273307801,
+          "sign_agree": 0.9197597772142544
+        },
+        "A1": {
+          "psnr": 24.221031406340753,
+          "ssim": 0.9390011124213536,
+          "ssim_g11": 0.9497417782397148,
+          "rmse": 16.995421143213907,
+          "lpips_alex": 0.06300702669471503,
+          "lpips_vgg": 0.17151162273188433,
+          "grad_cos": 0.9554143134752909,
+          "sign_agree": 0.9193102395972316
+        },
+        "A4": {
+          "psnr": 23.908725978334118,
+          "ssim": 0.9402968013683954,
+          "ssim_g11": 0.9507882164920168,
+          "rmse": 17.452887579917906,
+          "lpips_alex": 0.06597266770216326,
+          "lpips_vgg": 0.17830999619762103,
+          "grad_cos": 0.9560538347562154,
+          "sign_agree": 0.9200766549080702
+        }
+      },
+      "comparisons": {
+        "A1_minus_A0_ssim": {
+          "psnr": {
+            "delta": 0.40096826202880326,
+            "ci95_2level": [
+              -1.680299478896602,
+              2.3504209877599314
+            ],
+            "p_2level": 0.6914,
+            "status": "inferential"
+          },
+          "ssim": {
+            "delta": -0.0002620530128479004,
+            "ci95_2level": [
+              -0.002873082355322271,
+              0.0023315665540148143
+            ],
+            "p_2level": 0.8486,
+            "status": "inferential"
+          },
+          "ssim_g11": {
+            "delta": 9.010530669860299e-05,
+            "ci95_2level": [
+              -0.0024052209776792826,
+              0.0025404439673245125
+            ],
+            "p_2level": 0.924,
+            "status": "inferential"
+          },
+          "rmse": {
+            "delta": -0.7140358848571777,
+            "ci95_2level": [
+              -4.410186378164846,
+              3.1692105105888078
+            ],
+            "p_2level": 0.711,
+            "status": "inferential"
+          },
+          "lpips_alex": {
+            "delta": -0.0034305155482143163,
+            "ci95_2level": [
+              -0.010011393611679562,
+              0.0033574008355042443
+            ],
+            "p_2level": 0.336,
+            "status": "inferential"
+          },
+          "lpips_vgg": {
+            "delta": -0.0047785186370213825,
+            "ci95_2level": [
+              -0.007957318770919493,
+              -0.0017896163387796022
+            ],
+            "p_2level": 0.0024,
+            "status": "inferential"
+          },
+          "grad_cos": {
+            "delta": -0.000582313855489095,
+            "ci95_2level": [
+              -0.0012540549161722879,
+              0.00011375966337784724
+            ],
+            "p_2level": 0.102,
+            "status": "inferential"
+          },
+          "sign_agree": {
+            "delta": -0.00044953761702283714,
+            "ci95_2level": [
+              -0.0009772549330122435,
+              5.299158893960772e-05
+            ],
+            "p_2level": 0.08,
+            "status": "inferential"
+          }
+        },
+        "A4_minus_A1": {
+          "psnr": {
+            "delta": -0.3123054280066319,
+            "ci95_2level": [
+              -1.7742237339660123,
+              0.8138736959902229
+            ],
+            "p_2level": 0.6854,
+            "status": "inferential"
+          },
+          "ssim": {
+            "delta": 0.0012956889470418294,
+            "ci95_2level": [
+              -0.000537977420020381,
+              0.002970318512305918
+            ],
+            "p_2level": 0.162,
+            "status": "inferential"
+          },
+          "ssim_g11": {
+            "delta": 0.001046438252301896,
+            "ci95_2level": [
+              -0.0005935038467813516,
+              0.0025032463587918033
+            ],
+            "p_2level": 0.1972,
+            "status": "inferential"
+          },
+          "rmse": {
+            "delta": 0.45746643670399983,
+            "ci95_2level": [
+              -1.6977091335051446,
+              3.1701457381465974
+            ],
+            "p_2level": 0.7594,
+            "status": "inferential"
+          },
+          "lpips_alex": {
+            "delta": 0.0029656410074482362,
+            "ci95_2level": [
+              -0.002666170793537134,
+              0.008899620439627564
+            ],
+            "p_2level": 0.314,
+            "status": "inferential"
+          },
+          "lpips_vgg": {
+            "delta": 0.006798373465736707,
+            "ci95_2level": [
+              0.001032344386460842,
+              0.01284464967271175
+            ],
+            "p_2level": 0.0216,
+            "status": "inferential"
+          },
+          "grad_cos": {
+            "delta": 0.0006395212809244792,
+            "ci95_2level": [
+              0.0001270507637907027,
+              0.0012697289706819009
+            ],
+            "p_2level": 0.0084,
+            "status": "inferential"
+          },
+          "sign_agree": {
+            "delta": 0.000766415310838834,
+            "ci95_2level": [
+              0.0003553621049891021,
+              0.0011786756548352597
+            ],
+            "p_2level": 0.0004,
+            "status": "inferential"
+          }
+        },
+        "A4_minus_A0_ssim": {
+          "psnr": {
+            "delta": 0.08866283402217136,
+            "ci95_2level": [
+              -1.1880249041807207,
+              1.2342028327187067
+            ],
+            "p_2level": 0.8494,
+            "status": "inferential"
+          },
+          "ssim": {
+            "delta": 0.001033635934193929,
+            "ci95_2level": [
+              -0.0003183444724700827,
+              0.0022415364813440945
+            ],
+            "p_2level": 0.1218,
+            "status": "inferential"
+          },
+          "ssim_g11": {
+            "delta": 0.001136543559000499,
+            "ci95_2level": [
+              -0.00024372924600417822,
+              0.0023579551341603774
+            ],
+            "p_2level": 0.1056,
+            "status": "inferential"
+          },
+          "rmse": {
+            "delta": -0.2565694481531779,
+            "ci95_2level": [
+              -2.466415651958689,
+              2.065685103515941
+            ],
+            "p_2level": 0.7926,
+            "status": "inferential"
+          },
+          "lpips_alex": {
+            "delta": -0.00046487454076608024,
+            "ci95_2level": [
+              -0.00712199704584779,
+              0.004938195794667346
+            ],
+            "p_2level": 0.9318,
+            "status": "inferential"
+          },
+          "lpips_vgg": {
+            "delta": 0.0020198548287153244,
+            "ci95_2level": [
+              -0.005486009655629887,
+              0.008482221785180282
+            ],
+            "p_2level": 0.5644,
+            "status": "inferential"
+          },
+          "grad_cos": {
+            "delta": 5.7207425435384116e-05,
+            "ci95_2level": [
+              -0.0005395117029547692,
+              0.0007603267250209646
+            ],
+            "p_2level": 0.922,
+            "status": "inferential"
+          },
+          "sign_agree": {
+            "delta": 0.0003168776938159968,
+            "ci95_2level": [
+              -0.0002899566581781362,
+              0.000925087089765207
+            ],
+            "p_2level": 0.3098,
+            "status": "inferential"
+          }
+        },
+        "A4_minus_FSENet": {
+          "psnr": {
+            "delta": -2.885432923905759,
+            "ci95_2level": [
+              -4.375208954007464,
+              -1.3881547009078723
+            ],
+            "p_2level": 0.0,
+            "status": "inferential"
+          },
+          "ssim": {
+            "delta": 0.0032616482575734454,
+            "ci95_2level": [
+              -0.0007595571295748795,
+              0.00788420785432284
+            ],
+            "p_2level": 0.1246,
+            "status": "inferential"
+          },
+          "ssim_g11": {
+            "delta": 0.0013359049722576055,
+            "ci95_2level": [
+              -0.0015600358258358123,
+              0.0047118233633066334
+            ],
+            "p_2level": 0.4086,
+            "status": "inferential"
+          },
+          "rmse": {
+            "delta": 4.889388253211975,
+            "ci95_2level": [
+              2.2190267656967997,
+              7.5858471691720135
+            ],
+            "p_2level": 0.0004,
+            "status": "inferential"
+          },
+          "lpips_alex": {
+            "delta": -0.05205044888642927,
+            "ci95_2level": [
+              -0.06199392461199365,
+              -0.043050661096700416
+            ],
+            "p_2level": 0.0,
+            "status": "inferential"
+          },
+          "lpips_vgg": {
+            "delta": -0.05734779703617096,
+            "ci95_2level": [
+              -0.06852338351291372,
+              -0.04706882769503717
+            ],
+            "p_2level": 0.0,
+            "status": "inferential"
+          },
+          "grad_cos": {
+            "delta": 0.002221334179242452,
+            "ci95_2level": [
+              -0.0007564158454467638,
+              0.005788217145320656
+            ],
+            "p_2level": 0.1642,
+            "status": "inferential"
+          },
+          "sign_agree": {
+            "delta": 0.0025834153167572965,
+            "ci95_2level": [
+              -5.4272345263205536e-05,
+              0.005476239057992483
+            ],
+            "p_2level": 0.0564,
+            "status": "inferential"
+          }
+        },
+        "A1_minus_FSENet": {
+          "psnr": {
+            "delta": -2.5731274958991275,
+            "ci95_2level": [
+              -4.309744832651078,
+              -0.9031628091598427
+            ],
+            "p_2level": 0.0032,
+            "status": "inferential"
+          },
+          "ssim": {
+            "delta": 0.0019659593105316162,
+            "ci95_2level": [
+              -0.0026445109952481123,
+              0.006879888093329609
+            ],
+            "p_2level": 0.418,
+            "status": "inferential"
+          },
+          "ssim_g11": {
+            "delta": 0.0002894667199557098,
+            "ci95_2level": [
+              -0.0031511901739795143,
+              0.004026912410694632
+            ],
+            "p_2level": 0.8966,
+            "status": "inferential"
+          },
+          "rmse": {
+            "delta": 4.431921816507975,
+            "ci95_2level": [
+              1.4570590530211345,
+              7.651793421023233
+            ],
+            "p_2level": 0.0026,
+            "status": "inferential"
+          },
+          "lpips_alex": {
+            "delta": -0.055016089893877504,
+            "ci95_2level": [
+              -0.06472075087292967,
+              -0.04592697192505749
+            ],
+            "p_2level": 0.0,
+            "status": "inferential"
+          },
+          "lpips_vgg": {
+            "delta": -0.06414617050190767,
+            "ci95_2level": [
+              -0.07510151122752527,
+              -0.05312934847581189
+            ],
+            "p_2level": 0.0,
+            "status": "inferential"
+          },
+          "grad_cos": {
+            "delta": 0.0015818128983179729,
+            "ci95_2level": [
+              -0.0017005997341501974,
+              0.005334541250552449
+            ],
+            "p_2level": 0.3634,
+            "status": "inferential"
+          },
+          "sign_agree": {
+            "delta": 0.001817000005918463,
+            "ci95_2level": [
+              -0.0008846046501271508,
+              0.004748230666727221
+            ],
+            "p_2level": 0.1984,
+            "status": "inferential"
+          }
+        },
+        "A0_ssim_minus_FSENet": {
+          "psnr": {
+            "delta": -2.9740957579279304,
+            "ci95_2level": [
+              -4.5732636113372065,
+              -1.3994127199675108
+            ],
+            "p_2level": 0.0002,
+            "status": "inferential"
+          },
+          "ssim": {
+            "delta": 0.0022280123233795164,
+            "ci95_2level": [
+              -0.0021332303710476647,
+              0.007087428953287238
+            ],
+            "p_2level": 0.3416,
+            "status": "inferential"
+          },
+          "ssim_g11": {
+            "delta": 0.00019936141325710673,
+            "ci95_2level": [
+              -0.0030921057883683354,
+              0.003872475355279835
+            ],
+            "p_2level": 0.9432,
+            "status": "inferential"
+          },
+          "rmse": {
+            "delta": 5.145957701365153,
+            "ci95_2level": [
+              2.327893636389209,
+              8.121814804797909
+            ],
+            "p_2level": 0.0002,
+            "status": "inferential"
+          },
+          "lpips_alex": {
+            "delta": -0.05158557434566319,
+            "ci95_2level": [
+              -0.061121244532029835,
+              -0.043240126741011596
+            ],
+            "p_2level": 0.0,
+            "status": "inferential"
+          },
+          "lpips_vgg": {
+            "delta": -0.05936765186488628,
+            "ci95_2level": [
+              -0.07003271585889279,
+              -0.048755116037362926
+            ],
+            "p_2level": 0.0,
+            "status": "inferential"
+          },
+          "grad_cos": {
+            "delta": 0.0021641267538070677,
+            "ci95_2level": [
+              -0.0011240097275661335,
+              0.005837454305708616
+            ],
+            "p_2level": 0.2048,
+            "status": "inferential"
+          },
+          "sign_agree": {
+            "delta": 0.0022665376229413,
+            "ci95_2level": [
+              -0.000428382831109268,
+              0.005118684818416939
+            ],
+            "p_2level": 0.1004,
+            "status": "inferential"
+          }
+        },
+        "A4_minus_Input": {
+          "psnr": {
+            "delta": 9.172894724753723,
+            "ci95_2level": [
+              7.881241200031794,
+              10.52228900193903
+            ],
+            "p_2level": 0.0,
+            "status": "inferential"
+          },
+          "ssim": {
+            "delta": 0.07923125310738881,
+            "ci95_2level": [
+              0.07021686966438047,
+              0.09009763063335083
+            ],
+            "p_2level": 0.0,
+            "status": "inferential"
+          },
+          "ssim_g11": {
+            "delta": 0.08128570278515414,
+            "ci95_2level": [
+              0.07253357477698234,
+              0.09182514431201452
+            ],
+            "p_2level": 0.0,
+            "status": "inferential"
+          },
+          "rmse": {
+            "delta": -30.854261434555053,
+            "ci95_2level": [
+              -34.148814444469764,
+              -27.630726137813795
+            ],
+            "p_2level": 0.0,
+            "status": "inferential"
+          },
+          "lpips_alex": {
+            "delta": -0.03764998010111352,
+            "ci95_2level": [
+              -0.04530157290861067,
+              -0.03010997813621751
+            ],
+            "p_2level": 0.0,
+            "status": "inferential"
+          },
+          "lpips_vgg": {
+            "delta": 0.007246187224984169,
+            "ci95_2level": [
+              -0.0009503957779794093,
+              0.015627957177711288
+            ],
+            "p_2level": 0.0792,
+            "status": "inferential"
+          },
+          "grad_cos": {
+            "delta": 0.0015825007359186807,
+            "ci95_2level": [
+              0.0005671567087347872,
+              0.002647503318619086
+            ],
+            "p_2level": 0.001,
+            "status": "inferential"
+          },
+          "sign_agree": {
+            "delta": 0.0011029612541763303,
+            "ci95_2level": [
+              0.0003097657239803037,
+              0.0019012526359416654
+            ],
+            "p_2level": 0.0066,
+            "status": "inferential"
+          }
+        },
+        "A1_minus_Input": {
+          "psnr": {
+            "delta": 9.485200152760354,
+            "ci95_2level": [
+              7.877633134273509,
+              11.1107766562834
+            ],
+            "p_2level": 0.0,
+            "status": "inferential"
+          },
+          "ssim": {
+            "delta": 0.07793556416034698,
+            "ci95_2level": [
+              0.06847193705001121,
+              0.08910431981400341
+            ],
+            "p_2level": 0.0,
+            "status": "inferential"
+          },
+          "ssim_g11": {
+            "delta": 0.08023926453285224,
+            "ci95_2level": [
+              0.07097998368381293,
+              0.09112567953049437
+            ],
+            "p_2level": 0.0,
+            "status": "inferential"
+          },
+          "rmse": {
+            "delta": -31.311727871259052,
+            "ci95_2level": [
+              -35.1017932349883,
+              -27.5509997879724
+            ],
+            "p_2level": 0.0,
+            "status": "inferential"
+          },
+          "lpips_alex": {
+            "delta": -0.040615621108561754,
+            "ci95_2level": [
+              -0.048061869576041284,
+              -0.03289409755086934
+            ],
+            "p_2level": 0.0,
+            "status": "inferential"
+          },
+          "lpips_vgg": {
+            "delta": 0.00044781375924746197,
+            "ci95_2level": [
+              -0.0067636674546106435,
+              0.00832386574101891
+            ],
+            "p_2level": 0.935,
+            "status": "inferential"
+          },
+          "grad_cos": {
+            "delta": 0.0009429794549942016,
+            "ci95_2level": [
+              0.0002013714644334571,
+              0.0016961344727192068
+            ],
+            "p_2level": 0.0126,
+            "status": "inferential"
+          },
+          "sign_agree": {
+            "delta": 0.0003365459433374963,
+            "ci95_2level": [
+              -0.00033870994509052453,
+              0.0009926979976901584
+            ],
+            "p_2level": 0.328,
+            "status": "inferential"
+          }
+        }
+      }
+    },
+    "Jung_all": {
+      "n_pages": 87,
+      "n_clusters": 87,
+      "is_primary_split": false,
+      "descriptive_only": false,
+      "means": {
+        "Input": {
+          "psnr": 14.885037336579654,
+          "ssim": 0.8812549271802793,
+          "ssim_g11": 0.8858694744553073,
+          "rmse": 47.69529000644026,
+          "lpips_alex": 0.10822075339911998,
+          "lpips_vgg": 0.19021538062684837,
+          "grad_cos": 0.944960680158659,
+          "sign_agree": 0.9054950947885637
+        },
+        "FSENet": {
+          "psnr": 20.910008130817534,
+          "ssim": 0.9093139610071291,
+          "ssim_g11": 0.9122066571729515,
+          "rmse": 24.894192246184954,
+          "lpips_alex": 0.12013216997528899,
+          "lpips_vgg": 0.18608874733420624,
+          "grad_cos": 0.9401769912105867,
+          "sign_agree": 0.8988749271954254
+        },
+        "A0_ssim": {
+          "psnr": 17.986476792610233,
+          "ssim": 0.9116649165235716,
+          "ssim_g11": 0.9134981979322685,
+          "rmse": 33.031838143008876,
+          "lpips_alex": 0.06881454226014944,
+          "lpips_vgg": 0.16578810036867514,
+          "grad_cos": 0.9454912730674634,
+          "sign_agree": 0.9061916954013467
+        },
+        "A1": {
+          "psnr": 18.426619760898973,
+          "ssim": 0.9136061513560941,
+          "ssim_g11": 0.9154493781423387,
+          "rmse": 31.34142504724963,
+          "lpips_alex": 0.06588207985563525,
+          "lpips_vgg": 0.16181556543056994,
+          "grad_cos": 0.9453986791358597,
+          "sign_agree": 0.9062218181343504
+        },
+        "A4": {
+          "psnr": 18.42351086733709,
+          "ssim": 0.915641069069676,
+          "ssim_g11": 0.917006041993561,
+          "rmse": 31.233347018011685,
+          "lpips_alex": 0.06506461349540743,
+          "lpips_vgg": 0.16101186618037608,
+          "grad_cos": 0.9455871509066943,
+          "sign_agree": 0.9065126732695156
+        }
+      },
+      "comparisons": {
+        "A1_minus_A0_ssim": {
+          "psnr": {
+            "delta": 0.4401429682887409,
+            "ci95_2level": [
+              -0.008575461768879432,
+              0.8008621943458125
+            ],
+            "p_2level": 0.0538,
+            "status": "inferential"
+          },
+          "ssim": {
+            "delta": 0.0019412348325225127,
+            "ci95_2level": [
+              -0.0008553444722603108,
+              0.004143247986319421
+            ],
+            "p_2level": 0.1392,
+            "status": "inferential"
+          },
+          "ssim_g11": {
+            "delta": 0.0019511802100702833,
+            "ci95_2level": [
+              -0.00036823342057964,
+              0.003652013701226934
+            ],
+            "p_2level": 0.0936,
+            "status": "inferential"
+          },
+          "rmse": {
+            "delta": -1.6904130957592494,
+            "ci95_2level": [
+              -3.038957043351798,
+              0.07226651871341362
+            ],
+            "p_2level": 0.0598,
+            "status": "inferential"
+          },
+          "lpips_alex": {
+            "delta": -0.002932462404514181,
+            "ci95_2level": [
+              -0.008175124797927237,
+              0.0024733297384461708
+            ],
+            "p_2level": 0.2772,
+            "status": "inferential"
+          },
+          "lpips_vgg": {
+            "delta": -0.003972534938105222,
+            "ci95_2level": [
+              -0.011051744070203826,
+              0.0023184461746065094
+            ],
+            "p_2level": 0.2486,
+            "status": "inferential"
+          },
+          "grad_cos": {
+            "delta": -9.259393160370574e-05,
+            "ci95_2level": [
+              -0.000674852849594478,
+              0.00039809481936624644
+            ],
+            "p_2level": 0.6922,
+            "status": "inferential"
+          },
+          "sign_agree": {
+            "delta": 3.012273300360212e-05,
+            "ci95_2level": [
+              -0.00021543413857899368,
+              0.00022173824080413173
+            ],
+            "p_2level": 0.6984,
+            "status": "inferential"
+          }
+        },
+        "A4_minus_A1": {
+          "psnr": {
+            "delta": -0.003108893561879862,
+            "ci95_2level": [
+              -0.16918868327753694,
+              0.16693116321774312
+            ],
+            "p_2level": 0.9718,
+            "status": "inferential"
+          },
+          "ssim": {
+            "delta": 0.0020349177135818306,
+            "ci95_2level": [
+              0.0010794041519877555,
+              0.0029150694523049493
+            ],
+            "p_2level": 0.0,
+            "status": "inferential"
+          },
+          "ssim_g11": {
+            "delta": 0.0015566638512222546,
+            "ci95_2level": [
+              0.0008100345856133383,
+              0.0022354061663130017
+            ],
+            "p_2level": 0.0002,
+            "status": "inferential"
+          },
+          "rmse": {
+            "delta": -0.1080780292379445,
+            "ci95_2level": [
+              -0.7308655710329954,
+              0.49651100114844277
+            ],
+            "p_2level": 0.7372,
+            "status": "inferential"
+          },
+          "lpips_alex": {
+            "delta": -0.000817466360227815,
+            "ci95_2level": [
+              -0.002163265715192618,
+              0.0006849452663726846
+            ],
+            "p_2level": 0.2586,
+            "status": "inferential"
+          },
+          "lpips_vgg": {
+            "delta": -0.000803699250193848,
+            "ci95_2level": [
+              -0.004000362358216582,
+              0.0026790756321158874
+            ],
+            "p_2level": 0.6272,
+            "status": "inferential"
+          },
+          "grad_cos": {
+            "delta": 0.00018847177083464875,
+            "ci95_2level": [
+              -0.0003412575685772402,
+              0.0007207990848812563
+            ],
+            "p_2level": 0.4284,
+            "status": "inferential"
+          },
+          "sign_agree": {
+            "delta": 0.0002908551351652755,
+            "ci95_2level": [
+              8.803633967762051e-05,
+              0.0005008481941291216
+            ],
+            "p_2level": 0.0094,
+            "status": "inferential"
+          }
+        },
+        "A4_minus_A0_ssim": {
+          "psnr": {
+            "delta": 0.437034074726861,
+            "ci95_2level": [
+              0.07216391347432703,
+              0.7452671601420979
+            ],
+            "p_2level": 0.0228,
+            "status": "inferential"
+          },
+          "ssim": {
+            "delta": 0.003976152546104343,
+            "ci95_2level": [
+              0.0018682722935731385,
+              0.005611355921317791
+            ],
+            "p_2level": 0.0002,
+            "status": "inferential"
+          },
+          "ssim_g11": {
+            "delta": 0.003507844061292538,
+            "ci95_2level": [
+              0.0016514098074599044,
+              0.004900239080676293
+            ],
+            "p_2level": 0.0006,
+            "status": "inferential"
+          },
+          "rmse": {
+            "delta": -1.7984911249971938,
+            "ci95_2level": [
+              -2.932279895146688,
+              -0.44178888342846423
+            ],
+            "p_2level": 0.0128,
+            "status": "inferential"
+          },
+          "lpips_alex": {
+            "delta": -0.0037499287647419963,
+            "ci95_2level": [
+              -0.008192325635203,
+              0.0008149934495831347
+            ],
+            "p_2level": 0.1114,
+            "status": "inferential"
+          },
+          "lpips_vgg": {
+            "delta": -0.00477623418829907,
+            "ci95_2level": [
+              -0.008841738496618025,
+              -0.0011148531533692087
+            ],
+            "p_2level": 0.0112,
+            "status": "inferential"
+          },
+          "grad_cos": {
+            "delta": 9.5877839230943e-05,
+            "ci95_2level": [
+              -0.0003408838671514357,
+              0.0005925439289589037
+            ],
+            "p_2level": 0.6584,
+            "status": "inferential"
+          },
+          "sign_agree": {
+            "delta": 0.0003209778681688776,
+            "ci95_2level": [
+              0.00015713399416548588,
+              0.0005051895627591799
+            ],
+            "p_2level": 0.0024,
+            "status": "inferential"
+          }
+        },
+        "A4_minus_FSENet": {
+          "psnr": {
+            "delta": -2.4864972634804405,
+            "ci95_2level": [
+              -3.0432977450010985,
+              -1.9118595731217634
+            ],
+            "p_2level": 0.0,
+            "status": "inferential"
+          },
+          "ssim": {
+            "delta": 0.0063271080625468285,
+            "ci95_2level": [
+              0.0031832818772600984,
+              0.00969185891336408
+            ],
+            "p_2level": 0.0,
+            "status": "inferential"
+          },
+          "ssim_g11": {
+            "delta": 0.004799384820609385,
+            "ci95_2level": [
+              0.0019324753689693003,
+              0.00781873879786076
+            ],
+            "p_2level": 0.0006,
+            "status": "inferential"
+          },
+          "rmse": {
+            "delta": 6.339154771826733,
+            "ci95_2level": [
+              4.221741099686459,
+              8.267375041479351
+            ],
+            "p_2level": 0.0,
+            "status": "inferential"
+          },
+          "lpips_alex": {
+            "delta": -0.05506755647988155,
+            "ci95_2level": [
+              -0.061992286843429695,
+              -0.04854078955252537
+            ],
+            "p_2level": 0.0,
+            "status": "inferential"
+          },
+          "lpips_vgg": {
+            "delta": -0.025076881153830166,
+            "ci95_2level": [
+              -0.029069455480952373,
+              -0.021325706043548283
+            ],
+            "p_2level": 0.0,
+            "status": "inferential"
+          },
+          "grad_cos": {
+            "delta": 0.005410159696107623,
+            "ci95_2level": [
+              0.002290092235666582,
+              0.008267347766407602
+            ],
+            "p_2level": 0.0026,
+            "status": "inferential"
+          },
+          "sign_agree": {
+            "delta": 0.007637746074090287,
+            "ci95_2level": [
+              0.006164386108589599,
+              0.008987183966933605
+            ],
+            "p_2level": 0.0,
+            "status": "inferential"
+          }
+        },
+        "A1_minus_FSENet": {
+          "psnr": {
+            "delta": -2.4833883699185604,
+            "ci95_2level": [
+              -3.0468160063936125,
+              -1.9033957636708645
+            ],
+            "p_2level": 0.0,
+            "status": "inferential"
+          },
+          "ssim": {
+            "delta": 0.004292190348964998,
+            "ci95_2level": [
+              0.0010572798156190193,
+              0.007684684621876684
+            ],
+            "p_2level": 0.0088,
+            "status": "inferential"
+          },
+          "ssim_g11": {
+            "delta": 0.003242720969387131,
+            "ci95_2level": [
+              0.0003411244901559258,
+              0.006287492861013449
+            ],
+            "p_2level": 0.0288,
+            "status": "inferential"
+          },
+          "rmse": {
+            "delta": 6.447232801064677,
+            "ci95_2level": [
+              4.30032201564175,
+              8.401010852517752
+            ],
+            "p_2level": 0.0,
+            "status": "inferential"
+          },
+          "lpips_alex": {
+            "delta": -0.05425009011965373,
+            "ci95_2level": [
+              -0.06148935855826598,
+              -0.04740403238576891
+            ],
+            "p_2level": 0.0,
+            "status": "inferential"
+          },
+          "lpips_vgg": {
+            "delta": -0.02427318190363632,
+            "ci95_2level": [
+              -0.029173620405296485,
+              -0.019125019775211128
+            ],
+            "p_2level": 0.0,
+            "status": "inferential"
+          },
+          "grad_cos": {
+            "delta": 0.005221687925272975,
+            "ci95_2level": [
+              0.002086726139331686,
+              0.008095049914614905
+            ],
+            "p_2level": 0.003,
+            "status": "inferential"
+          },
+          "sign_agree": {
+            "delta": 0.0073468909389250115,
+            "ci95_2level": [
+              0.0058732997480475556,
+              0.008713742544805368
+            ],
+            "p_2level": 0.0,
+            "status": "inferential"
+          }
+        },
+        "A0_ssim_minus_FSENet": {
+          "psnr": {
+            "delta": -2.9235313382073014,
+            "ci95_2level": [
+              -3.5521732237950956,
+              -2.247624542196229
+            ],
+            "p_2level": 0.0,
+            "status": "inferential"
+          },
+          "ssim": {
+            "delta": 0.002350955516442485,
+            "ci95_2level": [
+              -0.0012182020404558072,
+              0.006228419518333742
+            ],
+            "p_2level": 0.214,
+            "status": "inferential"
+          },
+          "ssim_g11": {
+            "delta": 0.0012915407593168473,
+            "ci95_2level": [
+              -0.0019530036649753376,
+              0.004727986313017819
+            ],
+            "p_2level": 0.4666,
+            "status": "inferential"
+          },
+          "rmse": {
+            "delta": 8.137645896823926,
+            "ci95_2level": [
+              5.6255849934172355,
+              10.417100686752933
+            ],
+            "p_2level": 0.0,
+            "status": "inferential"
+          },
+          "lpips_alex": {
+            "delta": -0.051317627715139556,
+            "ci95_2level": [
+              -0.059191267207350545,
+              -0.04392291216736381
+            ],
+            "p_2level": 0.0,
+            "status": "inferential"
+          },
+          "lpips_vgg": {
+            "delta": -0.020300646965531098,
+            "ci95_2level": [
+              -0.026301190333719224,
+              -0.014223628429075087
+            ],
+            "p_2level": 0.0,
+            "status": "inferential"
+          },
+          "grad_cos": {
+            "delta": 0.00531428185687668,
+            "ci95_2level": [
+              0.00215293844455275,
+              0.008197257650652151
+            ],
+            "p_2level": 0.0024,
+            "status": "inferential"
+          },
+          "sign_agree": {
+            "delta": 0.00731676820592141,
+            "ci95_2level": [
+              0.005857846299375459,
+              0.008661060227554059
+            ],
+            "p_2level": 0.0,
+            "status": "inferential"
+          }
+        },
+        "A4_minus_Input": {
+          "psnr": {
+            "delta": 3.5384735307574404,
+            "ci95_2level": [
+              3.0453048948957355,
+              4.018197586371036
+            ],
+            "p_2level": 0.0,
+            "status": "inferential"
+          },
+          "ssim": {
+            "delta": 0.03438614188939675,
+            "ci95_2level": [
+              0.028444991445746914,
+              0.04160358344172609
+            ],
+            "p_2level": 0.0,
+            "status": "inferential"
+          },
+          "ssim_g11": {
+            "delta": 0.031136567538253706,
+            "ci95_2level": [
+              0.025429868281215955,
+              0.03805351904177115
+            ],
+            "p_2level": 0.0,
+            "status": "inferential"
+          },
+          "rmse": {
+            "delta": -16.461942988428575,
+            "ci95_2level": [
+              -19.3537883338709,
+              -13.806793043860074
+            ],
+            "p_2level": 0.0,
+            "status": "inferential"
+          },
+          "lpips_alex": {
+            "delta": -0.043156139903712545,
+            "ci95_2level": [
+              -0.050327563760266904,
+              -0.03637120290102716
+            ],
+            "p_2level": 0.0,
+            "status": "inferential"
+          },
+          "lpips_vgg": {
+            "delta": -0.0292035144464723,
+            "ci95_2level": [
+              -0.03341646229655579,
+              -0.02486836180690376
+            ],
+            "p_2level": 0.0,
+            "status": "inferential"
+          },
+          "grad_cos": {
+            "delta": 0.0006264707480353871,
+            "ci95_2level": [
+              7.210049649764752e-05,
+              0.0014293185544425042
+            ],
+            "p_2level": 0.0188,
+            "status": "inferential"
+          },
+          "sign_agree": {
+            "delta": 0.0010175784809520313,
+            "ci95_2level": [
+              0.0007280062928547356,
+              0.0013815219342577965
+            ],
+            "p_2level": 0.0,
+            "status": "inferential"
+          }
+        },
+        "A1_minus_Input": {
+          "psnr": {
+            "delta": 3.541582424319321,
+            "ci95_2level": [
+              3.0267410177541314,
+              4.039038004573465
+            ],
+            "p_2level": 0.0,
+            "status": "inferential"
+          },
+          "ssim": {
+            "delta": 0.03235122417581492,
+            "ci95_2level": [
+              0.026271664995229108,
+              0.039721899472776497
+            ],
+            "p_2level": 0.0,
+            "status": "inferential"
+          },
+          "ssim_g11": {
+            "delta": 0.02957990368703145,
+            "ci95_2level": [
+              0.02383558913767511,
+              0.03664101523772773
+            ],
+            "p_2level": 0.0,
+            "status": "inferential"
+          },
+          "rmse": {
+            "delta": -16.35386495919063,
+            "ci95_2level": [
+              -19.27772404013009,
+              -13.649491097570836
+            ],
+            "p_2level": 0.0,
+            "status": "inferential"
+          },
+          "lpips_alex": {
+            "delta": -0.04233867354348473,
+            "ci95_2level": [
+              -0.04979710034373077,
+              -0.03528538943482456
+            ],
+            "p_2level": 0.0,
+            "status": "inferential"
+          },
+          "lpips_vgg": {
+            "delta": -0.02839981519627845,
+            "ci95_2level": [
+              -0.03376543156588557,
+              -0.02297834429247626
+            ],
+            "p_2level": 0.0,
+            "status": "inferential"
+          },
+          "grad_cos": {
+            "delta": 0.00043799897720073834,
+            "ci95_2level": [
+              -2.8237488077974864e-05,
+              0.001076175998682263
+            ],
+            "p_2level": 0.0746,
+            "status": "inferential"
+          },
+          "sign_agree": {
+            "delta": 0.0007267233457867558,
+            "ci95_2level": [
+              0.0004575198687511838,
+              0.00104041874187297
+            ],
+            "p_2level": 0.0,
+            "status": "inferential"
+          }
+        }
+      }
+    }
+  }
+}
