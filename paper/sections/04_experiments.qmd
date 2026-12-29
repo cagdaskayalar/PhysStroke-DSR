@@ -16,7 +16,7 @@ All experiments were executed in PyTorch (`float32`, CUDA) on a single NVIDIA RT
 | `A1` Stage-1 (5-seed `last.pt`) | 2.15M | 246.73 | 16.91 / 94.64 ms | 1,173.2 MB | 31.24 ± 0.24 | 0.9747 ± 0.0002 | 0.9808 | 0.0215 ± 0.0003 | 0.0880 |
 | **`A4` Full (5-seed `last.pt`)** | **2.17M** | **281.01** | **21.78 / 121.73 ms** | **1,361.3 MB** | **31.33 ± 0.09** | **0.9756 ± 0.0001** | **0.9817** | **0.0219 ± 0.0004** | **0.0958** |
 
-: In-domain SD7K `test` ($N=760$, $C=73$ `pHash` documents) accuracy and RTX 5080 `float32` computational efficiency. All three compact NAF-UNet variants (`A0_ssim`, `A1`, `A4`) outperform the $13.5\times$ larger FSENet across every metric ($H_4 < 10^{-4}$). {#tbl-sd7k-bench}
+: In-domain SD7K `test` ($N=760$, $C=73$ `pHash` documents) accuracy and RTX 5080 `float32` computational efficiency. All three compact NAF-UNet variants (`A0_ssim`, `A1`, `A4`) outperform the $13.5\times$ larger FSENet across every accuracy metric ($H_4 < 10^{-4}$). {#tbl-sd7k-bench}
 
 With $13.5\times$ fewer parameters than FSENet ($2.17\text{M}$ vs. $29.40\text{M}$), `A4` outperforms FSENet on SD7K `test` by $+2.07\text{ dB}$ PSNR ($[+1.63, +2.52]$, $H_4 < 10^{-4}$), $+0.0172$ `sk_def` SSIM ($[+0.0151, +0.0196]$, $H_4 < 10^{-4}$), $+0.0136$ `gr_g11` SSIM, $-0.0369$ AlexNet-LPIPS, and $-0.0393$ VGG-LPIPS ($H_4 < 10^{-4}$). Crucially, however, `A0_ssim` ($+2.05\text{ dB}$, $[+1.62, +2.48]$) and `A1` ($+1.98\text{ dB}$, $[+1.50, +2.45]$) achieve nearly identical in-domain gains over FSENet. This demonstrates that the $+2\text{ dB}$ in-domain margin at $13.5\times$ smaller parameter count is a shared property of the compact NAF-UNet backbone and training recipe rather than an effect unique to the physics branch.
 
