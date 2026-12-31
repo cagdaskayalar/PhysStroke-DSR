@@ -1,0 +1,343 @@
+{
+  "phash_thr": 8,
+  "sd7k_train_summary": {
+    "n_pages": 6478,
+    "n_clusters": 4855,
+    "n_multi_page_clusters": 449,
+    "max_cluster_size": 79,
+    "median_cluster_size": 1.0,
+    "total_intra_pairs": 10573,
+    "intra_pairs_gt_thr": 7392,
+    "chaining_pair_rate_pct": 69.9139317128535,
+    "chained_clusters_diam_gt_thr": 208,
+    "severely_chained_diam_gt_2thr": 50,
+    "intra_hamming_median": 12.0,
+    "intra_hamming_mean": 13.848860304549325,
+    "intra_hamming_p95": 30.0,
+    "intra_hamming_max": 42,
+    "cluster_diameter_median": 8.0,
+    "cluster_diameter_max": 42
+  },
+  "eval_splits_intra_cluster_audit": {
+    "sd7k_1024_test": {
+      "n_pages": 760,
+      "n_clusters": 73,
+      "n_multi_page_clusters": 70,
+      "max_cluster_size": 19,
+      "median_cluster_size": 11.0,
+      "total_intra_pairs": 4866,
+      "intra_pairs_gt_thr": 0,
+      "chaining_pair_rate_pct": 0.0,
+      "chained_clusters_diam_gt_thr": 0,
+      "severely_chained_diam_gt_2thr": 0,
+      "intra_hamming_median": 0.0,
+      "intra_hamming_mean": 0.0,
+      "intra_hamming_p95": 0.0,
+      "intra_hamming_max": 0,
+      "cluster_diameter_median": 0.0,
+      "cluster_diameter_max": 0
+    },
+    "kligler_test": {
+      "n_pages": 28,
+      "n_clusters": 3,
+      "n_multi_page_clusters": 3,
+      "max_cluster_size": 11,
+      "median_cluster_size": 10.0,
+      "total_intra_pairs": 121,
+      "intra_pairs_gt_thr": 0,
+      "chaining_pair_rate_pct": 0.0,
+      "chained_clusters_diam_gt_thr": 0,
+      "severely_chained_diam_gt_2thr": 0,
+      "intra_hamming_median": 0.0,
+      "intra_hamming_mean": 0.0,
+      "intra_hamming_p95": 0.0,
+      "intra_hamming_max": 0,
+      "cluster_diameter_median": 0.0,
+      "cluster_diameter_max": 0
+    },
+    "kligler_train": {
+      "n_pages": 272,
+      "n_clusters": 21,
+      "n_multi_page_clusters": 21,
+      "max_cluster_size": 23,
+      "median_cluster_size": 12.0,
+      "total_intra_pairs": 1748,
+      "intra_pairs_gt_thr": 0,
+      "chaining_pair_rate_pct": 0.0,
+      "chained_clusters_diam_gt_thr": 0,
+      "severely_chained_diam_gt_2thr": 0,
+      "intra_hamming_median": 0.0,
+      "intra_hamming_mean": 0.15102974828375287,
+      "intra_hamming_p95": 2.0,
+      "intra_hamming_max": 2,
+      "cluster_diameter_median": 0.0,
+      "cluster_diameter_max": 2
+    },
+    "jung_test": {
+      "n_pages": 20,
+      "n_clusters": 20,
+      "n_multi_page_clusters": 0,
+      "max_cluster_size": 1,
+      "median_cluster_size": 1.0,
+      "total_intra_pairs": 0,
+      "intra_pairs_gt_thr": 0,
+      "chaining_pair_rate_pct": 0.0,
+      "chained_clusters_diam_gt_thr": 0,
+      "severely_chained_diam_gt_2thr": 0,
+      "intra_hamming_median": 0.0,
+      "intra_hamming_mean": 0.0,
+      "intra_hamming_p95": 0.0,
+      "intra_hamming_max": 0,
+      "cluster_diameter_median": 0.0,
+      "cluster_diameter_max": 0
+    },
+    "jung_train": {
+      "n_pages": 67,
+      "n_clusters": 65,
+      "n_multi_page_clusters": 2,
+      "max_cluster_size": 2,
+      "median_cluster_size": 1.0,
+      "total_intra_pairs": 2,
+      "intra_pairs_gt_thr": 0,
+      "chaining_pair_rate_pct": 0.0,
+      "chained_clusters_diam_gt_thr": 0,
+      "severely_chained_diam_gt_2thr": 0,
+      "intra_hamming_median": 1.0,
+      "intra_hamming_mean": 1.0,
+      "intra_hamming_p95": 1.9,
+      "intra_hamming_max": 2,
+      "cluster_diameter_median": 1.0,
+      "cluster_diameter_max": 2
+    }
+  },
+  "sd7k_cross_split_leakage": {
+    "n_test_pages": 760,
+    "n_train_pages": 6478,
+    "min_hamming_overall": 0,
+    "median_nearest_hamming": 10.0,
+    "p05_nearest_hamming": 2.0,
+    "by_threshold": {
+      "0": {
+        "n_test_pages_le_thr": 7,
+        "pct_test_pages": 0.9210526315789472,
+        "n_test_doc_clusters_affected": 1,
+        "total_test_doc_clusters": 73
+      },
+      "2": {
+        "n_test_pages_le_thr": 54,
+        "pct_test_pages": 7.105263157894736,
+        "n_test_doc_clusters_affected": 9,
+        "total_test_doc_clusters": 73
+      },
+      "4": {
+        "n_test_pages_le_thr": 145,
+        "pct_test_pages": 19.078947368421055,
+        "n_test_doc_clusters_affected": 16,
+        "total_test_doc_clusters": 73
+      },
+      "6": {
+        "n_test_pages_le_thr": 250,
+        "pct_test_pages": 32.89473684210527,
+        "n_test_doc_clusters_affected": 27,
+        "total_test_doc_clusters": 73
+      },
+      "8": {
+        "n_test_pages_le_thr": 299,
+        "pct_test_pages": 39.3421052631579,
+        "n_test_doc_clusters_affected": 31,
+        "total_test_doc_clusters": 73
+      },
+      "10": {
+        "n_test_pages_le_thr": 398,
+        "pct_test_pages": 52.368421052631575,
+        "n_test_doc_clusters_affected": 39,
+        "total_test_doc_clusters": 73
+      },
+      "12": {
+        "n_test_pages_le_thr": 398,
+        "pct_test_pages": 52.368421052631575,
+        "n_test_doc_clusters_affected": 39,
+        "total_test_doc_clusters": 73
+      }
+    },
+    "closest_25_pairs": [
+      {
+        "test_fname": "IMG_4691",
+        "test_cluster": "ph0044",
+        "nearest_train_fname": "IMG_4696",
+        "nearest_train_cluster": "ph2848",
+        "hamming_dist": 0
+      },
+      {
+        "test_fname": "IMG_4692",
+        "test_cluster": "ph0044",
+        "nearest_train_fname": "IMG_4696",
+        "nearest_train_cluster": "ph2848",
+        "hamming_dist": 0
+      },
+      {
+        "test_fname": "IMG_4693",
+        "test_cluster": "ph0044",
+        "nearest_train_fname": "IMG_4696",
+        "nearest_train_cluster": "ph2848",
+        "hamming_dist": 0
+      },
+      {
+        "test_fname": "IMG_4694",
+        "test_cluster": "ph0044",
+        "nearest_train_fname": "IMG_4696",
+        "nearest_train_cluster": "ph2848",
+        "hamming_dist": 0
+      },
+      {
+        "test_fname": "IMG_4688",
+        "test_cluster": "ph0044",
+        "nearest_train_fname": "IMG_4696",
+        "nearest_train_cluster": "ph2848",
+        "hamming_dist": 0
+      },
+      {
+        "test_fname": "IMG_4689",
+        "test_cluster": "ph0044",
+        "nearest_train_fname": "IMG_4696",
+        "nearest_train_cluster": "ph2848",
+        "hamming_dist": 0
+      },
+      {
+        "test_fname": "IMG_4690",
+        "test_cluster": "ph0044",
+        "nearest_train_fname": "IMG_4696",
+        "nearest_train_cluster": "ph2848",
+        "hamming_dist": 0
+      },
+      {
+        "test_fname": "IMG_6361",
+        "test_cluster": "ph0064",
+        "nearest_train_fname": "IMG_6352",
+        "nearest_train_cluster": "ph3584",
+        "hamming_dist": 2
+      },
+      {
+        "test_fname": "IMG_6354",
+        "test_cluster": "ph0064",
+        "nearest_train_fname": "IMG_6352",
+        "nearest_train_cluster": "ph3584",
+        "hamming_dist": 2
+      },
+      {
+        "test_fname": "IMG_6362",
+        "test_cluster": "ph0064",
+        "nearest_train_fname": "IMG_6352",
+        "nearest_train_cluster": "ph3584",
+        "hamming_dist": 2
+      },
+      {
+        "test_fname": "IMG_6358",
+        "test_cluster": "ph0064",
+        "nearest_train_fname": "IMG_6352",
+        "nearest_train_cluster": "ph3584",
+        "hamming_dist": 2
+      },
+      {
+        "test_fname": "IMG_6184",
+        "test_cluster": "ph0063",
+        "nearest_train_fname": "IMG_6192",
+        "nearest_train_cluster": "ph3498",
+        "hamming_dist": 2
+      },
+      {
+        "test_fname": "IMG_4864",
+        "test_cluster": "ph0045",
+        "nearest_train_fname": "IMG_4856",
+        "nearest_train_cluster": "ph2921",
+        "hamming_dist": 2
+      },
+      {
+        "test_fname": "IMG_4865",
+        "test_cluster": "ph0045",
+        "nearest_train_fname": "IMG_4856",
+        "nearest_train_cluster": "ph2921",
+        "hamming_dist": 2
+      },
+      {
+        "test_fname": "IMG_4866",
+        "test_cluster": "ph0045",
+        "nearest_train_fname": "IMG_4856",
+        "nearest_train_cluster": "ph2921",
+        "hamming_dist": 2
+      },
+      {
+        "test_fname": "IMG_6355",
+        "test_cluster": "ph0064",
+        "nearest_train_fname": "IMG_6352",
+        "nearest_train_cluster": "ph3584",
+        "hamming_dist": 2
+      },
+      {
+        "test_fname": "IMG_6356",
+        "test_cluster": "ph0064",
+        "nearest_train_fname": "IMG_6352",
+        "nearest_train_cluster": "ph3584",
+        "hamming_dist": 2
+      },
+      {
+        "test_fname": "IMG_6357",
+        "test_cluster": "ph0064",
+        "nearest_train_fname": "IMG_6352",
+        "nearest_train_cluster": "ph3584",
+        "hamming_dist": 2
+      },
+      {
+        "test_fname": "IMG_6359",
+        "test_cluster": "ph0064",
+        "nearest_train_fname": "IMG_6352",
+        "nearest_train_cluster": "ph3584",
+        "hamming_dist": 2
+      },
+      {
+        "test_fname": "IMG_6360",
+        "test_cluster": "ph0064",
+        "nearest_train_fname": "IMG_6352",
+        "nearest_train_cluster": "ph3584",
+        "hamming_dist": 2
+      },
+      {
+        "test_fname": "IMG_5200",
+        "test_cluster": "ph0051",
+        "nearest_train_fname": "IMG_5192",
+        "nearest_train_cluster": "ph3037",
+        "hamming_dist": 2
+      },
+      {
+        "test_fname": "IMG_5201",
+        "test_cluster": "ph0051",
+        "nearest_train_fname": "IMG_5192",
+        "nearest_train_cluster": "ph3037",
+        "hamming_dist": 2
+      },
+      {
+        "test_fname": "IMG_5202",
+        "test_cluster": "ph0051",
+        "nearest_train_fname": "IMG_5192",
+        "nearest_train_cluster": "ph3037",
+        "hamming_dist": 2
+      },
+      {
+        "test_fname": "IMG_5502",
+        "test_cluster": "ph0058",
+        "nearest_train_fname": "IMG_5486",
+        "nearest_train_cluster": "ph3151",
+        "hamming_dist": 2
+      },
+      {
+        "test_fname": "IMG_6042",
+        "test_cluster": "ph0060",
+        "nearest_train_fname": "IMG_6026",
+        "nearest_train_cluster": "ph3435",
+        "hamming_dist": 2
+      }
+    ]
+  },
+  "train_val_split_manifest": "results\\eval_v2\\sd7k_train_val_split_phash8.json",
+  "audit_figure": "results\\eval_v2\\fig_supp_phash_audit.png"
+}

@@ -1,7 +1,12 @@
-"""Paired Document Shadow Removal Dataset for SD7K, Kligler, and Jung."""
+"""Paired Document Shadow Removal Dataset for SD7K, Kligler, and Jung.
+
+Phase 2.1 update: adds optional `allowed_stems` filtering so training and internal
+validation can be strictly partitioned by pHash document clusters without ever
+reading SD7K/test during training.
+"""
 from pathlib import Path
 import random
-from typing import List, Optional, Tuple
+from typing import Iterable, List, Optional, Tuple
 
 import numpy as np
 from PIL import Image
@@ -64,11 +69,12 @@ class PairedShadowDataset(Dataset):
         self,
         split_dir: str,
         is_train: bool = True,
-        crop_size: int = 512,
+        crop_size: Optional[int] = 512,
         resize_long_side: Optional[int] = 1024,
         augment: bool = True,
         max_samples: Optional[int] = None,
         seed: int = 42,
+        allowed_stems: Optional[Iterable[str]] = None,
     ):
         self.split_dir = Path(split_dir)
         self.is_train = is_train
@@ -77,6 +83,13 @@ class PairedShadowDataset(Dataset):
         self.augment = augment and is_train
 
         pairs = collect_pairs(self.split_dir)
+        if allowed_stems is not None:
+            stem_set = set(allowed_stems)
+            pairs = [p for p in pairs if p[0] in stem_set]
+            if not pairs:
+                raise RuntimeError(
+                    f"No matched pairs remained in {self.split_dir} after allowed_stems filtering."
+                )
         if max_samples is not None and max_samples < len(pairs):
             rng = random.Random(seed)
             pairs = rng.sample(pairs, max_samples)

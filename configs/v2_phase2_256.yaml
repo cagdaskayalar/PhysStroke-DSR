@@ -1,0 +1,55 @@
+# PhysStroke-DSR v2.0 — Phase 2 Leakage-Free Ablation Configuration (RTX 5080)
+# HOTFIX: amp_dtype set to "float32" (matching v1.0.1 A0_ssim/A1/A4 runs).
+# bfloat16 causes gradient collapse/saturation in NAFBlock + multiplicative head.
+# val_every_epochs set to 25 (Epoch 1, 25, 50) to save ~18 min/run with zero
+# effect on final last.pt training weights.
+
+experiment:
+  name: "PhysStroke_DSR_v2_phase2"
+  seeds: [42, 123, 2026]
+  output_dir: "results/runs_v2"
+  checkpoint_dir: "checkpoints_v2"
+
+hardware:
+  device: "cuda"
+  amp_dtype: "float32"
+  num_workers: 4
+  pin_memory: true
+
+data:
+  sd7k_root: "data/sd7k_1024"
+  val_manifest: "results/eval_v2/sd7k_train_val_split_phash8.json"
+  train_crop_size: 256
+  eval_max_side: 1024
+  augment:
+    hflip: true
+    vflip: true
+    rot90: true
+
+model:
+  base_channels: 32
+  num_blocks: [2, 2, 4, 2]
+  use_illum_field: true
+  use_illum_prior: true
+  use_mult_head: true
+  use_gated_stroke: false
+  prior_ds_stride: 4
+  prior_pool_kernel: 5
+
+loss:
+  charbonnier_weight: 1.0
+  ssim_weight: 0.10
+  fft_weight: 0.0
+  stroke_pol_weight: 0.0
+  illum_tv_weight: 0.0
+
+train:
+  epochs: 50
+  batch_size: 8
+  grad_accum_steps: 1
+  optimizer: "adamw"
+  lr: 3.0e-4
+  min_lr: 1.0e-6
+  weight_decay: 1.0e-4
+  grad_clip_norm: 1.0
+  val_every_epochs: 25
