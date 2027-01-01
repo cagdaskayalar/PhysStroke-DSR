@@ -1,0 +1,53 @@
+﻿# PhysStroke-DSR v2.0 â€” Phase 2.4 Crop-Scale 512px Configuration (RTX 5080, float32)
+# Uses batch_size=4 x grad_accum_steps=2 (effective batch=8) to match 256px training
+# schedule cleanly within 16 GB VRAM in full float32 precision.
+
+experiment:
+  name: "PhysStroke_DSR_v2_phase2_512"
+  seeds: [42]
+  output_dir: "results/runs_v2"
+  checkpoint_dir: "checkpoints_v2"
+
+hardware:
+  device: "cuda"
+  amp_dtype: "float32"
+  num_workers: 4
+  pin_memory: true
+
+data:
+  sd7k_root: "data/sd7k_1024"
+  val_manifest: "results/eval_v2/sd7k_train_val_split_phash8.json"
+  train_crop_size: 512
+  eval_max_side: 1024
+  augment:
+    hflip: true
+    vflip: true
+    rot90: true
+
+model:
+  base_channels: 32
+  num_blocks: [2, 2, 4, 2]
+  use_illum_field: true
+  use_illum_prior: true
+  use_mult_head: true
+  use_gated_stroke: true
+  prior_ds_stride: 4
+  prior_pool_kernel: 5
+
+loss:
+  charbonnier_weight: 1.0
+  ssim_weight: 0.10
+  fft_weight: 0.02
+  stroke_pol_weight: 0.03
+  illum_tv_weight: 0.0
+
+train:
+  epochs: 50
+  batch_size: 2
+  grad_accum_steps: 4
+  optimizer: "adamw"
+  lr: 3.0e-4
+  min_lr: 1.0e-6
+  weight_decay: 1.0e-4
+  grad_clip_norm: 1.0
+  val_every_epochs: 25

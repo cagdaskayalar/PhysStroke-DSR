@@ -166,7 +166,7 @@ def main() -> None:
 
     clean_stems = load_leakage_free_sd7k_stems(
         ROOT_DIR / "results/eval_v2/sd7k_train_gt_phash64.npz",
-        ROOT_DIR / "results/eval_final_lastpt/cache_sd7k_1024_test.npz",
+        (ROOT_DIR / "results/cache_lastpt_npz/cache_sd7k_1024_test.npz" if (ROOT_DIR / "results/cache_lastpt_npz/cache_sd7k_1024_test.npz").exists() else ROOT_DIR / "results/eval_final_lastpt/cache_sd7k_1024_test.npz"),
         tau=8,
     )
     if clean_stems is not None:
