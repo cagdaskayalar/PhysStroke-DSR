@@ -1,116 +1,121 @@
 # Methodology {#sec-method}
 
-This section presents the physical formulation and two-stage architecture of **PhysStroke-DSR** (@sec-method-arch), the mask-free composite training objective (@sec-method-loss), the experimental datasets and independent perceptual-hash cluster audit (@sec-method-data), and the `last.pt` two-level hierarchical statistical protocol (@sec-method-stats).
+This section presents the Retinex-inspired two-stage architecture of **PhysStroke-DSR** (@sec-method-arch), the mask-free composite training objective synchronized with the released codebase (@sec-method-loss), the datasets and perceptual-hash leakage/cluster audit (@sec-method-data), and the leakage-free training, crop-scale, and two-level statistical protocol (@sec-method-stats).
 
-## Physics-Guided Two-Stage Architecture {#sec-method-arch}
+## Retinex-Inspired Two-Stage Architecture {#sec-method-arch}
 
 Under the Retinex image formation model [@land1971retinex], an observed shadowed document image $X \in [0, 1]^{3\times H\times W}$ is modeled as the pixel-wise product of an intrinsic shadow-free reflectance image $R$ and a spatially varying illumination field $L$:
 
 $$X = R \odot L$$ {#eq-retinex}
 
-Recovering $R$ from $X$ requires estimating a spatially smooth inverse-illumination gain field $G = L^{-1}$. Standard additive networks instead predict $Y = \text{clip}(X + \Delta_{\text{rgb}}, 0, 1)$, which must simultaneously synthesize large positive offsets inside dark cast shadows while avoiding contrast washout on dark text strokes ($R \approx 0$). **PhysStroke-DSR** resolves this coupling through two sequential stages (@fig-arch), whose modular design exposes both a lightweight Stage-1 operating point (`A1`, $2.15\text{M}$ parameters) and a full Stage-2 refined configuration (`A4`, $2.17\text{M}$ parameters).
+Recovering $R$ from $X$ corresponds to estimating a spatially smooth inverse-illumination gain field $G = L^{-1}$. Standard additive networks instead predict $Y = \text{clip}(X + \Delta_{\text{rgb}}, 0, 1)$, which couples large positive luminance offsets inside cast shadows with local ink contrast preservation ($R \approx 0$). **PhysStroke-DSR** decouples this mapping into two modular stages (@fig-arch), exposing both a strictly multiplicative Stage-1 operating point (`A1`, $2.15\text{M}$ parameters) and a full Stage-2 refined configuration (`A4`, $2.17\text{M}$ parameters).
 
-![Overview of the PhysStroke-DSR architecture. Stage 1 (`A1`, $2.15\text{M}$ parameters) extracts a zero-parameter multi-scale illumination prior and predicts a bounded multiplicative log-illumination field $\hat{g} \in [-3, +3]$ via a compact NAF-UNet backbone. Stage 2 (`A4`, $+0.02\text{M}$ parameters) applies a gradient-gated structural refiner conditioned on Sobel and Laplacian luminance cues to produce the final restoration $\hat{Y}$.](figures/fig0_architecture.png){#fig-arch width=100%}
+![Overview of the PhysStroke-DSR architecture. Stage 1 (`A1`, $2.15\text{M}$ parameters) extracts a zero-parameter 3-channel local shading-ratio prior (`in_ch = 6` with RGB) and predicts a bounded multiplicative log-illumination field $\hat{g} \in [-3, +3]$ via a compact NAF-UNet backbone. Stage 2 (`A4`, $+0.02\text{M}$ parameters) applies a gradient-gated structural refiner conditioned on Sobel and Laplacian luminance cues to produce the final restoration $\hat{Y}$.](figures/fig0_architecture.png){#fig-arch width=100%}
 
 ### Zero-Parameter Multi-Scale Illumination Prior (`MultiScaleIllumPrior`)
 
-Before feature encoding, we compute a lightweight, parameter-free 3-channel illumination ratio prior directly from the RGB input $X \in [0, 1]^{3\times H\times W}$. We first downsample $X$ by a factor of $4$ via average pooling ($X_{\downarrow 4} = \text{AvgPool}_{4\times 4,\, s=4}(X)$), apply two multi-scale average-pooling background estimators with kernel sizes $k \in \{5, 9\}$ (stride $1$, padding $2$ and $4$), average the two scales, and bilinearly upsample back to $(H, W)$:
+Before feature encoding, we compute a parameter-free, channel-wise illumination prior directly from the RGB input $X \in [0, 1]^{3\times H\times W}$. To suppress narrow dark text strokes while capturing the smooth paper background envelope at low computational cost, we downsample $X$ by stride $s = 4$ (`prior_ds_stride = 4`), apply morphological-style bright envelope extraction via `MaxPool2d` followed by `AvgPool2d` with kernel size $k = 5$ (`prior_pool_kernel = 5`), and bilinearly upsample back to $(H, W)$ to obtain the smooth background estimate $\hat{L}_0(X) \in [0, 1]^{3\times H\times W}$:
 
-$$B(X) = \text{Upsample}_{\text{bilinear}}\!\left(\tfrac{1}{2}\Big(\text{AvgPool}_5(X_{\downarrow 4}) + \text{AvgPool}_9(X_{\downarrow 4})\Big)\right)$$ {#eq-envelope}
+$$\hat{L}_0(X) = \text{Upsample}_{\uparrow s}\Big(\text{AvgPool}_k\big(\text{MaxPool}_k(\text{Downsample}_{\downarrow s}(X))\big)\Big)$$ {#eq-envelope}
 
-Normalizing each RGB channel by its spatial maximum (clamped at $10^{-3}$) yields the bounded 3-channel illumination ratio prior $P_{\text{illum}} = \text{clip}\big(B(X) / \max(\max_{h,w} B(X), 10^{-3}),\; 0.05,\; 1.0\big) \in \mathbb{R}^{3\times H\times W}$, which is concatenated with $X$ along the channel axis (**6 input channels** total for `A1`--`A4`, versus 3 RGB channels for `A0`/`A0_ssim`) without adding learnable parameters.
+From $\hat{L}_0(X)$, we compute the 3-channel normalized local shading ratio:
+
+$$P_{\text{ratio}}(X) = \text{clip}\!\left(\frac{X}{\hat{L}_0(X) + \epsilon},\; 0,\; 1\right) \in [0, 1]^{3\times H\times W}$$ {#eq-prior-ratio}
+
+with $\epsilon = 10^{-3}$. Concatenating $X$ and $P_{\text{ratio}}(X)$ yields a **6-channel input tensor** (`in_ch = 6`: 3 RGB + 3 local-ratio channels) with zero learnable parameters. To verify robustness to prior scale settings, we additionally ablate larger pooling (`P1_prior_k9`: $s=4, k=9$) and finer stride (`P2_prior_ds2`: $s=2, k=5$) in @sec-exp-ablation.
 
 ### Stage 1: Compact NAF-UNet and Bounded Multiplicative Gain Head (`A1`)
 
-The backbone is a 4-scale encoder--decoder U-Net [@ronneberger2015unet] built from NAFBlocks [@chen2022nafnet] with base channel width $C_0 = 32$ and stage block depths $(2, 2, 4, 2)$ ($2.15\text{M}$ parameters total). Each NAFBlock replaces standard nonlinear activations and self-attention with depthwise separable convolutions, channel-splitting `SimpleGate`, and Simplified Channel Attention (SCA).
+The backbone is a 4-scale encoder--decoder U-Net [@ronneberger2015unet] built from NAFBlocks [@chen2022nafnet] with base channel width $C_0 = 32$ and stage block depths $(2, 2, 4, 2)$ ($2.15\text{M}$ parameters total). Each NAFBlock replaces standard nonlinear activations and quadratic self-attention with depthwise separable convolutions, channel-splitting `SimpleGate`, and Simplified Channel Attention (SCA).
 
-Rather than predicting an unconstrained additive residual, the Stage-1 head predicts an unconstrained map $\hat{r} \in \mathbb{R}^{3\times H\times W}$ that is mapped to a bounded log-illumination gain field $\hat{g}$ via hyperbolic tangent saturation:
+Rather than predicting an unconstrained additive residual, the Stage-1 head predicts an unconstrained map $\hat{r} \in \mathbb{R}^{3\times H\times W}$ mapped to a bounded log-illumination gain field $\hat{g}$ via hyperbolic tangent saturation:
 
 $$\hat{g} = 3.0 \tanh(\hat{r}) \in [-3.0, +3.0]$$ {#eq-loggain}
 
-$$Y_{\text{illum}} = X \odot \exp(\hat{g}) \quad (\text{clamped to } [0, 1] \text{ at inference})$$ {#eq-stage1}
+$$Y_{\text{illum}} = \text{clip}\big(X \odot \exp(\hat{g}),\; 0,\; 1\big)$$ {#eq-stage1}
 
-This multiplicative formulation satisfies two physical properties: (i) the upper bound $\exp(+3.0) \approx 20.09\times$ permits strong recovery of deep cast shadows while preventing numerical overflow, and (ii) pure black ink pixels ($X \approx 0$) remain anchored near zero regardless of the predicted illumination gain.
+This multiplicative formulation satisfies two physical properties: (i) the upper bound $\exp(+3.0) \approx 20.09\times$ permits strong recovery of deep cast shadows while preventing numerical overflow, and (ii) pure black ink pixels ($X \approx 0$) remain strictly anchored at zero regardless of the predicted gain (**black-safe** property).
 
 ### Stage 2: Gradient-Gated Structural Refinement Package (`A4`)
 
-Purely multiplicative correction can leave subtle residual color casts or penumbra transitions. Stage 2 appends a lightweight `GatedStrokeRefiner` ($0.02\text{M}$ parameters, raising total capacity to $2.17\text{M}$): a fixed differentiable `HighFreqStrokeCue` module converts $Y_{\text{illum}}$ to luminance $I = 0.299 R + 0.587 G + 0.114 B$ and extracts three signed $3\times 3$ high-frequency responses (Sobel $x$, Sobel $y$, and Laplacian, `padding=1`). Concatenating $Y_{\text{illum}}$ with these three cues (6 channels) feeds a $3\times 3$ stem convolution ($C_0 = 32$) followed by two sequential `NAFBlock(32)` layers, which branch into a $3\times 3$ spatial sigmoid gate head $M_{\text{gate}} \in (0, 1)^{1\times H\times W}$ and a zero-initialized $3\times 3$ residual head $\Delta_{\text{ref}} = 0.25 \tanh(\cdot) \in [-0.25, +0.25]^{3\times H\times W}$:
+Purely multiplicative correction can leave subtle residual color casts or penumbra transitions. Stage 2 appends a lightweight `GatedStrokeRefiner` ($0.02\text{M}$ parameters, raising total capacity to $2.17\text{M}$) that inspects $Y_{\text{illum}}$ alongside fixed Sobel gradient magnitude $|\nabla Y_{\text{illum}}|$ and Laplacian $|\Delta Y_{\text{illum}}|$ luminance cues. Two depthwise-separable convolutional layers predict a bounded local residual $\Delta_{\text{ref}} = 0.25 \tanh(\cdot) \in [-0.25, +0.25]$ and a spatial sigmoid gate $M_{\text{gate}} \in (0, 1)$:
 
-$$\hat{Y} = Y_{\text{illum}} + M_{\text{gate}} \odot \Delta_{\text{ref}} \quad (\text{clamped to } [0, 1] \text{ at inference})$$ {#eq-stage2}
+$$\hat{Y} = \text{clip}\big(Y_{\text{illum}} + M_{\text{gate}} \odot \Delta_{\text{ref}},\; 0,\; 1\big)$$ {#eq-stage2}
 
-Because our multi-seed evaluation compares `A1` directly against `A4` (which jointly introduces `GatedStrokeRefiner`, FFT loss, and `StrokePolarityLoss`), we refer to the combined difference `A4 − A1` throughout this work as the **Stage-2 package** rather than attributing its effects to the refiner layer alone (@tbl-arch).
+Importantly, because @eq-stage2 reintroduces an additive residual up to $\pm 0.25$, Stage 2 relaxes the strict black-safe zero-anchoring of Stage 1. Our quantitative 3-region gate audit (@sec-exp-physics) measures $M_{\text{gate}}$ activation across dark ink, stroke edges, and paper background directly and verifies the resulting dark-ink shift. @tbl-arch summarizes all core, Stage-1 isolation, Stage-2 isolation, and crop-scale ablation variants evaluated in this work.
 
-| Variant | Backbone | Input Prior | Output Head | Stage-2 Refiner | Loss Components | Params | Multi-Seed (`last.pt`) |
-| :--- | :--- | :---: | :---: | :---: | :--- | :---: | :---: |
-| `A0` | NAF-UNet | RGB (3 ch) | Additive | No | Charb | 2.15M | `seed=42` |
-| `A0_ssim` | NAF-UNet | RGB (3 ch) | Additive | No | Charb + SSIM | 2.15M | **5 seeds** |
-| `A1` | NAF-UNet | RGB + Prior (6 ch) | Multiplicative | No | Charb + SSIM + TV | 2.15M | **5 seeds** |
-| `A2` | NAF-UNet | RGB + Prior (6 ch) | Multiplicative | Yes | Charb + SSIM + TV | 2.17M | `seed=42` |
-| `A3` | NAF-UNet | RGB + Prior (6 ch) | Multiplicative | Yes | Charb + SSIM + TV + FFT | 2.17M | `seed=42` |
-| `A4` | NAF-UNet | RGB + Prior (6 ch) | Multiplicative | Yes | Charb + SSIM + TV + FFT + Polarity | 2.17M | **5 seeds** |
-| `A4-FT` | NAF-UNet | RGB + Prior (6 ch) | Multiplicative | Yes | `A4` + 512px fine-tune | 2.17M | `seed=42` |
+| Variant | Input (`in_ch`) | Output Head | Stage-2 Refiner | Loss Components | Crop / Regime | Params |
+| :--- | :---: | :---: | :---: | :--- | :---: | :---: |
+| `A0` | RGB (3) | Additive | No | Charb | 256px | 2.15M |
+| `A0_ssim` | RGB (3) | Additive | No | Charb + SSIM | 256px (5 seeds) | 2.15M |
+| `B1_prior_only` | RGB + Prior (6) | Additive | No | Charb + SSIM | 256px (3 seeds, LF) | 2.15M |
+| `B2_mult_only` | RGB (3) | Multiplicative | No | Charb + SSIM | 256px (3 seeds, LF) | 2.15M |
+| `B3_mult_tv` | RGB (3) | Multiplicative | No | Charb + SSIM + TV(0.01) | 256px (s42, LF) | 2.15M |
+| `A1` / `A1_tv` | RGB + Prior (6) | Multiplicative | No | Charb + SSIM (+TV 0.01) | 256px (5s / s42 LF) | 2.15M |
+| `P1_prior_k9` / `P2_prior_ds2` | RGB + Prior (6) | Multiplicative | No | Charb + SSIM (`k=9` / `ds=2`) | 256px (s42, LF) | 2.15M |
+| `A2` | RGB + Prior (6) | Multiplicative | Yes | Charb + SSIM | 256px (3 seeds, LF) | 2.17M |
+| `A2_pol_only` | RGB + Prior (6) | Multiplicative | Yes | Charb + SSIM + Polarity | 256px (3 seeds, LF) | 2.17M |
+| `A3` | RGB + Prior (6) | Multiplicative | Yes | Charb + SSIM + FFT | 256px (3 seeds, LF) | 2.17M |
+| `A4` (`A4_256`) | RGB + Prior (6) | Multiplicative | Yes | Charb + SSIM + FFT + Polarity | 256px (5s + s42 LF) | 2.17M |
+| `A4_ft512` | RGB + Prior (6) | Multiplicative | Yes | `A4` + 15ep @ 512px FT (`lr=5e-5`) | 512px (s42, LF) | 2.17M |
+| `A4_crop512` | RGB + Prior (6) | Multiplicative | Yes | `A4` trained 50ep from scratch | 512px (s42, LF) | 2.17M |
 
-: Architectural and loss ablation matrix for PhysStroke-DSR variants. The three core configurations (`A0_ssim`, `A1`, `A4`) are trained across five independent random seeds (`7, 42, 123, 999, 2026`) under identical optimization settings. {#tbl-arch}
+: Architectural, loss-isolation, and crop-scale ablation matrix for PhysStroke-DSR. "LF" denotes runs trained under the strictly leakage-free internal `pHash`-disjoint SD7K split (`5,770` train / `708` val, zero SD7K `test` access). {#tbl-arch}
 
 ## Mask-Free Composite Training Objective {#sec-method-loss}
 
-All models are trained end-to-end without shadow or text masks. The full `A4` objective combines five complementary terms:
+All models are trained end-to-end without shadow or text masks. The full `A4` objective combines four active terms (plus optional illumination TV regularization tested in `B3_mult_tv` and `A1_tv`):
 
 $$\mathcal{L}_{\text{total}} = \mathcal{L}_{\text{Charb}} + \lambda_{\text{ssim}}\mathcal{L}_{\text{SSIM}} + \lambda_{\text{fft}}\mathcal{L}_{\text{FFT}} + \lambda_{\text{pol}}\mathcal{L}_{\text{pol}} + \lambda_{\text{tv}}\mathcal{L}_{\text{TV}}$$ {#eq-loss-total}
 
-with fixed weights $\lambda_{\text{ssim}} = 0.20$, $\lambda_{\text{fft}} = 0.05$, $\lambda_{\text{pol}} = 0.10$, and $\lambda_{\text{tv}} = 0.01$:
+In the primary training configuration (matching the released YAML configs and checkpoints), the fixed weights are $\lambda_{\text{ssim}} = 0.10$, $\lambda_{\text{fft}} = 0.02$, $\lambda_{\text{pol}} = 0.03$, and $\lambda_{\text{tv}} = 0.0$ (with $\lambda_{\text{tv}} = 0.01$ ablated explicitly in `B3_mult_tv` and `A1_tv`):
 
-- **Charbonnier loss** [@charbonnier1994two]: $\mathcal{L}_{\text{Charb}}(\hat{Y}, Y) = \mathbb{E}[\sqrt{(\hat{Y} - Y)^2 + \epsilon^2}]$ ($\epsilon = 10^{-3}$) ensures outlier-robust pixel convergence.
+- **Charbonnier loss** [@charbonnier1994two]: $\mathcal{L}_{\text{Charb}}(\hat{Y}, Y) = \mathbb{E}[\sqrt{(\hat{Y} - Y)^2 + \epsilon^2}]$ ($\epsilon = 10^{-3}$) provides outlier-robust pixel convergence.
 - **Structural similarity loss** [@wang2004ssim]: $\mathcal{L}_{\text{SSIM}} = 1 - \text{SSIM}(\hat{Y}, Y)$ preserves local luminance--contrast structure.
-- **Frequency consistency loss (`FFTFrequencyLoss`)** [@cho2021mimo]: Using the orthonormal 2D real FFT (`rfft2`, `norm="ortho"`), $\mathcal{L}_{\text{FFT}} = \|\,|\mathcal{F}(\hat{Y})| - |\mathcal{F}(Y)|\,\|_1 + 0.5\,\|\mathcal{F}_{\mathbb{R},\mathbb{I}}(\hat{Y}) - \mathcal{F}_{\mathbb{R},\mathbb{I}}(Y)\|_1$ combines amplitude L1 and real/imaginary component L1 errors to penalize high-frequency and phase distortions.
-- **Mask-free `StrokePolarityLoss`**: On luminance maps $\hat{I}$ and $I$, we compute $1/4$-scaled $3\times 3$ Sobel gradients $(\nabla_x, \nabla_y)$ and Laplacian $\Delta$ responses (`padding=1`), and construct a mask-free edge-boost weight $w = 1 + 2.0 \cdot \text{clip}\big(\|\nabla I\|_2 / (\text{mean}(\|\nabla I\|_2) + 10^{-4}),\; 0,\; 3.0\big) \in [1, 7]$. The loss combines weighted signed gradient and Laplacian L1 matching with an explicit polarity-flip penalty:
+- **Frequency amplitude loss** [@cho2021mimo]: $\mathcal{L}_{\text{FFT}} = \|\,|\mathcal{F}(\hat{Y})| - |\mathcal{F}(Y)|\,\|_1$ penalizes high-frequency attenuation in the 2D Fourier spectrum.
+- **Mask-free `StrokePolarityLoss`**: On luminance maps $\hat{I}$ and $I$, we compute horizontal and vertical Sobel gradients $(\nabla_x, \nabla_y)$ and construct an edge-magnitude weight $w = \text{clip}(\|\nabla I\|_2 / (\text{mean}(\|\nabla I\|_2) + \epsilon), 0, 5)$. The polarity loss penalizes sign inversions where predicted and ground-truth gradients point in opposite directions:
 
-$$\mathcal{L}_{\text{pol}} = \mathbb{E}\Big[w \cdot \big(|\nabla_x \hat{I} - \nabla_x I| + |\nabla_y \hat{I} - \nabla_y I| + 0.5|\Delta \hat{I} - \Delta I|\big)\Big] + 0.5\,\mathbb{E}\Big[w \cdot \big(\text{ReLU}(-\nabla_x \hat{I} \cdot \nabla_x I) + \text{ReLU}(-\nabla_y \hat{I} \cdot \nabla_y I)\big)\Big]$$ {#eq-loss-pol}
+$$\mathcal{L}_{\text{pol}} = \mathbb{E}\Big[w \cdot \big(\text{ReLU}(-\nabla_x \hat{I} \cdot \nabla_x I) + \text{ReLU}(-\nabla_y \hat{I} \cdot \nabla_y I)\big)\Big]$$ {#eq-loss-pol}
 
-- **Anisotropic illumination TV loss**: Applied strictly to the Stage-1 log-illumination map $\hat{g}$, $\mathcal{L}_{\text{TV}} = \mathbb{E}[|\nabla_x \hat{g}| + |\nabla_y \hat{g}|]$ encourages piecewise-smooth illumination recovery while preventing high-frequency text texture from leaking into $\hat{g}$.
+- **Optional anisotropic illumination TV loss**: When enabled ($\lambda_{\text{tv}} = 0.01$), $\mathcal{L}_{\text{TV}} = \mathbb{E}[|\nabla_x \hat{g}| + |\nabla_y \hat{g}|]$ penalizes spatial roughness in the Stage-1 log-illumination map $\hat{g}$.
 
-## Datasets and Perceptual-Hash Document Cluster Audit {#sec-method-data}
+## Datasets, Perceptual-Hash Cluster Audit, and SD7K Leakage Discovery {#sec-method-data}
 
-All models are trained exclusively on the **SD7K** training split ($6{,}478$ image pairs resized to $1024\text{px}$ long side) [@li2023high] and evaluated both in-domain on SD7K `test` ($760$ pairs) and zero-shot (without fine-tuning) on **Kligler** [@kligler2018document] (`test` $28$ pairs, `train` $272$ pairs) and **Jung** [@jung2018water] (`test` $20$ pairs, `train` $67$ pairs).
+All PhysStroke-DSR models are trained exclusively on **SD7K `train`** ($6{,}478$ pairs in the standard split; $5{,}770$ training / $708$ internal validation pairs in our leakage-free `v2.0` split, resized to $1024\text{px}$ long side) [@li2023high]. Evaluation covers in-domain SD7K `test` ($760$ pairs) and zero-shot cross-dataset transfer—without any target-domain fine-tuning—on **Kligler** [@kligler2018document] (`test` $28$ pairs, `train` $272$ pairs) and **Jung** [@jung2018water] (`test` $20$ pairs, `train` $67$ pairs). Because Kligler and Jung are never seen during PhysStroke-DSR training, their official `train` splits serve as legitimate, higher-powered zero-shot testbeds ($C=21$ and $C=65$ unique documents, respectively) alongside their small official `test` splits (Kligler `test` contains only $C=3$ unique physical documents). Conversely, when benchmarking against official **DocRes** weights [@zhang2024docres] (which were trained on Kligler, Jung, and OSR, but not SD7K), Kligler and Jung represent in-domain evaluation for DocRes whereas SD7K represents zero-shot evaluation.
 
-Because document shadow benchmarks frequently capture multiple shadow patterns on the same physical page, treating pages as independent statistical units artificially inflates effective sample size. We therefore audited every ground-truth (GT) image across all five splits using a 64-bit DCT perceptual hash (`pHash`) and connected-component clustering over Hamming distances $\tau \in \{4, 6, 8, 10, 12\}$ (@tbl-datasets).
+We audited every ground-truth (GT) image across all splits using a 64-bit DCT perceptual hash (`pHash`) and connected-component clustering over Hamming thresholds $\tau \in \{0, 4, 6, 8, 10, 12\}$ (@tbl-datasets). Two methodological findings emerged:
 
-| Benchmark Split | Domain | Pages ($N$) | Filename Clusters ($C_{\text{fname}}$) | GT `pHash` Clusters ($C_{\text{pHash}, \tau=8}$) | Statistical Role |
-| :--- | :--- | :---: | :---: | :---: | :--- |
-| **SD7K `test`** [@li2023high] | In-domain | 760 | 760 | **73** | Inferential (Holm $m=4$) |
-| **Kligler `test`** [@kligler2018document] | Zero-shot | 28 | 3 | **3** | Descriptive only ($C < 8$) |
-| **Kligler `train`** [@kligler2018document] | Zero-shot | 272 | 22 | **21** | Inferential (Holm $m=4$) |
-| **Jung `test`** [@jung2018water] | Zero-shot | 20 | 20 | **20** | Inferential (Holm $m=4$) |
-| **Jung `train`** [@jung2018water] | Zero-shot | 67 | 67 | **65** | Inferential (Holm $m=4$) |
-| *Kligler pooled* | Zero-shot | 300 | 25 | **24** | Auxiliary pooled |
-| *Jung pooled* | Zero-shot | 87 | 87 | **84** | Auxiliary pooled |
+1. **Zero intra-cluster chaining and severe page repetition:** Across all five evaluation splits at $\tau = 8$, **intra-cluster chaining is strictly $0.00\%$** (maximum intra-cluster pairwise Hamming distance is $0$ on SD7K `test`, Kligler `test`, and Jung `test`, and $2$ on Kligler `train` and Jung `train`), confirming that connected components represent exact or near-identical physical pages rather than transitive chains. SD7K `test`'s $760$ pages originate from only **$73$ unique physical documents**, and Kligler `test`'s $28$ pages from only **$3$ unique physical documents**.
+2. **Official SD7K `train`/`test` cross-split document overlap:** Computing minimum GT `pHash` Hamming distance from each SD7K `test` page to all $6{,}478$ SD7K `train` pages reveals substantial physical-document overlap in the official benchmark partition: **$7/760$ ($0.92\%$, $1/73$ clusters)** at $\tau = 0$, **$145/760$ ($19.08\%$, $16/73$ clusters)** at $\tau \le 4$, and **$299/760$ ($39.34\%$, $31/73$ clusters)** at $\tau \le 8$. Removing all $299$ overlapping pages defines a strictly leakage-free SD7K evaluation subset (**Clean-461**: $N = 461$ pages, $C = 42$ physical documents, $d_{\min} > 8$), which we report alongside Full-760 throughout our `v2.0` experiments to verify that performance gains reflect generalization rather than document memorization.
 
-: Benchmark split sizes ($N$) and physical document cluster counts verified by filename parsing ($C_{\text{fname}}$) versus independent 64-bit DCT ground-truth perceptual hashing ($C_{\text{pHash}}$ at Hamming threshold $\tau = 8$). Splits with $C < 8$ are excluded from bootstrap inference and reported descriptively. {#tbl-datasets}
+| Benchmark Split | PhysStroke Role | Pages ($N$) | Filename Clusters ($C_{\text{fname}}$) | GT `pHash` Clusters ($C_{\tau=8}$) | Intra-Cluster Chaining | Statistical Role |
+| :--- | :--- | :---: | :---: | :---: | :---: | :--- |
+| **SD7K `test` (Full)** [@li2023high] | In-domain | 760 | 760 | **73** | 0.00% (`max=0`) | Inferential ($H_4, q_{80}$) |
+| **SD7K `test` (Clean-461)** | In-domain ($d_{\min}>8$) | 461 | 461 | **42** | 0.00% (`max=0`) | Leakage-free verification |
+| **Kligler `test`** [@kligler2018document] | Zero-shot | 28 | 3 | **3** | 0.00% (`max=0`) | Descriptive only ($C < 8$) |
+| **Kligler `train`** [@kligler2018document] | Zero-shot | 272 | 22 | **21** | 0.00% (`max=2`) | Inferential ($H_4, q_{80}$) |
+| **Jung `test`** [@jung2018water] | Zero-shot | 20 | 20 | **20** | 0.00% (`max=0`) | Inferential ($H_4, q_{80}$) |
+| **Jung `train`** [@jung2018water] | Zero-shot | 67 | 67 | **65** | 0.00% (`max=2`) | Inferential ($H_4, q_{80}$) |
 
-This audit uncovered two critical properties: (i) SD7K `test`'s $760$ pages originate from only **$73$ unique physical documents** (identical GT hashes with Hamming distance $d = 0$, stable across $\tau \in [4, 10]$), even though sequential filenames (`IMG_0106`, `IMG_0107`, …) obscure this grouping; and (ii) Kligler `test` contains only **$3$ unique physical documents** ($2$ qualifying documents under Tesseract OCR), whereas Jung `test` ($C=20$, minimum pairwise $d=18$) and Jung `train` ($C=65$, with only two near-duplicate pairs `rect_52`--`rect_54` at $d=0$ and `rect_53`--`rect_55` at $d=2$) consist almost entirely of independent physical pages.
+: Benchmark split sizes ($N$), physical document cluster counts ($C_{\tau=8}$), intra-cluster chaining audit, and statistical role. Splits with $C < 8$ are excluded from cluster-level hypothesis testing and reported descriptively. {#tbl-datasets}
 
-## Training Protocol, Checkpoint Audit, and Two-Level Statistical Testing {#sec-method-stats}
+## Leakage-Free Training, Crop-Scale Protocol, and Two-Level Statistical Testing {#sec-method-stats}
 
-### Optimization and `last.pt` Primary Protocol
+### Optimization, Leakage-Free Internal Split, and `last.pt` Protocol
 
-All 15 multi-seed runs (`A0_ssim`, `A1`, `A4` $\times$ seeds `7, 42, 123, 999, 2026`) were trained identically for 50 epochs on $256\times 256$ random crops (batch size 4, `grad_accum_steps=1`, AdamW [@loshchilov2019adamw] with weight decay $10^{-4}$, gradient clipping at norm $1.0$, cosine annealing [@loshchilov2017sgdr] from $3\times 10^{-4}$ to $10^{-6}$, horizontal/vertical flips and $90^\circ$ rotations). During unified full-resolution evaluation (`scripts/15_eval_unified_lastpt.py`), compact variants receive reflect-padded inputs (multiples of 16) from the data loader; FSENet inputs are cropped to $(H, W)$ and reflect-padded to multiples of 32; all outputs are cropped to $(H, W)$.
+All models were trained in full **`float32` precision** using AdamW [@loshchilov2019adamw] (weight decay $10^{-4}$, cosine annealing [@loshchilov2017sgdr] to $10^{-6}$, horizontal/vertical flips and $90^\circ$ rotations, reflect padding to multiples of 32 at full-resolution inference).
 
-Because SD7K provides no separate validation split outside `test`, selecting `best.pt` by peak `test` PSNR risks optimistic checkpoint bias. We therefore adopt the **final-epoch checkpoint (`last.pt`, epoch 50)** as our primary protocol across all 15 runs, eliminating test-set checkpoint selection entirely. As audited in @tbl-epoch-audit, 12 of 15 runs achieve their peak validation PSNR at epoch 50 anyway; in the three remaining runs (`A1_seed123`, `A1_seed999`, `A4_seed7`), epoch-50 `val_ssim` still reached its run maximum while `val_psnr` differed by only $0.01$--$0.13\text{ dB}$ from the earlier peak (`A1_seed123` settled into a $\sim 0.5\text{ dB}$ lower basin already by epoch 40: `30.81`, `30.90`, and `30.81 dB` at epochs 40, 45, and 50).
+- **Multi-seed 5-run benchmark (`A0_ssim`, `A1`, `A4` $\times$ seeds `7, 42, 123, 999, 2026`):** Trained for 50 epochs on $256\times 256$ random crops (batch size $8$, initial $\text{lr} = 3\times 10^{-4}$). To eliminate test-set checkpoint selection entirely, primary reporting uses the **final-epoch checkpoint (`last.pt`, epoch 50)** uniformly across all 15 runs (12 of 15 runs peaked at epoch 50; the remaining 3 differed by $0.01$--$0.13\text{ dB}$ from their earlier peak).
+- **Leakage-free `v2.0` isolation and crop-scale suite:** To guarantee zero SD7K `test` access even for validation monitoring, we partitioned SD7K `train`'s $4{,}855$ `pHash` ($\tau=8$) document clusters into strictly disjoint internal subsets: **$5{,}770$ training pages** and **$708$ internal validation pages**. All Stage-1 isolation (`B1`, `B2`, `B3`, `A1_tv`, `P1`, `P2`), Stage-2 isolation (`A2`, `A3`, `A2_pol_only`), and crop-scale runs (`A4_256`, `A4_ft512`, `A4_crop512`) were trained under this manifest with `last.pt` evaluation.
+- **Crop-scale protocol (`512px`):** Both `A4_ft512` (15-epoch fine-tune initialized from `A4_256/last.pt` with fresh AdamW at $\text{lr} = 5\times 10^{-5}$) and `A4_crop512` (50 epochs from scratch at $\text{lr} = 3\times 10^{-4}$) use $512\times 512$ crops in `float32` with micro-batch size $2$ and $4$-step gradient accumulation (effective batch size $8$, matching the $256\text{px}$ optimization schedule).
 
-| Model Variant | `seed=7` | `seed=42` | `seed=123` | `seed=999` | `seed=2026` | Runs Peaking at Epoch 50 |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| `A0_ssim` | 50 / 50 | 50 / 50 | 50 / 50 | 50 / 50 | 50 / 50 | 5 / 5 |
-| `A1` | 50 / 50 | 50 / 50 | 45 / 50 | 45 / 50 | 50 / 50 | 3 / 5 |
-| `A4` | 40 / 50 | 50 / 50 | 50 / 50 | 50 / 50 | 50 / 50 | 4 / 5 |
+### Calibrated Two-Level Permutation, Bootstrap, and Cross-Family FDR Control
 
-: Best-epoch (`best.pt`) versus final-epoch (`last.pt`) audit across all 15 training runs. Primary reporting uses `last.pt` (epoch 50) uniformly to eliminate test-set checkpoint selection. {#tbl-epoch-audit}
+To account simultaneously for **document-level correlation** and **training-seed variability**, we evaluate pairwise differences (`prop` minus `base`) over the cached $[K, N]$ per-seed, per-page metric matrix using two complementary nonparametric procedures ($B = 10{,}000$ replicates, RNG `seed=2026`):
 
-### Two-Level Hierarchical Bootstrap and Multiple-Testing Control
+1. **Two-level hierarchical bootstrap** (resampling $C$ `pHash` $\tau=8$ document clusters and $K$ training seeds with replacement) to construct 95% confidence intervals $[\text{P}_{2.5}, \text{P}_{97.5}]$.
+2. **Paired cluster sign-flip permutation test** (randomly flipping the sign of cluster-level paired differences across $C$ independent physical documents) alongside centered two-level bootstrap $p$-values, avoiding the anti-conservative bias of uncentered bootstrap tail probabilities.
 
-To account simultaneously for **document-level correlation** and **training-seed variability**, we evaluate every pairwise comparison (`prop` minus `base`) using a **two-level hierarchical bootstrap** ($B = 10{,}000$ replicates, fixed RNG `seed=2026`) over the cached $[K, N]$ per-seed, per-page metric matrix. In each replicate, we independently resample $C$ `pHash` ($\tau=8$) document clusters with replacement (retaining all pages inside sampled clusters) and $K=5$ training seeds with replacement (preserving seed pairing for `A1 − A0_ssim`, `A4 − A1`, and `A4 − A0_ssim`; broadcasting deterministic `FSENet` and `Input` scores across seeds). From the resulting bootstrap distribution $\{ \bar{\Delta}^{(b)} \}_{b=1}^B$, we report the 95% percentile interval $[\text{P}_{2.5}, \text{P}_{97.5}]$ and two-sided bootstrap $p$-value:
+Values reaching zero out of $10{,}000$ replicates are reported as $p < 10^{-4}$. Splits with $C < 8$ unique documents (Kligler `test` $C=3$; Tesseract Kligler `test` $C=2$ and `train` $C=7$) are flagged as descriptive only. Across the four qualifying splits (`SD7K test`, `Kligler train`, `Jung test`, `Jung train`), we report both per-comparison Holm--Bonferroni adjusted $p$-values ($m=4$, denoted $H_4$) and **global cross-family Benjamini--Hochberg FDR** $q$-values [@benjamini1995controlling] across all $m=80$ simultaneous comparison--metric--split tests (denoted $q_{80}$).
 
-$$p_{\text{2lvl}} = 2 \min\Big(\frac{1}{B}\sum_{b=1}^B \mathbb{I}[\bar{\Delta}^{(b)} \le 0],\; \frac{1}{B}\sum_{b=1}^B \mathbb{I}[\bar{\Delta}^{(b)} \ge 0]\Big)$$ {#eq-boot-p}
-
-Values reaching zero out of $10{,}000$ replicates are reported as $p < 10^{-4}$ according to bootstrap resolution. Splits with fewer than $C = 8$ unique documents (Kligler `test` $C=3$; Tesseract Kligler `test` $C=2$ and `train` $C=7$) are flagged as **descriptive only** and excluded from bootstrap inference because percentile intervals over very few clusters are unreliable. Across the four qualifying splits (`SD7K test`, `Kligler train`, `Jung test`, `Jung train`), we apply **Holm--Bonferroni correction** per comparison--metric family ($m = 4$, denoted $H_4$). Filename-based clustering ($C_{\text{fname}}$) serves as a sensitivity check.
-
-For metrics, we report PSNR, `skimage` default RGB SSIM (`sk_def`, primary) alongside MATLAB-compatible grayscale Gaussian $11\times 11$ SSIM (`gr_g11`, companion), RMSE, and both AlexNet and VGG LPIPS [@zhang2018lpips] as **relative perceptual metrics** (comparing against `FSENet` rather than asserting absolute improvement over shadowed input). We additionally evaluate stroke-edge gradient cosine similarity (`GradCos`) and gradient-sign agreement (`SignAgr`) on the top-15% ground-truth luminance Sobel edges.
+For metrics, we report PSNR, `skimage` default RGB SSIM (`sk_def`, primary), MATLAB-compatible grayscale Gaussian $11\times 11$ SSIM (`gr_g11`, companion), RMSE, and both AlexNet and VGG LPIPS [@zhang2018lpips] as relative perceptual metrics. To diagnose cross-dataset white-balance shift separately from shadow removal, we additionally compute **per-channel global affine-calibrated PSNR**, fitting $(a_c, b_c) = \arg\min_{a,b} \mathbb{E}[(a \hat{Y}_c + b - Y_c)^2]$ per RGB channel on each image.

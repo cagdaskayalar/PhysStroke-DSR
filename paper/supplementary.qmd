@@ -1,0 +1,46 @@
+---
+title: "Supplementary Material — PhysStroke-DSR: Retinex-Inspired Illumination Modeling, Parameter-Efficient Restoration, and Document-Clustered Evaluation"
+author: "Mehmet Çağdaş Kayalarlıoğulları"
+date: last-modified
+format:
+  docx:
+    output-file: "PhysStroke-DSR_Supplementary_v2.docx"
+    number-sections: true
+---
+
+# S1. Perceptual-Hash (`pHash`) Leakage & Chaining Sensitivity Audit
+
+To verify that our physical-document clustering ($\tau = 8$) does not suffer from transitive chaining and to quantify official SD7K `train`/`test` cross-split overlap across thresholds, we audited all ground-truth (GT) images using 64-bit DCT `pHash`:
+
+| Audit Quantity | $\tau = 0$ (Exact) | $\tau \le 4$ | $\tau \le 8$ (Primary) |
+| :--- | :---: | :---: | :---: |
+| SD7K `test` pages overlapping SD7K `train` ($N=760$) | 7 (0.92%) | 145 (19.08%) | **299 (39.34%)** |
+| SD7K `test` clusters overlapping SD7K `train` ($C=73$) | 1 (1.37%) | 16 (21.92%) | **31 (42.47%)** |
+| Strictly leakage-free SD7K `test` subset ($d_{\min} > \tau$) | 753 / 72 | 615 / 57 | **461 pages / 42 clusters** |
+
+Intra-cluster chaining rate at $\tau = 8$ is strictly **0.00%** across all five splits (maximum pairwise intra-cluster Hamming distance: `SD7K test = 0`, `Kligler test = 0`, `Kligler train = 2`, `Jung test = 0`, `Jung train = 2`). Partitioning SD7K `train`'s $6{,}478$ pages ($4{,}855$ `pHash` $\tau=8$ clusters) into strictly disjoint internal subsets yields **$5{,}770$ training pages** and **$708$ internal validation pages** (`results/eval_v2/sd7k_train_val_split_phash8.json`).
+
+# S2. Best-Epoch (`best.pt`) vs. Final-Epoch (`last.pt`) Audit
+
+Primary reporting uses `last.pt` (epoch 50) uniformly across all 15 multi-seed runs (`A0_ssim`, `A1`, `A4` $\times$ seeds `7, 42, 123, 999, 2026`) to eliminate test-set checkpoint selection:
+
+| Model Variant | `seed=7` | `seed=42` | `seed=123` | `seed=999` | `seed=2026` | Runs Peaking at Epoch 50 |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| `A0_ssim` | 50 / 50 | 50 / 50 | 50 / 50 | 50 / 50 | 50 / 50 | 5 / 5 |
+| `A1` | 50 / 50 | 50 / 50 | 45 / 50 | 45 / 50 | 50 / 50 | 3 / 5 |
+| `A4` | 40 / 50 | 50 / 50 | 50 / 50 | 50 / 50 | 50 / 50 | 4 / 5 |
+
+In the three runs peaking before epoch 50 (`A1_seed123`, `A1_seed999`, `A4_seed7`), epoch-50 `val_ssim` still attained its run maximum and `val_psnr` differed by only $0.01$--$0.13\text{ dB}$ from the earlier peak (`A1_seed123` settled into a lower basin by epoch 40: `30.81`, `30.90`, `30.81 dB` at epochs 40, 45, 50; excluding `seed=123`, the remaining four `A1` seeds achieve $31.34 \pm 0.038\text{ dB}$).
+
+# S3. Post-Hoc Exploratory CIELAB Shadow-Severity and Chromatic-Shift Stratification
+
+This section archives the full tertile breakdown summarized in Section 5.1 of the main manuscript. Pages in Kligler ($N=300, C=25$ filename clusters) and Jung ($N=87, C=87$) were stratified post-hoc by per-page CIELAB shadow severity ($p_{90}\,\Delta L^*$) and chromatic shift ($\text{mean}\,\Delta ab^*$) using document-clustered bootstrap (without multiple-testing correction; exploratory only):
+
+| Dataset & Stratification Axis | Spearman $\rho$ (`A1 − A0_ssim`) | Low Tertile $\Delta$PSNR | Medium Tertile $\Delta$PSNR | High Tertile $\Delta$PSNR | High-Tertile Page Win Rate |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **Kligler — Shadow Severity** ($p_{90}\,\Delta L^*$) | $+0.415$ | $+0.11\text{ dB}$ | $-0.11\text{ dB}$ | $+1.20\text{ dB}$ $[+0.62, +1.64]$ | 82.0% |
+| **Jung — Shadow Severity** ($p_{90}\,\Delta L^*$) | $+0.267$ | $+0.30\text{ dB}$ | $+0.43\text{ dB}$ | $+0.59\text{ dB}$ $[+0.45, +0.73]$ | 89.7% |
+| **Kligler — Chromatic Shift** ($\text{mean}\,\Delta ab^*$) | $-0.341$ | $+1.08\text{ dB}$ | --- | --- | --- |
+| **Jung — Chromatic Shift** ($\text{mean}\,\Delta ab^*$) | $-0.327$ | $+0.58\text{ dB}$ | --- | --- | --- |
+
+For `A4 − A1`, the exploratory high-severity tertile on Kligler shows a $-0.55\text{ dB}$ PSNR dip, and chromatic-shift correlation on Jung is flat ($\rho = +0.110$), supporting the main text's conclusion that Stage 2 primarily improves local structural similarity (`SSIM`) rather than global luminance or chromatic recovery.

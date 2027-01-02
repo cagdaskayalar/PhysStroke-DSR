@@ -1,5 +1,5 @@
 ---
-title: "PhysStroke-DSR: Physics-Guided Illumination Modeling and Structural Refinement for Mask-Free Document Shadow Removal"
+title: "PhysStroke-DSR: Retinex-Inspired Illumination Modeling, Parameter-Efficient Restoration, and Document-Clustered Evaluation for Mask-Free Document Shadow Removal"
 shorttitle: "PhysStroke-DSR"
 author:
   - name: "Mehmet Çağdaş Kayalarlıoğulları"
@@ -10,11 +10,11 @@ author:
 date: last-modified
 keywords:
   - Document shadow removal
-  - Physics-guided deep learning
+  - Retinex-inspired deep learning
+  - Parameter-efficient restoration
   - Illumination estimation
-  - Structural refinement
-  - Lightweight image restoration
-  - Hierarchical bootstrap evaluation
+  - Leakage-free evaluation
+  - Hierarchical permutation testing
 bibliography: references.bib
 csl: styles/ieee.csl
 link-citations: true
@@ -27,13 +27,13 @@ crossref:
   eq-prefix: "Eq."
 format:
   docx:
-    output-file: "PhysStroke-DSR_Manuscript.docx"
+    output-file: "PhysStroke-DSR_Manuscript_v2.docx"
     toc: false
     number-sections: true
     fig-dpi: 300
     highlight-style: github
   pdf:
-    output-file: "PhysStroke-DSR_Manuscript.pdf"
+    output-file: "PhysStroke-DSR_Manuscript_v2.pdf"
     documentclass: article
     fontsize: 11pt
     geometry:
@@ -42,13 +42,13 @@ format:
     number-sections: true
     colorlinks: true
 abstract: |
-  Cast shadows in camera-captured documents degrade legibility, yet many deep deshadowing models rely on shadow masks or large parameter budgets. We present **PhysStroke-DSR**, a compact ($2.17\text{M}$ params, $281.01\text{ GFLOPs}$ at $1024\text{px}$), single-pass, mask-free architecture with two operating points: a Stage-1 multiplicative Retinex log-illumination backbone (`A1`, $2.15\text{M}$, $94.64\text{ ms}$) guided by a zero-parameter illumination prior, and a Stage-2 refinement package (`A4`, adding a $0.02\text{M}$ gradient-gated refiner with FFT and stroke-polarity losses, $121.73\text{ ms}$). To avoid test-set checkpoint bias and page-repetition inflation, we evaluate 15 final-epoch (`last.pt`, epoch 50) runs across `A0_ssim`, `A1`, and `A4` ($k=5$ seeds each) using perceptual-hash (`pHash`, $\tau=8$) document clustering and two-level bootstrap ($B=10{,}000$, Holm--Bonferroni $m=4$ for $C \ge 8$ documents). On in-domain SD7K ($N=760$, $C=73$), `A4` achieves $31.33 \pm 0.09\text{ dB}$ PSNR and $0.9756 \pm 0.0001$ SSIM, surpassing the $13.5\times$ larger official FSENet weights ($29.40\text{M}$) by $+2.07\text{ dB}$ PSNR and $+0.0172$ SSIM ($H_4 < 10^{-4}$), an efficiency gain shared with additive control `A0_ssim` ($+2.05\text{ dB}$). Zero-shot on Jung (`test` $C=20$, `train` $C=65$), `A4` surpasses `A0_ssim` on SSIM ($H_4 \le 0.0156$) and FSENet on both `skimage` and `gray_gauss11` SSIM ($H_4 \le 0.0414$), while FSENet leads in zero-shot PSNR on Kligler and Jung `train`. Stage 2 (`A4` vs. `A1`) improves SSIM on SD7K ($+0.0009$) and Jung `train` ($+0.0022$, $H_4 < 10^{-4}$) at $+28.6\%$ latency and higher SD7K VGG-LPIPS ($+0.0078$), with no significant OCR differences on Kligler `train` ($C=19$). Code and JSON summaries: https://github.com/cagdaskayalar/PhysStroke-DSR.
+  Cast shadows in camera-captured documents degrade visual legibility and automated digitization, yet many deep shadow-removal models require large parameter budgets or auxiliary masks, and standard benchmarks rarely audit physical-document repetition or cross-split leakage. We present **PhysStroke-DSR**, a parameter-efficient ($2.15\text{M}$--$2.17\text{M}$ parameters), single-pass, mask-free NAF-UNet architecture exposing two operating points: a Stage-1 Retinex-inspired multiplicative log-illumination backbone (`A1`, $2.15\text{M}$ parameters, $246.73\text{ GFLOPs}$, $94.64\text{ ms}$ at $1024\text{px}$) conditioned on a zero-parameter multi-scale illumination prior (`in_ch = 6`), and a Stage-2 structural refinement package (`A4`, $2.17\text{M}$ parameters, $281.01\text{ GFLOPs}$, $121.73\text{ ms}$, $1{,}361.3\text{ MB}$ VRAM) that trades higher compute and memory than FSENet ($29.40\text{M}$ parameters, $160.03\text{ GFLOPs}$, $48.40\text{ ms}$, $568.9\text{ MB}$) for $13.5\times$ smaller parameter count and higher in-domain fidelity. Perceptual-hash (`pHash`, $\tau=8$) auditing reveals that $299/760$ ($39.34\%$, $31/73$ clusters) of official SD7K `test` pages share physical documents with SD7K `train`, with $0.00\%$ intra-cluster chaining across all splits. Using a strictly leakage-free internal train/validation split ($5{,}770/708$ pages), final-epoch (`last.pt`) checkpoints, and two-level (`document cluster × seed`) permutation and bootstrap inference with Holm--Bonferroni ($m=4$) and global Benjamini--Hochberg FDR ($m=80$) control, we isolate every architectural component and benchmark against four external baselines (Jung Water-Filling, Bako Background Division, official DocRes CVPR 2024, and official FSENet). Controlled isolation shows that `MultiScaleIllumPrior` is the primary performance driver (`B1` surpasses `B2` by $+1.35\text{ dB}$ on the strictly leakage-free $461$-page SD7K subset), while the multiplicative head preserves black-safe physical illumination calibration (`A1` synthetic $\rho=0.853$, $\text{MAE}=0.063$; real SD7K $\rho=0.959$) at a $\sim 0.9\text{ dB}$ in-domain trade-off; in Stage 2, the gate map approaches saturation ($0.935$--$0.973$), shifting dark ink by $+0.0474$ and restricting strict black-safety to `A1`. Scaling training crops from $256\text{px}$ to $512\text{px}$ raises `A4` to $32.83\text{ dB}$ on full SD7K and $32.97\text{ dB}$ on Clean-461 ($+2.21\text{ dB}$), while improving zero-shot Kligler PSNR by $+2.26\text{ dB}$ ($23.86\text{ dB}$; affine-calibrated $31.30\text{ dB}$). Cross-domain affine calibration reveals a symmetric white-balance shift ($+6.20$--$6.55\text{ dB}$ for SD7K-trained models on Kligler/Jung; $+6.74\text{ dB}$ for Kligler/Jung-trained DocRes on SD7K). Under OCR consistency evaluation against clean-GT transcripts on Kligler `train` ($C=19$), no pairwise differences reach statistical significance. Code, audit scripts, and reproducible caches are available at https://github.com/cagdaskayalar/PhysStroke-DSR.
 ---
 
 **Affiliation:** Department of Software Engineering, İzmir Kâtip Çelebi University, İzmir, Türkiye  
 **Correspondence:** y260234042@ogr.ikcu.edu.tr | **ORCID:** 0009-0000-2793-7328
 
-**Keywords:** Document shadow removal; Physics-guided deep learning; Illumination estimation; Structural refinement; Lightweight image restoration; Hierarchical bootstrap evaluation.
+**Keywords:** Document shadow removal; Retinex-inspired deep learning; Parameter-efficient restoration; Illumination estimation; Leakage-free evaluation; Hierarchical permutation testing.
 
 {{< include sections/01_introduction.qmd >}}
 
@@ -64,9 +64,13 @@ abstract: |
 
 # Declarations {.unnumbered}
 
-**Data and Code Availability:** The source code, training and evaluation scripts, final JSON evaluation summaries, and 300-DPI figure-generation pipeline are publicly available at [https://github.com/cagdaskayalar/PhysStroke-DSR](https://github.com/cagdaskayalar/PhysStroke-DSR) and permanently archived at Zenodo (`v1.0.1`, DOI: [10.5281/zenodo.25733454](https://doi.org/10.5281/zenodo.25733454)) (large per-page `.npz` metric caches and trained weights are excluded from the repository and can be regenerated directly using the provided scripts). All datasets used in this study (SD7K, Kligler, and Jung) are publicly available academic benchmarks.
+**Data and Code Availability:** The source code, leakage-free split manifests, training and evaluation scripts, cached per-page/per-seed `.npz` metric tables, and figure-generation scripts are publicly available at [https://github.com/cagdaskayalar/PhysStroke-DSR](https://github.com/cagdaskayalar/PhysStroke-DSR) under the MIT License (archived on Zenodo).
 
-**Author Contributions:** Mehmet Çağdaş Kayalarlıoğulları conceived the study, designed the architecture and loss formulation, implemented the software, conducted all experiments and statistical analyses, and wrote the manuscript.
+**Dataset Licensing and Ethical Compliance:** This study uses only publicly released academic document shadow-removal benchmarks—SD7K [@li2023high], Kligler [@kligler2018document], and Jung [@jung2018water]—strictly for non-commercial academic research in accordance with their published distribution terms. No human or animal subjects or private personal records were involved; therefore, institutional ethical approval was not required.
+
+**Author Contributions (CRediT):** Mehmet Çağdaş Kayalarlıoğulları: Conceptualization, Methodology, Software, Validation, Formal analysis, Investigation, Data curation, Writing—original draft, Writing—review & editing, Visualization.
+
+**Declaration of Generative AI and AI-Assisted Technologies in the Writing Process:** During the preparation of this manuscript, the author used a large language model assistant solely for English language polishing, structural copy-editing, and LaTeX/Quarto formatting checks. All experimental designs, software implementations, statistical audits, scientific interpretations, and numerical results were independently executed and verified by the author, who takes full responsibility for the content of the publication.
 
 **Funding:** This research received no specific grant from any funding agency in the public, commercial, or not-for-profit sectors.
 

@@ -1,39 +1,27 @@
-# Python & sanal ortam
+# Python & Virtual Environments
 .venv/
-venv/
 __pycache__/
 *.py[cod]
-*$py.class
 *.egg-info/
-.pytest_cache/
 
-# Veri setleri, model ağırlıkları ve büyük deney çıktıları
+# Datasets & Large Checkpoints / Weights
 data/
 checkpoints/
-results/**
-!results/**/
-!results/**/*.csv
-!results/eval_*_lastpt/*.json
+checkpoints_v2/
 *.pt
 *.pth
+*.pkl
 *.ckpt
 *.onnx
 
-# Geçici hata ayıklama görselleri ve loglar
-visual_debug*.jpg
-visual_debug*.png
-*.log
+# External Cloned Baselines & Large Prediction Caches
+external_baselines/
+results/external_preds/
 
-# IDE ve işletim sistemi dosyaları
-.vscode/
-.idea/
+# Quarto & OS Artifacts
+paper/_site/
+paper/.quarto/
+*.aux
+*.log
 .DS_Store
 Thumbs.db
-research_plan.html
-research_plan_files/
-results/runs/*debug*/
-
-paper/_output/
-paper/.quarto/
-paper/**/*.quarto_ipynb
-external/

@@ -1,133 +1,171 @@
 # Experiments {#sec-experiments}
 
-## Experimental Setup and Evaluation Protocol {#sec-exp-setup}
+## Experimental Setup and Protocol Verification {#sec-exp-setup}
 
-All experiments were executed in PyTorch (`float32`, CUDA) on a single NVIDIA RTX 5080 GPU. For fair comparison with the official **FSENet / DocShadow** weights (`SD7K.pth`, $29.40\text{M}$ parameters) [@li2023high], we verified input/output conventions directly: on SD7K `test` ($N=760$), standard `[0, 1]` RGB normalization reproduces the literature's grayscale Gaussian $11\times 11$ SSIM (`gr_g11 = 0.9681`, matching the reported $0.97$ rounding), while channel-order and range sensitivity checks on Kligler `test` ($N=28$) confirm that BGR channel ordering degrades PSNR by $-0.82\text{ dB}$ and $[-1, 1]$ scaling collapses output quality to $11.70\text{ dB}$. All models were therefore evaluated under identical `[0, 1]` RGB I/O: compact variants receive reflect-padded inputs (multiples of 16) from the data loader; FSENet inputs are cropped to $(H, W)$ and reflect-padded to multiples of 32; all outputs are cropped to $(H, W)$. Unless explicitly noted as a single-seed ablation (`A0`, `A2`, `A3`, `A4-FT` at `seed=42`), all metrics report 5-seed (`7, 42, 123, 999, 2026`) **final-epoch (`last.pt`, epoch 50)** results under two-level `pHash` ($\tau=8$) cluster $\times$ seed bootstrap ($B=10{,}000$, Holm--Bonferroni $m=4$ over splits with $C \ge 8$).
+All experiments were executed in PyTorch (`float32`, CUDA) on a single NVIDIA RTX 5080 GPU. For fair comparison with official **FSENet / DocShadow** weights (`SD7K.pth`, $29.40\text{M}$ parameters) [@li2023high], we verified input/output conventions directly on SD7K `test` ($N=760$): standard `[0, 1]` RGB normalization reproduces the literature's grayscale Gaussian $11\times 11$ SSIM (`gr_g11 = 0.9681`, matching the reported $0.97$ rounding), whereas BGR channel ordering degrades PSNR by $-0.82\text{ dB}$ and $[-1, 1]$ scaling collapses output quality to $11.70\text{ dB}$. All internal variants, classical baselines (Jung Water-Filling [@jung2018water], Bako Background Division [@bako2016removing]), and official **DocRes** (CVPR 2024, `docres.pkl`, $15.20\text{M}$ parameters) [@zhang2024docres] predictions were therefore evaluated under identical `[0, 1]` RGB $1024\text{px}$ I/O. Unless explicitly noted as a leakage-free `v2.0` isolation/crop-scale run (trained on the $5{,}770$-page internal split), core 5-seed metrics report final-epoch (`last.pt`, epoch 50) results across seeds `7, 42, 123, 999, 2026`.
 
-## In-Domain SD7K Benchmark and Computational Efficiency {#sec-exp-sd7k}
+## In-Domain SD7K Benchmark and Parameter-vs-Compute Efficiency {#sec-exp-sd7k}
 
-@tbl-sd7k-bench summarizes in-domain restoration accuracy on SD7K `test` ($N=760$ pages, $C=73$ unique physical documents) alongside `float32` computational efficiency measured at $512\times 512$ and $1024\times 1024$ resolutions (@fig-eff).
+@tbl-sd7k-bench summarizes in-domain accuracy on SD7K `test` ($N=760$ pages, $C=73$ unique physical documents) alongside `float32` computational efficiency at $512\times 512$ and $1024\times 1024$ (@fig-eff).
 
-| Method | Params | GFLOPs (1024px) | Latency 512 / 1024px | Peak VRAM (1024px) | PSNR (dB) $\uparrow$ | SSIM (`sk_def`) $\uparrow$ | SSIM (`gr_g11`) $\uparrow$ | LPIPS-Alex $\downarrow$ | LPIPS-VGG $\downarrow$ |
+| Method | Params | GFLOPs (1024px) | Latency 512 / 1024px | Peak VRAM (1024px) | PSNR (dB) $\uparrow$ | SSIM (`sk_def`) $\uparrow$ | SSIM (`gr_g11`) $\uparrow$ | LP-Alex $\downarrow$ | LP-VGG $\downarrow$ |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | Shadowed Input | --- | --- | --- | --- | 15.97 | 0.8965 | 0.9067 | 0.1060 | 0.1502 |
 | FSENet/DocShadow [@li2023high] | 29.40M | 160.03 | 32.65 / 48.40 ms | 568.9 MB | 29.26 | 0.9583 | 0.9681 | 0.0588 | 0.1350 |
-| `A0_ssim` (5-seed `last.pt`) | 2.15M | 244.91 | 16.91 / 94.47 ms | 1,137.2 MB | 31.31 ± 0.02 | 0.9754 ± 0.0002 | 0.9811 | 0.0210 ± 0.0002 | 0.0864 |
-| `A1` Stage-1 (5-seed `last.pt`) | 2.15M | 246.73 | 16.91 / 94.64 ms | 1,173.2 MB | 31.24 ± 0.24 | 0.9747 ± 0.0002 | 0.9808 | 0.0215 ± 0.0003 | 0.0880 |
-| **`A4` Full (5-seed `last.pt`)** | **2.17M** | **281.01** | **21.78 / 121.73 ms** | **1,361.3 MB** | **31.33 ± 0.09** | **0.9756 ± 0.0001** | **0.9817** | **0.0219 ± 0.0004** | **0.0958** |
+| `A0_ssim` (5-seed, 256px) | 2.15M | 244.91 | 16.91 / 94.47 ms | 1,137.2 MB | 31.31±0.02 | 0.9754±0.0002 | 0.9811 | 0.0210±0.0002 | 0.0864 |
+| `A1` Stage-1 (5-seed, 256px) | 2.15M | 246.73 | 16.91 / 94.64 ms | 1,173.2 MB | 31.24±0.24 | 0.9747±0.0002 | 0.9808 | 0.0215±0.0003 | 0.0880 |
+| `A4` Full (5-seed, 256px) | 2.17M | 281.01 | 21.78 / 121.73 ms | 1,361.3 MB | 31.33±0.09 | 0.9756±0.0001 | 0.9817 | 0.0219±0.0004 | 0.0958 |
+| **`A4_crop512` (LF, 512px, s42)** | **2.17M** | **281.01** | **21.78 / 121.73 ms** | **1,361.3 MB** | **32.83** *(Clean-461: 32.97)* | **0.9751** | --- | --- | **0.0954** |
 
-: In-domain SD7K `test` ($N=760$, $C=73$ `pHash` documents) accuracy and RTX 5080 `float32` computational efficiency. All three compact NAF-UNet variants (`A0_ssim`, `A1`, `A4`) outperform the $13.5\times$ larger FSENet across every accuracy metric ($H_4 < 10^{-4}$). {#tbl-sd7k-bench}
+: In-domain SD7K `test` ($N=760$, $C=73$ `pHash` documents) accuracy and RTX 5080 `float32` computational efficiency. All compact NAF-UNet variants outperform the $13.5\times$ larger FSENet across every quality metric ($H_4 < 10^{-4}$), while using more GFLOPs, latency, and VRAM at $1024\text{px}$. {#tbl-sd7k-bench}
 
-With $13.5\times$ fewer parameters than FSENet ($2.17\text{M}$ vs. $29.40\text{M}$), `A4` outperforms FSENet on SD7K `test` by $+2.07\text{ dB}$ PSNR ($[+1.63, +2.52]$, $H_4 < 10^{-4}$), $+0.0172$ `sk_def` SSIM ($[+0.0151, +0.0196]$, $H_4 < 10^{-4}$), $+0.0136$ `gr_g11` SSIM, $-0.0369$ AlexNet-LPIPS, and $-0.0393$ VGG-LPIPS ($H_4 < 10^{-4}$). Crucially, however, `A0_ssim` ($+2.05\text{ dB}$, $[+1.62, +2.48]$) and `A1` ($+1.98\text{ dB}$, $[+1.50, +2.45]$) achieve nearly identical in-domain gains over FSENet. This demonstrates that the $+2\text{ dB}$ in-domain margin at $13.5\times$ smaller parameter count is a shared property of the compact NAF-UNet backbone and training recipe rather than an effect unique to the physics branch.
+At $256\text{px}$ training crops, `A4` surpasses FSENet by $+2.07\text{ dB}$ PSNR ($[+1.63, +2.52]$, $H_4 < 10^{-4}$), $+0.0172$ `sk_def` SSIM, and lower AlexNet/VGG LPIPS ($H_4 < 10^{-4}$), an in-domain gain shared with the matched-capacity additive control `A0_ssim` ($+2.05\text{ dB}$). Scaling training crops to $512\text{px}$ under the strictly leakage-free `5,770`-page split (`A4_crop512`) further elevates SD7K PSNR to **$32.83\text{ dB}$** ($+3.57\text{ dB}$ over FSENet) and **$32.97\text{ dB}$** on the strictly leakage-free Clean-461 subset ($d_{\min} > 8$).
 
-In terms of runtime, `A1` adds negligible cost over `A0_ssim` ($94.64$ vs. $94.47\text{ ms}$ at $1024\text{px}$), whereas appending the Stage-2 `GatedStrokeRefiner` in `A4` increases $1024\text{px}$ latency by $+28.6\%$ ($+27.09\text{ ms}$, $+34.28\text{ GFLOPs}$) and peak VRAM from $1{,}173.2$ to $1{,}361.3\text{ MB}$. Note also that although FSENet has $13.5\times$ more parameters, its stronger internal downsampling yields lower $1024\text{px}$ latency ($48.40\text{ ms}$) and VRAM ($568.9\text{ MB}$) than full-resolution-stem NAF-UNet variants.
+Runtime profiling highlights an important distinction between parameter compactness and compute cost: although `A4` has $13.5\times$ fewer parameters than FSENet ($2.17\text{M}$ vs. $29.40\text{M}$), its full-resolution NAF-UNet stem requires higher $1024\text{px}$ GFLOPs ($281.01$ vs. $160.03$), latency ($121.73$ vs. $48.40\text{ ms}$), and peak VRAM ($1{,}361.3$ vs. $568.9\text{ MB}$). Within our own family, `A1` adds negligible overhead over `A0_ssim` ($94.64$ vs. $94.47\text{ ms}$), whereas Stage 2 (`A4`) adds $+28.6\%$ latency ($+27.09\text{ ms}$) and $+188.1\text{ MB}$ VRAM.
 
 ![Accuracy--efficiency Pareto comparison on SD7K `test` ($1024\times 1024$). Our compact $2.15\text{M}$--$2.17\text{M}$-parameter NAF-UNet family operates in a distinct parameter-efficiency regime relative to the $29.40\text{M}$-parameter FSENet.](figures/fig3_efficiency_pareto.png){#fig-eff width=92%}
 
-## Controlled Architectural and Loss Ablation {#sec-exp-ablation}
+## Leakage-Free Component Isolation and Crop-Scale Ablation {#sec-exp-ablation}
 
-@tbl-ablation reports the step-by-step ablation from the Charbonnier-only additive baseline (`A0`) through the full `A4` configuration and optional $512\text{px}$ fine-tuning (`A4-FT`) at `seed=42`, juxtaposed with the 5-seed `last.pt` means for the three core variants.
+### Stage-1 Component Isolation (`B1`, `B2`, `B3`, `A1_tv`) and Prior Sensitivity (`P1`, `P2`)
 
-| Variant | SD7K PSNR (`s42` / 5-seed) | SD7K SSIM (`s42` / 5-seed) | SD7K RMSE (`s42` / 5-seed) | SD7K LP-Alex (`s42` / 5-seed) |
-| :--- | :---: | :---: | :---: | :---: |
-| `A0` (Additive, Charb only) | 31.23 / --- | 0.9711 / --- | 7.25 / --- | --- / --- |
-| `A0_ssim` (Additive, +SSIM) | 31.28 / 31.31 ± 0.02 | 0.9752 / 0.9754 ± 0.0002 | 7.21 / 7.18 ± 0.02 | 0.0207 / 0.0210 ± 0.0002 |
-| `A1` (+Prior + Mult. Head + TV) | 31.31 / 31.24 ± 0.24 | 0.9746 / 0.9747 ± 0.0002 | 7.19 / 7.25 ± 0.19 | 0.0219 / 0.0215 ± 0.0003 |
-| `A2` (`A1` + GatedStrokeRefiner) | 31.04 / --- | 0.9753 / --- | 7.38 / --- | --- / --- |
-| `A3` (`A2` + FFT loss) | 31.04 / --- | 0.9753 / --- | 7.39 / --- | --- / --- |
-| `A4` (`A3` + StrokePolarityLoss) | 31.25 / 31.33 ± 0.09 | 0.9756 / 0.9756 ± 0.0001 | 7.22 / 7.17 ± 0.06 | 0.0221 / 0.0219 ± 0.0004 |
-| `A4-FT` (`A4` + 512px fine-tune) | 31.38 / --- | 0.9756 / --- | 7.14 / --- | 0.0213 / --- |
+To disentangle the individual contributions of `MultiScaleIllumPrior`, the multiplicative gain head (`X * exp(g)`), and illumination TV regularization, we trained six controlled `v2.0` variants under the strictly leakage-free internal SD7K split (`5,770` train / `708` val, `float32`, `last.pt`; $k=3$ seeds `42, 123, 2026` for primary isolation `B1` and `B2`, $k=1$ `seed=42` for TV and prior-scale sweeps). Results on both Full-760 and the strictly leakage-free **Clean-461** ($d_{\min} > 8, C=42$) subset appear in @tbl-stage1-isolation.
 
-: Controlled ablation on SD7K `test` at epoch 50 (`last.pt`). Single-seed (`seed=42`) intermediate steps (`A0`, `A2`, `A3` from epoch-50 `history.csv`, where LPIPS is not logged; `A4-FT` from standalone $512\text{px}$ fine-tuning evaluation) are shown alongside epoch-50 `last.pt` `seed=42` and 5-seed means for the three core variants (`A0_ssim`, `A1`, `A4`). {#tbl-ablation}
+| Variant (Leakage-Free `5,770` Train) | Seeds | SD7K Full-760 (PSNR / SSIM / LPvgg) | SD7K Clean-461 (PSNR / SSIM) | Jung-te (PSNR / SSIM) | Jung-tr (PSNR / SSIM) | Kligler-tr LP-VGG |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **`B1_prior_only`** (Prior + Additive) | 3 | **31.15±0.07 / 0.9727 / 0.0746** | **31.62 / 0.9728** | **16.72 / 0.8433** | **18.66 / 0.9311** | **0.1731** |
+| `B2_mult_only` (No Prior + Mult.) | 3 | 30.25±0.08 / 0.9697 / 0.0831 | 30.27 / 0.9683 | 15.65 / 0.8361 | 17.38 / 0.9259 | 0.1855 |
+| `B3_mult_tv` (`B2` + TV `0.01`) | 1 | 30.26 / 0.9696 / 0.0824 | 30.33 / 0.9682 | 15.81 / 0.8381 | 17.27 / 0.9252 | --- |
+| `A1_tv` (Prior + Mult. + TV `0.01`) | 1 | 30.11 / 0.9697 / 0.0810 | 29.84 / 0.9679 | 16.71 / 0.8427 | 18.21 / 0.9291 | 0.1777 |
+| `P1_prior_k9` (`ds=4, k=9`) | 1 | 30.44 / 0.9696 / 0.0794 | 30.53 / 0.9681 | 16.19 / 0.8385 | 18.27 / 0.9297 | --- |
+| `P2_prior_ds2` (`ds=2, k=5`) | 1 | 30.15 / 0.9696 / 0.0813 | 30.08 / 0.9680 | 16.38 / 0.8419 | 18.52 / 0.9303 | --- |
 
-Adding SSIM supervision (`A0` $\to$ `A0_ssim`) lifts `seed=42` epoch-50 SD7K SSIM by $+0.0041$ ($0.9711 \to 0.9752$) alongside a modest $+0.05\text{ dB}$ PSNR gain ($31.23 \to 31.28\text{ dB}$), making `A0_ssim` the strict matched-loss baseline for isolating physics-guided modeling. At `seed=42` (epoch 50), introducing the refiner alone (`A2`) or refiner plus FFT (`A3`) raises SSIM ($0.9746 \to 0.9753$) while dipping PSNR ($-0.27\text{ dB}$, $31.31 \to 31.04\text{ dB}$), and adding `StrokePolarityLoss` (`A4`) recovers PSNR ($+0.21\text{ dB}$ to $31.25\text{ dB}$) and reaches the highest SSIM ($0.9756$). Because `A2` and `A3` were evaluated at a single seed only, our multi-seed inferential claims below strictly attribute `A4 − A1` to the joint **Stage-2 package**. Qualitative outputs and Stage-1 illumination-field interpretability are illustrated in @fig-qual and @fig-phys.
+: Stage-1 component isolation and prior hyperparameter sensitivity under the strictly leakage-free SD7K `5,770/708` split (`last.pt`, `float32`). Removing the 299 cross-split overlapping pages (`Clean-461`) does not degrade accuracy, confirming absence of document memorization. {#tbl-stage1-isolation}
+
+Three conclusions follow directly from @tbl-stage1-isolation: (i) **`MultiScaleIllumPrior` is the primary performance driver**—`B1_prior_only` outperforms `B2_mult_only` by $+0.90\text{ dB}$ on Full-760, **$+1.35\text{ dB}$ / $+0.0045$ SSIM on Clean-461**, $+1.07\text{ dB}$ on Jung `test`, and $+1.28\text{ dB}$ on Jung `train`, while improving Kligler `train` LP-VGG from $0.1855$ to $0.1731$; (ii) **the multiplicative head trades $\sim 0.9\text{ dB}$ of in-domain PSNR for strict black-safe physical calibration**, and anisotropic TV regularization (`B3_mult_tv`, `A1_tv`) has negligible marginal effect; and (iii) **the prior is insensitive to pooling scale** (`P1_prior_k9` and `P2_prior_ds2` remain within a narrow band of the default `ds=4, k=5`). Importantly, evaluating strictly on Clean-461 yields equal or higher PSNR than Full-760 across all variants (e.g., `B1` rises from $31.15$ to $31.62\text{ dB}$), confirming that SD7K gains are not inflated by the $299$ overlapping test pages.
+
+### Stage-2 Component Isolation (`A2`, `A3`, `A2_pol_only`)
+
+To isolate the individual contributions of `GatedStrokeRefiner` (`A2`), frequency amplitude supervision (`A3`: `A2` + $\mathcal{L}_{\text{FFT}}$), and mask-free `StrokePolarityLoss` (`A2_pol_only`: `A2` + $\mathcal{L}_{\text{pol}}$) relative to the combined package (`A4_256`), we trained three seeds (`42, 123, 2026`) for each isolated variant under the identical strictly leakage-free SD7K `5,770/708` split (`float32`, `last.pt`). Results appear in @tbl-stage2-isolation.
+
+| Variant (Leakage-Free `5,770` Train) | Seeds | SD7K Full-760 (PSNR / SSIM / EdgeR / LPvgg) | SD7K Clean-461 (PSNR / SSIM) | Jung-te (Raw [Cal] / SSIM / LPvgg) | Jung-tr (Raw [Cal] / SSIM / LPvgg) | Kligler-tr (Raw [Cal] / LPvgg) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| `A2` (Refiner only: Charb + SSIM) | 3 | 30.67±0.09 / 0.9729 / 0.9692 / 0.0946 | 30.95 / 0.9726 | 16.16 [23.11] / 0.8401 / 0.1818 | 17.61 [25.23] / 0.9284 / 0.1879 | 22.22 [30.78] / 0.1869 |
+| `A3` (`A2` + $\mathcal{L}_{\text{FFT}}$ `0.02`) | 3 | 30.72±0.09 / 0.9731 / 0.9694 / 0.0952 | 30.97 / 0.9727 | 16.42 [23.36] / 0.8430 / 0.1778 | 18.10 [25.37] / 0.9317 / 0.1770 | **22.64** [30.69] / 0.1851 |
+| **`A2_pol_only`** (`A2` + $\mathcal{L}_{\text{pol}}$ `0.03`) | 3 | **30.78±0.13** / 0.9734 / 0.9699 / **0.0929** | **31.01** / **0.9730** | 16.64 [23.32] / 0.8450 / **0.1716** | 18.30 [25.37] / 0.9326 / 0.1724 | 22.54 [30.68] / **0.1814** |
+| `A4_256` (`A2` + FFT + Pol, `seed=42`) | 1 | 30.61 / **0.9735** / **0.9700** / 0.0964 | 30.76 / **0.9730** | **17.19 [23.56] / 0.8477** / 0.1719 | **18.87 [25.37] / 0.9353 / 0.1692** | 21.60 [30.48] / 0.1931 |
+
+: Stage-2 component isolation under the strictly leakage-free SD7K `5,770/708` split (`last.pt`, `float32`). `A2`, `A3`, and `A2_pol_only` report 3-seed means (`42, 123, 2026`); `A4_256` is the matched `seed=42` anchor. {#tbl-stage2-isolation}
+
+@tbl-stage2-isolation reveals a clear division of labor inside Stage 2: (i) **`StrokePolarityLoss` (`A2_pol_only`) is the strongest single Stage-2 loss contributor**, improving over `A2` on every split—raising SD7K Full-760 by $+0.11\text{ dB}$ ($30.67 \to 30.78\text{ dB}$), Clean-461 to $31.01\text{ dB}$ ($\text{SSIM } 0.9730$), EdgeR to $0.9699$, and lowering LP-VGG on SD7K ($0.0946 \to 0.0929$), Kligler `train` ($0.1869 \to 0.1814$), Jung `test` ($0.1818 \to 0.1716$), and Jung `train` ($0.1879 \to 0.1724$), alongside $+0.48\text{ dB}$ / $+0.0049$ SSIM on Jung `test` and $+0.69\text{ dB}$ / $+0.0042$ SSIM on Jung `train`; (ii) **frequency amplitude loss (`A3`) provides a smaller, complementary zero-shot Jung gain** ($+0.26\text{ dB}$ Jung `test`, $+0.49\text{ dB}$ Jung `train`, SSIM $+0.0029$/$+0.0033$) with a slight SD7K LP-VGG increase ($0.0952$ vs. $0.0946$); and (iii) **combining both terms (`A4_256`) maximizes zero-shot Jung raw PSNR and SSIM** (confirmed in matched `seed=42` comparisons: Jung `test` $17.19 / 0.8477$ vs. $16.93 / 0.8470$ for `A2_pol_only` and $16.94 / 0.8474$ for `A3`, and Jung `train` $18.87 / 0.9353$ vs. $18.44 / 0.9329$ and $18.72 / 0.9343$), while incurring a mild LP-VGG penalty on SD7K ($0.0964$) and Kligler `train` ($0.1931$) that explains the in-domain perceptual trade-off observed in the 5-seed benchmark.
+
+### Crop-Scale Ablation (`256px` vs. `512px`) and `A4_ft512` Protocol
+
+To quantify the $256\text{px} \to 1024\text{px}$ train--test scale gap, @tbl-crop-scale compares `A4_256` (50 epochs @ $256\text{px}$), `A4_ft512` (15-epoch fine-tune @ $512\text{px}$ from `A4_256/last.pt`, $\text{lr} = 5\times 10^{-5}$), and `A4_crop512` (50 epochs from scratch @ $512\text{px}$, $\text{lr} = 3\times 10^{-4}$), all trained under the identical leakage-free `5,770/708` split (`seed=42`, `float32`, effective batch size $8$).
+
+| Variant (`seed=42`, LF) | Internal Val PSNR | SD7K Full-760 (PSNR / SSIM / LPvgg) | SD7K Clean-461 (PSNR / SSIM) | Kligler-tr (Raw / Cal / LPvgg) | Jung-te (Raw / Cal / SSIM) | Jung-tr (Raw / Cal / SSIM) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| `A4_256` (50ep @ 256px) | 30.01 dB | 30.61 / 0.9735 / 0.0964 | 30.76 / 0.9730 | 21.60 / 30.48 / 0.1931 | **17.19 / 23.56 / 0.8477** | **18.87 / 25.37 / 0.9353** |
+| `A4_ft512` (15ep FT @ 512px) | 31.32 dB | 32.06 / 0.9743 / 0.0965 | 32.27 / 0.9735 | 21.88 / 30.55 / 0.1945 | 16.95 / 23.48 / 0.8460 | 18.70 / **25.41** / 0.9347 |
+| **`A4_crop512`** (50ep @ 512px) | **32.04 dB** | **32.83 / 0.9751 / 0.0954** | **32.97 / 0.9740** | **23.86 / 31.30 / 0.1755** | 16.45 / 22.91 / 0.8430 | 18.12 / 25.13 / 0.9311 |
+
+: Crop-scale ablation (`256px` vs. `512px` fine-tune vs. `512px` from scratch) under the leakage-free SD7K `5,770/708` split (`last.pt`, `float32`). {#tbl-crop-scale}
+
+Increasing training crop size from $256\text{px}$ to $512\text{px}$ yields a substantial in-domain leap of **$+2.22\text{ dB}$** on SD7K Full-760 ($30.61 \to 32.83\text{ dB}$) and **$+2.21\text{ dB}$** on Clean-461 ($30.76 \to 32.97\text{ dB}$), together with a **$+2.26\text{ dB}$** raw zero-shot PSNR gain ($+0.82\text{ dB}$ calibrated) and a large perceptual gain (LP-VGG $0.1931 \to 0.1755$) on Kligler `train`. On the lower-resolution Jung benchmark, larger $512\text{px}$ receptive-field context introduces a mild domain-shift trade-off ($-0.74\text{ dB}$ on Jung `test`), whereas the 15-epoch `A4_ft512` schedule captures $\sim 65\%$ of the SD7K gain ($+1.45\text{ dB}$) at $\sim 30\%$ of the compute cost while keeping Jung generalization nearly intact ($16.95$ vs. $17.19\text{ dB}$; calibrated Jung `train` $25.41\text{ dB}$). Qualitative restorations are shown in @fig-qual.
 
 ![Qualitative visual comparison on challenging real-world document shadows across SD7K, Kligler, and Jung.](figures/fig1_qualitative_comparison.png){#fig-qual width=96%}
 
-![Physics interpretability of PhysStroke-DSR: shadowed input, zero-parameter multi-scale illumination prior, predicted Stage-1 log-illumination gain map $\hat{g}$, Stage-1 multiplicative restoration $Y_{\text{illum}}$, and Stage-2 refined output $\hat{Y}$.](figures/fig2_physics_interpretability.png){#fig-phys width=96%}
+## Five-Seed Generalization and Calibrated Two-Level Statistics {#sec-exp-multiseed}
 
-## Five-Seed Generalization, Component Decomposition, and Two-Level Statistics {#sec-exp-multiseed}
-
-@tbl-multiseed presents the complete 15-run `last.pt` summary across all five benchmark splits, and @tbl-2level-stats reports the corresponding two-level `pHash` ($\tau=8$) hierarchical bootstrap intervals and Holm--Bonferroni ($m=4$) $p$-values for the four qualifying splits ($C \ge 8$; Kligler `test` $C=3$ is reported descriptively only). Seed-level distributions are visualized in @fig-multiseed.
+@tbl-multiseed summarizes the 15-run `last.pt` benchmark (`A0_ssim`, `A1`, `A4` $\times$ $k=5$ seeds), and @tbl-2level-stats reports two-level `pHash` ($\tau=8$) hierarchical bootstrap intervals alongside Holm--Bonferroni ($H_4$) and global cross-family Benjamini--Hochberg FDR ($q_{80}$, $m=80$ tests) values (@fig-multiseed).
 
 | Split ($N$ pages, $C$ `pHash` docs) | Model | PSNR (dB) $\uparrow$ | SSIM (`sk_def`) $\uparrow$ | SSIM (`gr_g11`) $\uparrow$ | RMSE $\downarrow$ | LP-Alex $\downarrow$ | LP-VGG $\downarrow$ |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **SD7K `test`** ($N=760, C=73$) | `A0_ssim` | 31.31 ± 0.02 | 0.9754 ± 0.0002 | 0.9811 | 7.18 ± 0.02 | 0.0210 ± 0.0002 | 0.0864 |
-| | `A1` | 31.24 ± 0.24 | 0.9747 ± 0.0002 | 0.9808 | 7.25 ± 0.19 | 0.0215 ± 0.0003 | 0.0880 |
-| | `A4` | 31.33 ± 0.09 | 0.9756 ± 0.0001 | 0.9817 | 7.17 ± 0.06 | 0.0219 ± 0.0004 | 0.0958 |
-| **Kligler `test`** ($N=28, C=3$, *desc.*) | `A0_ssim` | 21.05 ± 1.02 | 0.9227 ± 0.0020 | 0.9360 | 25.11 ± 2.32 | 0.0778 ± 0.0057 | 0.1477 |
-| | `A1` | 22.81 ± 0.68 | 0.9237 ± 0.0025 | 0.9381 | 21.58 ± 1.47 | 0.0701 ± 0.0039 | 0.1399 |
-| | `A4` | 22.02 ± 1.02 | 0.9253 ± 0.0028 | 0.9384 | 22.90 ± 2.34 | 0.0719 ± 0.0063 | 0.1454 |
-| **Kligler `train`** ($N=272, C=21$) | `A0_ssim` | 24.11 ± 1.25 | 0.9410 ± 0.0014 | 0.9511 | 16.95 ± 2.26 | 0.0653 ± 0.0039 | 0.1792 |
-| | `A1` | 24.37 ± 1.53 | 0.9406 ± 0.0022 | 0.9509 | 16.52 ± 2.90 | 0.0623 ± 0.0048 | 0.1748 |
-| | `A4` | 24.10 ± 0.81 | 0.9418 ± 0.0008 | 0.9521 | 16.89 ± 1.58 | 0.0654 ± 0.0051 | 0.1817 |
-| **Jung `test`** ($N=20, C=20$) | `A0_ssim` | 16.55 ± 0.59 | 0.8453 ± 0.0035 | 0.8445 | 38.75 ± 2.52 | 0.0797 ± 0.0054 | 0.1650 |
-| | `A1` | 17.09 ± 0.10 | 0.8477 ± 0.0010 | 0.8471 | 36.51 ± 0.41 | 0.0770 ± 0.0015 | 0.1621 |
-| | `A4` | 17.08 ± 0.22 | 0.8491 ± 0.0012 | 0.8482 | 36.51 ± 0.90 | 0.0776 ± 0.0022 | 0.1646 |
-| **Jung `train`** ($N=67, C=65$) | `A0_ssim` | 18.42 ± 0.42 | 0.9315 ± 0.0026 | 0.9341 | 31.33 ± 1.57 | 0.0656 ± 0.0044 | 0.1660 |
-| | `A1` | 18.83 ± 0.16 | 0.9333 ± 0.0010 | 0.9358 | 29.80 ± 0.47 | 0.0626 ± 0.0027 | 0.1617 |
-| | `A4` | 18.82 ± 0.18 | 0.9355 ± 0.0008 | 0.9375 | 29.66 ± 0.62 | 0.0613 ± 0.0023 | 0.1600 |
+| **SD7K `test`** ($N=760, C=73$) | `A0_ssim` | 31.31±0.02 | 0.9754±0.0002 | 0.9811 | 7.18±0.02 | 0.0210±0.0002 | 0.0864 |
+| | `A1` | 31.24±0.24 | 0.9747±0.0002 | 0.9808 | 7.25±0.19 | 0.0215±0.0003 | 0.0880 |
+| | `A4` | 31.33±0.09 | 0.9756±0.0001 | 0.9817 | 7.17±0.06 | 0.0219±0.0004 | 0.0958 |
+| **Kligler `test`** ($N=28, C=3$, *desc.*) | `A0_ssim` / `A1` / `A4` | 21.05 / 22.81 / 22.02 | 0.9227 / 0.9237 / 0.9253 | 0.9360 / 0.9381 / 0.9384 | 25.11 / 21.58 / 22.90 | 0.0778 / 0.0701 / 0.0719 | 0.1477 / 0.1399 / 0.1454 |
+| **Kligler `train`** ($N=272, C=21$) | `A0_ssim` | 24.11±1.25 | 0.9410±0.0014 | 0.9511 | 16.95±2.26 | 0.0653±0.0039 | 0.1792 |
+| | `A1` | 24.37±1.53 | 0.9406±0.0022 | 0.9509 | 16.52±2.90 | 0.0623±0.0048 | 0.1748 |
+| | `A4` | 24.10±0.81 | 0.9418±0.0008 | 0.9521 | 16.89±1.58 | 0.0654±0.0051 | 0.1817 |
+| **Jung `test`** ($N=20, C=20$) | `A0_ssim` | 16.55±0.59 | 0.8453±0.0035 | 0.8445 | 38.75±2.52 | 0.0797±0.0054 | 0.1650 |
+| | `A1` | 17.09±0.10 | 0.8477±0.0010 | 0.8471 | 36.51±0.41 | 0.0770±0.0015 | 0.1621 |
+| | `A4` | 17.08±0.22 | 0.8491±0.0012 | 0.8482 | 36.51±0.90 | 0.0776±0.0022 | 0.1646 |
+| **Jung `train`** ($N=67, C=65$) | `A0_ssim` | 18.42±0.42 | 0.9315±0.0026 | 0.9341 | 31.33±1.57 | 0.0656±0.0044 | 0.1660 |
+| | `A1` | 18.83±0.16 | 0.9333±0.0010 | 0.9358 | 29.80±0.47 | 0.0626±0.0027 | 0.1617 |
+| | `A4` | 18.82±0.18 | 0.9355±0.0008 | 0.9375 | 29.66±0.62 | 0.0613±0.0023 | 0.1600 |
 
-: 15-run `last.pt` ($k=5$ seeds per variant) evaluation summary across all five benchmark splits. Standard deviations reflect seed-to-seed spread ($df=4$). Kligler `test` ($C=3$) is reported descriptively only. {#tbl-multiseed}
+: 15-run `last.pt` ($k=5$ seeds per variant, $256\text{px}$) evaluation summary across all five benchmark splits. Standard deviations reflect seed-to-seed spread ($df=4$). Kligler `test` ($C=3$) is descriptive only. {#tbl-multiseed}
 
 | Comparison & Metric | SD7K `test` ($C=73$) | Kligler `train` ($C=21$) | Jung `test` ($C=20$) | Jung `train` ($C=65$) |
 | :--- | :---: | :---: | :---: | :---: |
 | **`A1 − A0_ssim` PSNR** | $-0.07$ $[-0.31, +0.10]$ ($H_4=1.00$) | $+0.26$ $[-1.97, +2.40]$ ($H_4=1.00$) | $+0.54$ $[+0.00, +0.96]$ ($H_4=0.197$) | $+0.41$ $[-0.02, +0.79]$ ($H_4=0.197$) |
-| **`A1 − A0_ssim` SSIM** | **$-0.0007$ $[-0.0011, -0.0004]$ ($<10^{-4}$)** | $-0.0004$ $[-0.0030, +0.0021]$ ($0.768$) | $+0.0025$ $[-0.0008, +0.0055]$ ($0.375$) | $+0.0018$ $[-0.0010, +0.0039]$ ($0.375$) |
-| **`A1 − A0_ssim` LP-VGG** | $+0.0016$ $[-0.0001, +0.0031]$ ($0.203$) | **$-0.0045$ $[-0.0077, -0.0014]$ ($0.026$)** | $-0.0029$ $[-0.0073, +0.0023]$ ($0.435$) | $-0.0043$ $[-0.0125, +0.0029]$ ($0.435$) |
-| **`A4 − A1` PSNR** | $+0.09$ $[-0.10, +0.37]$ ($H_4=1.00$) | $-0.26$ $[-1.83, +0.97]$ ($H_4=1.00$) | $-0.01$ $[-0.22, +0.21]$ ($H_4=1.00$) | $-0.00$ $[-0.19, +0.18]$ ($H_4=1.00$) |
-| **`A4 − A1` SSIM** | **$+0.0009$ $[+0.0007, +0.0012]$ ($<10^{-4}$)** | $+0.0013$ $[-0.0006, +0.0031]$ ($0.283$) | $+0.0013$ $[-0.0005, +0.0030]$ ($0.283$) | **$+0.0022$ $[+0.0014, +0.0031]$ ($<10^{-4}$)** |
-| **`A4 − A1` LP-VGG** | **$+0.0078$ $[+0.0057, +0.0102]$ ($<10^{-4}$)** | $+0.0069$ $[+0.0009, +0.0131]$ ($0.080$) | $+0.0024$ $[-0.0010, +0.0065]$ ($0.326$) | $-0.0018$ $[-0.0052, +0.0021]$ ($0.357$) |
-| **`A4 − A0_ssim` PSNR** | $+0.02$ $[-0.08, +0.12]$ ($H_4=1.00$) | $-0.00$ $[-1.29, +1.14]$ ($H_4=1.00$) | **$+0.53$ $[+0.14, +0.91]$ ($0.032$)** | $+0.41$ $[+0.01, +0.76]$ ($0.136$) |
-| **`A4 − A0_ssim` SSIM** | $+0.0002$ $[-0.0001, +0.0005]$ ($0.226$) | $+0.0009$ $[-0.0003, +0.0020]$ ($0.226$) | **$+0.0038$ $[+0.0011, +0.0068]$ ($0.016$)** | **$+0.0040$ $[+0.0018, +0.0058]$ ($0.004$)** |
-| **`A4 − A0_ssim` LP-VGG** | **$+0.0094$ $[+0.0070, +0.0120]$ ($<10^{-4}$)** | $+0.0025$ $[-0.0051, +0.0093]$ ($0.984$) | $-0.0005$ $[-0.0044, +0.0054]$ ($0.984$) | **$-0.0061$ $[-0.0109, -0.0017]$ ($0.016$)** |
+| **`A1 − A0_ssim` SSIM** | **$-0.0007$ ($H_4<10^{-4}, q_{80}=0.0011$)** | $-0.0004$ ($H_4=0.768$) | $+0.0025$ ($H_4=0.375$) | $+0.0018$ ($H_4=0.375$) |
+| **`A1 − A0_ssim` LP-VGG** | $+0.0016$ ($H_4=0.203$) | **$-0.0045$ ($H_4=0.026, q_{80}=0.0251$)** | $-0.0029$ ($H_4=0.435$) | $-0.0043$ ($H_4=0.435$) |
+| **`A4 − A1` SSIM** | **$+0.0009$ ($H_4<10^{-4}$)** | $+0.0013$ ($H_4=0.283$) | $+0.0013$ ($H_4=0.283$) | **$+0.0022$ ($H_4<10^{-4}$)** |
+| **`A4 − A1` LP-VGG** | **$+0.0078$ ($H_4<10^{-4}$)** | $+0.0069$ ($H_4=0.080$) | $+0.0024$ ($H_4=0.326$) | $-0.0018$ ($H_4=0.357$) |
+| **`A4 − A0_ssim` PSNR** | $+0.02$ ($H_4=1.00$) | $-0.00$ ($H_4=1.00$) | **$+0.53$ ($H_4=0.032, q_{80}=0.0196$)** | $+0.41$ ($H_4=0.136$) |
+| **`A4 − A0_ssim` SSIM** | $+0.0002$ ($H_4=0.226$) | $+0.0009$ ($H_4=0.226$) | **$+0.0038$ ($H_4=0.016, q_{80}=0.0258$)** | **$+0.0040$ ($H_4=0.004, q_{80}=0.0017$)** |
+| **`A4 − A0_ssim` LP-VGG** | **$+0.0094$ ($H_4<10^{-4}, q_{80}=0.0004$)** | $+0.0025$ ($H_4=0.984$) | $-0.0005$ ($H_4=0.984$) | **$-0.0061$ ($H_4=0.016, q_{80}=0.0282$)** |
 
-: Two-level hierarchical bootstrap (`pHash` $\tau=8$ document clusters $\times$ $k=5$ seeds, $B=10{,}000$) pairwise differences $\Delta$ [95% CI] with Holm--Bonferroni adjusted $p$-values ($H_4$, family size $m=4$ across splits with $C \ge 8$). Bold entries survive Holm correction ($H_4 < 0.05$). Note that for LPIPS-VGG, negative $\Delta$ indicates improvement and positive $\Delta$ indicates degradation. {#tbl-2level-stats}
+: Two-level hierarchical bootstrap (`pHash` $\tau=8$, $B=10{,}000$) and paired cluster sign-flip permutation inference with per-family Holm ($H_4$) and global cross-family Benjamini--Hochberg FDR ($q_{80}$, $m=80$ tests). Bold entries survive both $H_4 < 0.05$ and $q_{80} < 0.05$. {#tbl-2level-stats}
 
-Four clear empirical findings emerge from @tbl-multiseed and @tbl-2level-stats:
-
-**Finding 1 — Stage-1 in-domain SSIM deficit and Kligler VGG-LPIPS gain (`A1 − A0_ssim`):** Replacing the additive head with the multiplicative log-illumination branch introduces a small but robust in-domain SSIM deficit on SD7K (`sk_def` $-0.0007$, $H_4 < 10^{-4}$; `gr_g11` $-0.0003$, $H_4 < 10^{-4}$). On Kligler `train`, `A1` achieves a Holm-significant VGG-LPIPS reduction over `A0_ssim` ($-0.0045$ $[-0.0077, -0.0014]$, $H_4 = 0.0256$; pooled Kligler $C=24$: $p=0.0038$). Across zero-shot PSNR, however, `A1`'s positive point estimates (`+0.54 dB` Jung `test`, `+0.41 dB` Jung `train`, `+0.26 dB` Kligler `train`) do not survive Holm correction once seed and document variance are jointly modeled ($H_4 \ge 0.197$).
-
-**Finding 2 — Stage-2 package structural-vs-perceptual trade-off (`A4 − A1`):** Adding the Stage-2 package yields zero PSNR benefit (and a slight descriptive dip of $-0.79\text{ dB}$ on Kligler `test`), but delivers Holm-significant SSIM gains on SD7K ($+0.0009$ $[+0.0007, +0.0012]$, $H_4 < 10^{-4}$) and Jung `train` ($+0.0022$ $[+0.0014, +0.0031]$, $H_4 < 10^{-4}$; pooled Jung $C=84$: $+0.0020$ $[+0.0011, +0.0029]$, $p < 10^{-4}$), fully recovering Stage 1's in-domain SSIM loss. Crucially, this SSIM improvement carries a documented perceptual cost on SD7K: `A4` degrades in-domain VGG-LPIPS by $+0.0078$ $[+0.0057, +0.0102]$ ($H_4 < 10^{-4}$) relative to `A1` (and $+0.0094$ relative to `A0_ssim`, $H_4 < 10^{-4}$), with a similar unadjusted trend on Kligler `train` ($+0.0069$, $p=0.0266$, $H_4=0.0798$).
-
-**Finding 3 — Full system vs. additive control (`A4 − A0_ssim`):** On Jung, `A4` achieves Holm-significant superiority over `A0_ssim` on `test` PSNR ($+0.53\text{ dB}$, $H_4=0.0320$), `test` SSIM ($+0.0038$, $H_4=0.0156$; `gr_g11` $+0.0037$, $H_4=0.0060$), `train` SSIM ($+0.0040$, $H_4=0.0040$; `gr_g11` $+0.0034$, $H_4=0.0024$), and `train` VGG-LPIPS ($-0.0061$, $H_4=0.0162$). On SD7K `test` ($C=73$), `A4 − A0_ssim` is statistically indistinguishable on primary `sk_def` SSIM ($+0.0002$ $[-0.0001, +0.0005]$, $H_4=0.2256$; positive only under `gr_g11`, $+0.0005$, $H_4 < 10^{-4}$). On Kligler `train` ($C=21$), `A4` and `A0_ssim` show no statistically distinguishable differences in PSNR, SSIM, or LPIPS.
-
-**Finding 4 — Seed-to-seed variance:** Lower observed seed-to-seed PSNR spread for `A1` and `A4` is strictly confined to **Jung** (`A0_ssim` std $0.59$ vs. `A1` $0.10$ and `A4` $0.22$ on `test`, Brown--Forsythe $p \ge 0.358$; `0.42` vs. `0.16` and `0.18` on `train`, BF $p \ge 0.424$). On in-domain SD7K, `A0_ssim` actually exhibits tighter PSNR spread ($0.02\text{ dB}$) than `A4` ($0.09\text{ dB}$, BF $p=0.032$, Levene $p=0.0049$) and `A1` ($0.24\text{ dB}$, driven by `A1_seed123` settling at $30.81\text{ dB}$). We therefore make no general claim of zero-shot variance reduction.
-
-Additionally, on top-15% ground-truth luminance stroke edges (evaluated via document-clustered bootstrap), `A4 − A1` yields a consistent but practically negligible gain in gradient sign agreement (`Kligler_all`: $+0.0008$ $[+0.0005, +0.0010]$; `Jung_all`: $+0.0003$ $[+0.0002, +0.0004]$) and gradient cosine similarity (`Kligler_all`: $+0.0006$ $[+0.0002, +0.0012]$), offsetting `A1`'s slight edge dip (`A1 − A0_ssim` `Kligler_all` $-0.0004$).
+Every headline finding in @tbl-2level-stats survives both per-family Holm ($H_4$) and global 80-test BH-FDR ($q_{80} < 0.05$) correction: `A4` outperforms `A0_ssim` on Jung `test` PSNR ($q_{80}=0.0196$), Jung `test`/`train` SSIM ($q_{80}=0.0258, 0.0017$), and Jung `train` VGG-LPIPS ($q_{80}=0.0282$), while incurring an in-domain SD7K VGG-LPIPS cost ($+0.0094, q_{80}=0.0004$). Conversely, `A1` achieves a global-FDR-significant VGG-LPIPS reduction over `A0_ssim` on Kligler `train` ($-0.0045, q_{80}=0.0251$) alongside a small SD7K SSIM deficit ($-0.0007, q_{80}=0.0011$). Note that `A1`'s higher SD7K PSNR standard deviation ($0.240\text{ dB}$) is driven entirely by a single seed (`seed=123` settling at $30.81\text{ dB}$); the remaining four seeds cluster tightly at $31.34 \pm 0.038\text{ dB}$. Across top-15% ground-truth stroke edges, `A4 − A1` yields consistent but small gains in gradient sign agreement ($+0.0008$ on Kligler, $+0.0003$ on Jung).
 
 ![Five-seed `last.pt` PSNR and SSIM distributions across `A0_ssim`, `A1`, and `A4` on all five benchmark splits.](figures/fig4_multiseed_stability.png){#fig-multiseed width=96%}
 
-## Zero-Shot Comparison Against FSENet/DocShadow {#sec-exp-zeroshot}
+## Physics Calibration, Gate Saturation, and Global Tone Audit {#sec-exp-physics}
 
-@tbl-zeroshot compares our three 5-seed `last.pt` variants against the $13.5\times$ larger official FSENet/DocShadow weights and the shadowed input across all four zero-shot splits.
+To test whether the learned Retinex branch recovers physically meaningful illumination fields and whether `GatedStrokeRefiner` behaves selectively on text strokes, we conducted three quantitative audits at `seed=42` (@fig-phys):
 
-| Split ($N, C$) | Method | PSNR $\uparrow$ | SSIM (`sk_def`) $\uparrow$ | SSIM (`gr_g11`) $\uparrow$ | LP-Alex $\downarrow$ | LP-VGG $\downarrow$ | `A4 − FSENet` Two-Level ($H_4$) |
-| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
-| **Kligler `test`** ($28, C=3$, *desc.*) | Input | 13.26 | 0.8101 | 0.8220 | 0.1110 | 0.1450 | *Descriptive only ($C < 8$)* |
-| | FSENet | 24.39 | 0.9087 | 0.9267 | 0.1446 | 0.2072 | PSNR $-2.37$, SSIM $+0.0166$ |
-| | `A1` / `A4` | 22.81 / 22.02 | 0.9237 / 0.9253 | 0.9381 / 0.9384 | 0.0701 / 0.0719 | 0.1399 / 0.1454 | LP-Alex $-0.0727$, LP-VGG $-0.0618$ |
-| **Kligler `train`** ($272, C=21$) | Input | 14.89 | 0.8663 | 0.8744 | 0.1029 | 0.1737 | **PSNR:** $-2.94$ $[-4.53, -1.31]$ ($0.0012$) |
-| | FSENet | **27.04** | 0.9400 | 0.9518 | 0.1153 | 0.2386 | **SSIM:** $+0.0019$ $[-0.0015, +0.0056]$ (n.s.) |
-| | `A0_ssim` / `A1` / `A4` | 24.11 / 24.37 / 24.10 | 0.9410 / 0.9406 / 0.9418 | 0.9511 / 0.9509 / 0.9521 | 0.0653 / 0.0623 / 0.0654 | 0.1792 / 0.1748 / 0.1817 | **LP-Alex/VGG:** $-0.0499$ / $-0.0569$ ($<10^{-4}$) |
-| **Jung `test`** ($20, C=20$) | Input | 12.93 | 0.7892 | 0.7916 | 0.1272 | 0.1890 | **PSNR:** $-0.37$ $[-1.88, +1.15]$ (n.s.) |
-| | FSENet | 17.45 | 0.8338 | 0.8373 | 0.1588 | 0.2010 | **SSIM (`sk`/`g11`):** $+0.0153$ ($0.0048$) / $+0.0109$ ($0.0414$) |
-| | `A0_ssim` / `A1` / `A4` | 16.55 / 17.09 / 17.08 | 0.8453 / 0.8477 / **0.8491** | 0.8445 / 0.8471 / **0.8482** | 0.0797 / 0.0770 / 0.0776 | 0.1650 / 0.1621 / 0.1646 | **LP-Alex/VGG:** $-0.0812$ / $-0.0364$ ($<10^{-4}$) |
-| **Jung `train`** ($67, C=65$) | Input | 15.47 | 0.9087 | 0.9140 | 0.1026 | 0.1906 | **PSNR:** $-3.12$ $[-3.61, -2.64]$ ($<10^{-4}$) |
-| | FSENet | **21.94** | 0.9319 | 0.9346 | 0.1086 | 0.1816 | **SSIM (`sk`/`g11`):** $+0.0037$ ($0.0108$) / $+0.0030$ ($0.0414$) |
-| | `A0_ssim` / `A1` / `A4` | 18.42 / 18.83 / 18.82 | 0.9315 / 0.9333 / **0.9355** | 0.9341 / 0.9358 / **0.9375** | 0.0656 / 0.0626 / **0.0613** | 0.1660 / 0.1617 / **0.1600** | **LP-Alex/VGG:** $-0.0473$ / $-0.0217$ ($<10^{-4}$) |
+1. **Known-illumination synthetic calibration ($N=50$) and real SD7K correlation:** On 50 synthetic shadowed documents with known multiplicative ground-truth gain $g^* = -\log L^*$, `A1`'s predicted $\hat{g}$ achieves strong monotonic and absolute calibration (Spearman $\rho = 0.853$, $\text{MAE} = 0.063$). In `A4`, Stage 2's additive residual shifts the absolute Stage-1 gain offset ($\text{MAE} = 0.391$) while preserving spatial ordering ($\rho = 0.843$). On real SD7K `test` pages, predicted $\hat{g}$ correlates strongly with empirical $\log(\text{GT}/\text{Input})$ ($\rho = 0.959$).
+2. **`GatedStrokeRefiner` 3-region activation and black-safe boundary:** Partitioning each page into dark-ink interior, stroke-edge band, and paper background reveals that the sigmoid gate $M_{\text{gate}}$ operates near saturation across all three regions ($0.935$--$0.973$, rather than acting as a sparse stroke-only mask). Consequently, Stage 2's additive residual lifts dark-ink luminance by $+0.0474$ on SD7K ($p_{95} = 0.0611$). Strict black-safe ink anchoring therefore holds exclusively for Stage 1 (`A1`), while `A4` functions as a global residual refiner.
+3. **Affine color/tone calibration diagnosis:** Fitting per-channel affine calibration $(a_c, b_c)$ increases SD7K PSNR by only $+1.07\text{ dB}$, whereas it increases Kligler and Jung zero-shot PSNR by **$+6.20$ to $+6.55\text{ dB}$** (`A4_256`: Kligler `train` $21.60 \to 30.48\text{ dB}$; Jung `train` $18.87 \to 25.37\text{ dB}$), confirming that low raw zero-shot PSNR is primarily a global camera/paper white-balance shift rather than residual shadow failure.
 
-: Zero-shot comparison against official FSENet/DocShadow weights (`SD7K.pth`, $29.40\text{M}$ parameters) and Shadowed Input under the `last.pt` two-level `pHash` ($\tau=8$) protocol. {#tbl-zeroshot}
+![Physics interpretability of PhysStroke-DSR: shadowed input, zero-parameter illumination prior, predicted Stage-1 log-illumination gain map $\hat{g}$, Stage-1 multiplicative restoration $Y_{\text{illum}}$, and Stage-2 refined output $\hat{Y}$.](figures/fig2_physics_interpretability.png){#fig-phys width=96%}
 
-The zero-shot comparison exposes a sharp, reproducible **global-tone vs. local-structure** trade-off:
+## Multi-Baseline Zero-Shot Evaluation and Literature Reference {#sec-exp-zeroshot}
 
-- **Global pixel accuracy (PSNR):** FSENet maintains a clear zero-shot PSNR lead on Kligler `train` ($-2.94\text{ dB}$, $H_4=0.0012$) and Jung `train` ($-3.12\text{ dB}$, $H_4 < 10^{-4}$), whereas Jung `test` shows no statistically significant PSNR gap ($-0.37\text{ dB}$ $[-1.88, +1.15]$, $H_4=0.6358$).
-- **Structural fidelity (SSIM):** On **Jung**, `A4` significantly outperforms FSENet under *both* SSIM definitions (`sk_def` and `gr_g11`, $H_4 \le 0.0414$). On Jung `test`, `A1` ($H_4=0.0114$) and `A0_ssim` ($H_4=0.0420$) also beat FSENet on `sk_def` SSIM; on **Jung `train`** ($C=65$), however, `A4` is the **only** variant to surpass FSENet significantly (`A1` $H_4=0.5584$, `A0_ssim` $H_4=1.0000$). On **Kligler `train`** ($C=21$), all SSIM differences against FSENet include zero (`A4` $+0.0019$ $[-0.0015, +0.0056]$, $H_4=0.3028$).
-- **Relative perceptual distance (LPIPS):** All three compact variants (`A0_ssim`, `A1`, `A4`) achieve substantially lower AlexNet- and VGG-LPIPS than FSENet across every qualifying split ($H_4 < 10^{-4}$). Importantly, LPIPS-VGG does *not* improve over Shadowed Input on Kligler `train` (`A4 − Input`: $+0.0080$ $[-0.0013, +0.0178]$, $p=0.095$; `A1 − Input`: $+0.0010$, $p=0.868$), whereas it improves on Jung (`A4 − Input`: $-0.0244$ and $-0.0306$, $H_4 < 10^{-4}$). We therefore treat LPIPS strictly as a secondary relative metric against FSENet rather than a standalone measure of absolute restoration or text readability.
+@tbl-zeroshot compares our models under the unified `[0, 1]` RGB $1024\text{px}$ protocol against **four external baselines**: training-free **Jung Water-Filling** [@jung2018water], training-free **Bako Background Division** [@bako2016removing], official **DocRes** (CVPR 2024, $15.20\text{M}$ parameters, trained on Kligler + Jung + OSR) [@zhang2024docres], and official **FSENet/DocShadow** ($29.40\text{M}$ parameters, trained on SD7K) [@li2023high].
 
-## Downstream Dual-Engine OCR Evaluation {#sec-exp-ocr}
+| Method (Params / Train Domain) | SD7K Full-760 (Raw / Cal / SSIM) | SD7K Clean-461 (PSNR / SSIM) | Kligler-tr (Raw / Cal / SSIM / LPvgg) | Jung-te (Raw / Cal / SSIM) | Jung-tr (Raw / Cal / SSIM) |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| Shadowed Input | 15.97 / --- / 0.8965 | --- | 14.89 / --- / 0.8663 / 0.1737 | 12.93 / --- / 0.7892 | 15.47 / --- / 0.9087 |
+| Jung'18 WF (Training-free) | 16.88 / 20.84 / 0.9082 | 16.04 / 0.8962 | 18.22 / 21.78 / 0.8979 / 0.2066 | 13.99 / 19.82 / 0.8122 | 16.73 / 21.81 / 0.9112 |
+| Bako'16 BG (Training-free) | 19.41 / 24.61 / 0.9132 | 19.99 / 0.9234 | 26.35 / 28.45 / 0.9154 / 0.1810 | 18.75 / 23.36 / 0.8318 | 21.79 / 24.69 / 0.9168 |
+| DocRes (15.20M, Klig+Jung+OSR) | 21.46 / 28.20 / 0.9482 | 21.72 / 0.9527 | **27.56** / 31.13 / 0.9332 / **0.1699** | **21.54** / **24.01** / 0.7866 | **23.34** / **25.55** / 0.9319 |
+| FSENet (29.40M, SD7K) | 29.26 / --- / 0.9583 | --- | 27.04 / --- / 0.9400 / 0.2386 | 17.45 / --- / 0.8338 | 21.94 / --- / 0.9319 |
+| `A4` 5-seed (2.17M, SD7K 256px) | 31.33 / --- / **0.9756** | --- | 24.10 / --- / **0.9418** / 0.1817 | 17.08 / --- / **0.8491** | 18.82 / --- / **0.9355** |
+| **`A4_crop512`** (2.17M, SD7K LF 512px) | **32.83** / --- / 0.9751 | **32.97 / 0.9740** | 23.86 / **31.30** / --- / 0.1755 | 16.45 / 22.91 / 0.8430 | 18.12 / 25.13 / 0.9311 |
 
-To examine downstream readability without relying on a single OCR backend, we evaluated 5-seed `last.pt` outputs on Kligler using **EasyOCR** (neural detector + recognizer, GT filter $\ge 20$ characters) and **Tesseract 5** [@smith2007tesseract] (classical binarization + LSTM, GT filter $\ge 80$ characters), computing character error rate (CER) and word error rate (WER) against GT OCR transcripts (@tbl-ocr, @fig-ocr).
+: Unified `[0, 1]` RGB $1024\text{px}$ comparison against classical and open-source deep baselines. Note that DocRes is in-domain on Kligler/Jung and zero-shot on SD7K, whereas FSENet and PhysStroke-DSR are in-domain on SD7K and zero-shot on Kligler/Jung. {#tbl-zeroshot}
+
+Evaluating both classical methods and official DocRes under the identical protocol reveals a **symmetric cross-domain white-balance effect**:
+
+- **Symmetric affine shift:** Kligler/Jung-trained **DocRes** drops to $21.46\text{ dB}$ raw PSNR when evaluated zero-shot on SD7K ($21.72\text{ dB}$ Clean-461), yet jumps by **$+6.74\text{ dB}$** to $28.20\text{ dB}$ under per-channel affine calibration—mirroring the $+6.20$--$8.88\text{ dB}$ affine gain of SD7K-trained PhysStroke-DSR on Kligler and Jung. Similarly, training-free `bako_bg` avoids SD7K paper-tone bias on raw Kligler/Jung PSNR but trails PhysStroke-DSR sharply on SSIM, LP-VGG, calibrated PSNR (Kligler `train`: $31.30$ vs. $28.45\text{ dB}$), and in-domain SD7K Clean-461 ($32.97$ vs. $19.99\text{ dB}$, $+12.98\text{ dB}$).
+- **Zero-shot structural fidelity vs. larger models:** Despite being $7\times$ smaller than DocRes and $13.5\times$ smaller than FSENet, zero-shot `A4_crop512` surpasses in-domain DocRes on calibrated Kligler `train` PSNR ($31.30$ vs. $31.13\text{ dB}$), while zero-shot `A4` surpasses both in-domain DocRes ($0.8491$ vs. $0.7866$ on Jung `test`; $0.9355$ vs. $0.9319$ on Jung `train`) and FSENet ($H_4 \le 0.0414$ across both `sk_def` and `gr_g11` SSIM definitions) on Jung structural fidelity, alongside lower AlexNet/VGG LPIPS than FSENet across all four qualifying splits ($H_4 < 10^{-4}$). Conversely, FSENet retains higher raw zero-shot PSNR on Kligler `train` ($-2.94\text{ dB}$, $H_4=0.0012$) and Jung `train` ($-3.12\text{ dB}$, $H_4 < 10^{-4}$).
+
+For broader literature context, @tbl-lit-sd7k summarizes published SD7K results from Li et al. [@li2023high] ($1024\times 1024$) and Liu et al. [@liu2025contrast] ($768\times 768$). Because published tables differ in resolution, SSIM implementation, and training split, @tbl-lit-sd7k is reported strictly as a contextual reference rather than a direct protocol-matched ranking.
+
+| Published Method | Params | Resolution / Source | Reported SD7K PSNR $\uparrow$ | Reported SD7K SSIM $\uparrow$ | Reported SD7K RMSE $\downarrow$ |
+| :--- | :---: | :--- | :---: | :---: | :---: |
+| BEDSR-Net [@lin2020bedsr] | 29.44M | $1024\text{px}$ [@li2023high] | 19.81* | 0.85* | 33.03* |
+| ShadowFormer [@guo2023shadowformer] | 11.35M | $1024\text{px}$ [@li2023high] / $768\text{px}$ [@liu2025contrast] | 22.69* / 26.32 | 0.84* / 0.97 | 19.65* / 13.01 |
+| Mask-ShadowGAN [@hu2019mask] | 28.29M | $1024\text{px}$ [@li2023high] | 24.82 | 0.85 | 15.43 |
+| DHAN [@cun2020dhan] | 27.82M | $1024\text{px}$ [@li2023high] | 25.60* | 0.83* | 14.27* |
+| DocRes [@zhang2024docres] | 15.20M | $768\text{px}$ [@liu2025contrast] | 27.91 | 0.98 | 10.71 |
+| BGShadowNet [@zhang2023bgshadownet] | --- | $768\text{px}$ [@liu2025contrast] | 28.04 | 0.97 | 10.85 |
+| FSENet / DocShadow [@li2023high] | 29.34M | $1024\text{px}$ [@li2023high] / $768\text{px}$ [@liu2025contrast] | 28.68 / 29.99 | 0.97 / 0.98 | 9.98 / 8.38 |
+| ShadowDiffusion [@guo2023shadowdiffusion] | --- | $768\text{px}$ [@liu2025contrast] | 29.41 | 0.97 | 9.69 |
+| BMNet [@zhu2022bmnet] | 2.11M | $1024\text{px}$ [@li2023high] / $768\text{px}$ [@liu2025contrast] | 24.84* / 30.23 | 0.79* / 0.97 | 15.67* / 8.31 |
+| Contrast-Guided Diffusion [@liu2025contrast] | --- | $768\text{px}$ [@liu2025contrast] | 32.10 | 0.98 | 6.76 |
+| **PhysStroke-DSR `A4_crop512` (Ours)** | **2.17M** | **$1024\text{px}$ (this work, LF)** | **32.83** *(Clean-461: 32.97)* | **0.9751** | --- |
+
+: Contextual summary of published SD7K benchmark results from Li et al. [@li2023high] (asterisk `*` denotes resized/retrained protocols noted in the source table) and Liu et al. [@liu2025contrast]. Direct protocol-matched comparisons are restricted to @tbl-sd7k-bench and @tbl-zeroshot. {#tbl-lit-sd7k}
+
+## OCR Consistency Against Clean-GT Transcripts {#sec-exp-ocr}
+
+Because SD7K, Kligler, and Jung do not provide human-verified ground-truth text transcriptions, we evaluate downstream readability strictly as **OCR consistency against clean ground-truth (GT) image transcripts** rather than absolute ground-truth OCR accuracy. Using **EasyOCR** (GT filter $\ge 20$ characters) and **Tesseract 5** [@smith2007tesseract] (GT filter $\ge 80$ characters), we compute character error rate (CER) and word error rate (WER) between each restored image's OCR output and the same engine's output on the clean GT image (@tbl-ocr, @fig-ocr).
 
 | Engine & Split | Pages ($N$) | `pHash` Docs ($C$) | Protocol Status | Input CER / WER | FSENet CER / WER | `A0_ssim` CER / WER | `A1` CER / WER | `A4` CER / WER |
 | :--- | :---: | :---: | :--- | :---: | :---: | :---: | :---: | :---: |
@@ -136,8 +174,8 @@ To examine downstream readability without relying on a single OCR backend, we ev
 | **Tesseract `train`** | 97 | **7** | Descriptive ($C < 8$) | 0.7670 / 0.8621 | 0.3731 / 0.5740 | 0.4189 / 0.6264 | 0.4106 / 0.6142 | 0.4098 / 0.6118 |
 | **Tesseract `test`** | 17 | **2** | Descriptive ($C < 8$) | 0.7885 / 0.9635 | 0.6698 / 1.0098 | 0.5833 / 0.8987 | 0.5900 / 0.9062 | 0.6049 / 0.9108 |
 
-: Downstream 5-seed `last.pt` dual-engine OCR error rates ($\downarrow$) on Kligler. Only EasyOCR Kligler `train` ($C=19$) qualifies for two-level inference; all remaining OCR subsets have $C < 8$ unique documents and are reported descriptively. {#tbl-ocr}
+: Dual-engine OCR consistency ($\downarrow$, measured against clean-GT image transcripts) on Kligler (`last.pt`, 5 seeds). Only EasyOCR Kligler `train` ($C=19$) qualifies for two-level inference; remaining subsets have $C < 8$ unique documents and are descriptive only. {#tbl-ocr}
 
-Under two-level `pHash` ($\tau=8$) bootstrap on the sole inferential OCR split (**EasyOCR Kligler `train`**, $N=238, C=19$), **no pairwise comparison reaches statistical significance**: `A4 − A1` CER is $-0.0004$ $[-0.0108, +0.0100]$ ($p=0.9226$), `A4 − A0_ssim` is $-0.0005$ $[-0.0082, +0.0072]$ ($p=0.8934$), `A4 − FSENet` is $-0.0154$ $[-0.0359, +0.0049]$ ($p=0.1440$; WER $-0.0236$ $[-0.0524, +0.0100]$, $p=0.1580$), and `A4 − Input` is $-0.0024$ $[-0.0184, +0.0146]$ ($p=0.7980$). Descriptively, on the 3-document Kligler `test` split, all three compact variants (`A0_ssim`, `A1`, `A4`) show lower EasyOCR and Tesseract error rates than FSENet and Input, whereas on the 7-document Tesseract `train` split all de-shadowing models roughly halve CER relative to Input ($0.7670 \to 0.3731$--$0.4189$) with FSENet lowest in point estimate ($0.3731$ vs. `A4` $0.4098$). Overall, OCR behavior is engine- and split-dependent, and **no statistically supported OCR superiority claim can be made** for `A4`, `A1`, `A0_ssim`, or FSENet on Kligler.
+On the sole inferential subset (**EasyOCR Kligler `train`**, $N=238, C=19$), **no pairwise comparison reaches statistical significance** under two-level clustering (`A4 − A1` CER $-0.0004$, $p=0.9226$; `A4 − A0_ssim` $-0.0005$, $p=0.8934$; `A4 − FSENet` $-0.0154$, $p=0.1440$; `A4 − Input` $-0.0024$, $p=0.7980$). Descriptively, all learned deshadowing models roughly halve Tesseract CER relative to shadowed input on the 7-document `train` subset ($0.7670 \to 0.3731$--$0.4189$), but OCR consistency remains engine- and split-dependent and supports no statistically verified OCR superiority claim on Kligler.
 
-![Downstream 5-seed `last.pt` dual-engine OCR comparison (CER and WER $\downarrow$) across Input, FSENet, `A0_ssim`, `A1`, and `A4` on Kligler, annotated with page counts ($N$) and `pHash` document cluster counts ($C$).](figures/fig6_ocr_comparison.png){#fig-ocr width=96%}
+![Dual-engine OCR consistency (CER and WER $\downarrow$ against clean-GT transcripts) on Kligler, annotated with page counts ($N$) and `pHash` document cluster counts ($C$).](figures/fig6_ocr_comparison.png){#fig-ocr width=96%}

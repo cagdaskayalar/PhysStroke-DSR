@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "If you use PhysStroke-DSR, the SD7K Clean-461 split manifest, or the statistical audit scripts, please cite this software."
+title: "PhysStroke-DSR: Physics-Guided Multiplicative Illumination Recovery and Gradient-Gated Stroke Refinement for Document Shadow Removal"
+version: "2.0.0"
+date-released: "2027-01-02"
+doi: "10.5281/zenodo.25733453"
+url: "https://github.com/cagdaskayalar/PhysStroke-DSR"
+license: "MIT"
+authors:
+  - family-names: "Kayalarlıoğulları"
+    given-names: "Mehmet Çağdaş"
+    orcid: "https://orcid.org/0009-0000-2793-7328"
+    affiliation: "Department of Software Engineering, İzmir Kâtip Çelebi University, İzmir, Türkiye"
+    email: "y260234042@ogr.ikcu.edu.tr"

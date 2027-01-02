@@ -1,166 +1,64 @@
-# PhysStroke-DSR
+# PhysStroke-DSR (v2.0.0)
 
-**PhysStroke-DSR: Physics-Guided Illumination Modeling and Structural Refinement for Mask-Free Document Shadow Removal**
+**Physics-Guided Multiplicative Illumination Recovery and Gradient-Gated Stroke Refinement for Parameter-Efficient Document Shadow Removal**
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25733454.svg)](https://doi.org/10.5281/zenodo.25733454)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB.svg)](requirements.txt)
-[![PyTorch](https://img.shields.io/badge/PyTorch-2.x-EE4C2C.svg)](requirements.txt)
+[![Concept DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25733453.svg)](https://doi.org/10.5281/zenodo.25733453)
 
-**Author:** Mehmet Çağdaş Kayalarlıoğulları  
-Department of Software Engineering, İzmir Kâtip Çelebi University, İzmir, Türkiye  
-Email: `y260234042@ogr.ikcu.edu.tr` · ORCID: [0009-0000-2793-7328](https://orcid.org/0009-0000-2793-7328)
+**Author:** Mehmet Çağdaş Kayalarlıoğulları (Department of Software Engineering, İzmir Kâtip Çelebi University, İzmir, Türkiye)  
+**ORCID:** [0009-0000-2793-7328](https://orcid.org/0009-0000-2793-7328)  
+**Contact:** `y260234042@ogr.ikcu.edu.tr`
 
-![PhysStroke-DSR Architecture](paper/figures/fig0_architecture.png)
+---
 
-## Overview
+## Highlights of v2.0.0 (Major Revision)
 
-**PhysStroke-DSR** is a compact (`2.17M` parameters, `281.01 GFLOPs`, `121.73 ms` at `1024×1024`), single-pass, mask-free architecture for camera-captured document shadow removal. It couples a physics-guided illumination estimation branch (`Stage 1`, operating standalone as **`A1`**: `2.15M` parameters, `246.73 GFLOPs`, `94.64 ms`) with a lightweight structural refinement package (`Stage 2`: `GatedStrokeRefiner` + FFT frequency-consistency loss + `StrokePolarityLoss`, forming the full **`A4`** model).
+- **Parameter-Efficient Two-Stage Architecture (`2.15M–2.17M` params):** $13.5\times$ fewer parameters than FSENet/DocShadow (`29.40M`) and $7.0\times$ fewer than DocRes (`15.20M`), with zero-parameter `MultiScaleIllumPrior` (`in_ch = 6`: 3 RGB + 3 local shading-ratio channels, `ds=4, k=5`) and bounded multiplicative gain (`A1`) + `GatedStrokeRefiner` (`A4`).
+- **Official SD7K Cross-Split Leakage Discovery & Clean-461 Benchmark:** 64-bit DCT `pHash` auditing (`0.00%` intra-cluster chaining across all 5 splits) revealed that `299/760` (`39.34%`, `31/73` physical documents) of official SD7K `test` overlap with SD7K `train` at `tau <= 8`. All `v2.0` ablations use a strictly leakage-free internal `5,770/708` split and report both Full-760 and **Clean-461 (`N=461, C=42, d_min > 8`)**.
+- **512px Crop-Scale Leap (`A4_crop512`):** Scaling training crops from `256px` to `512px` lifts leakage-free SD7K PSNR from `30.61` to **`32.83 dB`** (**`32.97 dB`** on Clean-461) and zero-shot Kligler `train` PSNR by `+2.26 dB` (`23.86 dB` raw / `31.30 dB` calibrated, LP-VGG `0.1755`).
+- **Controlled Component Isolation (Stage 1 & Stage 2):**
+  - Stage 1: `MultiScaleIllumPrior` drives `+1.35 dB` on Clean-461 (`B1_prior_only` `31.62` vs. `B2_mult_only` `30.27 dB`), while the multiplicative head provides calibrated log-illumination recovery (synthetic $\rho = 0.853, \text{MAE} = 0.063$; real SD7K $\rho = 0.959$) and strict black-safe zero-anchoring (`A1`).
+  - Stage 2: 3-seed leakage-free isolation confirms `StrokePolarityLoss` (`A2_pol_only`) is the strongest single Stage-2 loss contributor (`30.78 dB` SD7K, `31.01 dB` Clean-461, lowest LP-VGG `0.0929` SD7K / `0.1814` Kligler `train`, `+0.48–0.69 dB` Jung PSNR over `A2`), while combining `FFT + Polarity` (`A4`) maximizes Jung SSIM (`0.8477`/`0.9353`).
+- **Protocol-Matched External Baselines:** Unified `1024px [0, 1]` RGB evaluation of **Jung'18 Water-Filling**, **Bako'16 Background Division**, official **DocRes (CVPR 2024, `15.20M`)**, and official **FSENet (`29.40M`)**, demonstrating symmetric cross-domain affine white-balance shifts (`+6.20–6.55 dB` for SD7K models on Kligler/Jung; `+6.74 dB` for DocRes on SD7K).
+- **Calibrated Two-Level Statistics:** Cluster sign-flip permutation tests, centered two-level `pHash` bootstrap, and global 80-test Benjamini–Hochberg FDR (`q80`).
 
-Rather than relying on single-seed test-set checkpoint selection, this repository provides a fully reproducible evaluation framework built on:
+## Key Results Summary (`float32`, `last.pt`)
 
-- **15 final-epoch (`last.pt`, epoch 50) runs** (`A0_ssim`, `A1`, `A4` × 5 seeds: `7, 42, 123, 999, 2026`), eliminating test-set checkpoint selection bias.
-- **64-bit DCT GT pHash (τ = 8) document clustering** (`SD7K test C = 73`, `Kligler test C = 3`, `Kligler train C = 21`, `Jung test C = 20`, `Jung train C = 65`) to account for multi-capture document dependencies.
-- **Two-level hierarchical bootstrap** (`C` document clusters × `K = 5` seeds, `B = 10,000`, `seed = 2026`) with **Holm–Bonferroni correction (`m = 4`, `H4`)** across qualifying splits (`C ≥ 8`). Splits with `C < 8` are reported strictly as descriptive.
+| Model | Params | SD7K Full-760 (PSNR / SSIM / LPvgg) | Clean-461 (PSNR / SSIM) | Kligler-tr (Raw [Cal] / LPvgg) | Jung-te (Raw [Cal] / SSIM) | Jung-tr (Raw [Cal] / SSIM) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| Jung'18 WF (Classical) | — | 16.88 / 0.9082 / 0.1882 | 16.04 / 0.8962 | 18.22 [21.78] / 0.2066 | 13.99 [19.82] / 0.8122 | 16.73 [21.81] / 0.9112 |
+| Bako'16 BG (Classical) | — | 19.41 / 0.9132 / 0.1395 | 19.99 / 0.9234 | 26.35 [28.45] / 0.1810 | 18.75 [23.36] / 0.8318 | 21.79 [24.69] / 0.9168 |
+| DocRes (CVPR 2024)* | 15.20M | 21.46 [28.20] / 0.9482 / 0.1270 | 21.72 / 0.9527 | 27.56 [31.13] / 0.1699 | 21.54 [24.01] / 0.7866 | 23.34 [25.55] / 0.9319 |
+| FSENet / DocShadow | 29.40M | 29.26 / 0.9583 / 0.1350 | — | 27.04 / 0.2386 | 17.45 / 0.8338 | 21.94 / 0.9319 |
+| `A0_ssim` (5-seed, 256px) | 2.15M | 31.31±0.02 / 0.9754 / 0.0864 | — | — | — | — |
+| `A1` (5-seed, 256px) | 2.15M | 31.24±0.24 / 0.9747 / 0.0880 | — | — | — | — |
+| `A4` (5-seed, 256px) | 2.17M | 31.33±0.09 / 0.9756 / 0.0958 | — | — | — | — |
+| `A2_pol_only` (3-seed, LF) | 2.17M | 30.78±0.13 / 0.9734 / 0.0929 | 31.01 / 0.9730 | 22.54 [30.68] / 0.1814 | 16.64 [23.32] / 0.8450 | 18.30 [25.37] / 0.9326 |
+| `A4_ft512` (s42, LF) | 2.17M | 32.06 / 0.9743 / 0.0965 | 32.27 / 0.9735 | 21.88 [30.55] / 0.1945 | 16.95 [23.48] / 0.8460 | 18.70 [25.41] / 0.9347 |
+| **`A4_crop512` (s42, LF)** | **2.17M** | **32.83 / 0.9751 / 0.0954** | **32.97 / 0.9740** | **23.86 [31.30] / 0.1755** | 16.45 [22.91] / 0.8430 | 18.12 [25.13] / 0.9311 |
 
-## Key Results (`last.pt`, 5 Seeds, pHash τ = 8)
+*DocRes official weights were trained on Kligler + Jung + OSR (so SD7K is zero-shot for DocRes, whereas Kligler/Jung are zero-shot for PhysStroke-DSR).
 
-### In-Domain Performance — SD7K `test` (`N = 760` pages, `C = 73` documents)
-
-| Model | Params | GFLOPs (1024px) | Latency (1024px) | PSNR (dB) ↑ | SSIM (`sk_def`) ↑ | SSIM (`gr_g11`) ↑ | LPIPS-Alex ↓ | LPIPS-VGG ↓ |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| FSENet/DocShadow | 29.40M | 160.03 | 48.40 ms | 29.26 | 0.9583 | 0.9681 | 0.0588 | 0.1350 |
-| `A0_ssim` (U-Net baseline) | 2.15M | 244.91 | 94.47 ms | 31.31 ± 0.02 | 0.9754 | 0.9811 | 0.0210 | 0.0864 |
-| `A1` (Stage-1 operating point) | 2.15M | 246.73 | 94.64 ms | 31.24 ± 0.24 | 0.9747 | 0.9808 | 0.0215 | 0.0880 |
-| **`A4` (Full PhysStroke-DSR)** | **2.17M** | **281.01** | **121.73 ms** | **31.33 ± 0.09** | **0.9756** | **0.9817** | **0.0219** | **0.0958** |
-
-### Summary of Statistically Verified Trade-Offs (Two-Level Bootstrap, `Holm m = 4`)
-
-- **Shared parameter efficiency:** With `13.5×` fewer parameters than `FSENet` (`2.17M` vs. `29.40M`), both `A4` (`+2.07 dB` PSNR, `+0.0172` SSIM, `H4 < 10⁻⁴`) and `A0_ssim` (`+2.05 dB` PSNR) substantially outperform `FSENet` in-domain; this margin is shared by the compact NAF-UNet backbone rather than unique to the physics branch. (Note that `FSENet`'s stronger internal downsampling yields lower `1024px` latency and VRAM.)
-- **Stage-2 package (`A4 − A1`) & zero-shot generalization:** Adding the Stage-2 package improves SD7K SSIM (`+0.0009`, `H4 < 10⁻⁴`) and zero-shot Jung `train` SSIM (`+0.0022`, `H4 < 10⁻⁴`). Relative to `A0_ssim`, `A4` achieves significant zero-shot SSIM gains on both Jung `test` (`+0.0038`, `H4 = 0.016`) and Jung `train` (`+0.0040`, `H4 = 0.004`), and PSNR on Jung `test` (`+0.53 dB`, `H4 = 0.032`). On Jung `train`, `A4` is the only variant to significantly surpass `FSENet` in SSIM (`+0.0037`, `H4 = 0.0108`).
-- **Explicit trade-offs:** The Stage-2 package increases `1024px` latency by `+28.6%` (`94.64 ms → 121.73 ms`) and raises in-domain `LPIPS-VGG` (`+0.0078` vs. `A1`, `H4 < 10⁻⁴`). On zero-shot Kligler `train` EasyOCR (`N = 238, C = 19`), no pairwise CER difference is statistically significant (`A4 − FSENet`: `-0.0154 [-0.0359, +0.0049]`, `p = 0.144`); Tesseract (`C = 7`) and Kligler `test` (`C = 3`) are descriptive only.
-
-## Repository Structure
-
-```text
-PhysStroke-DSR/
-├── configs/                # Training and ablation YAML configurations (base_sd7k.yaml: 50 ep, 5 seeds)
-├── src/                    # Model architectures, physics illumination module, losses, datasets
-├── scripts/                # End-to-end pipeline: 02 -> 15 -> 16 -> 17 -> 18 -> 19 -> 10
-│   ├── 02_train.py                       # Train A0_ssim, A1, A4 across 5 seeds
-│   ├── 10_generate_paper_assets.py       # Regenerates figure files fig4–fig6 (300 DPI) from JSON summaries
-│   ├── 15_eval_unified_lastpt.py         # Unified 15-run last.pt evaluation
-│   ├── 16_eval_a1_ocr_and_clustered_fsenet.py
-│   ├── 17_cache_and_2level_bootstrap.py  # Build .npz caches, GT pHash (τ = 8) audit & 2-level bootstrap
-│   ├── 18_eval_ocr_2level_train.py       # Two-level OCR bootstrap on Kligler train
-│   └── 19_stratify_phash8.py             # GT pHash (τ = 8) exploratory CIELAB stratification
-├── results/                # Tracked final JSON summaries (large .npz caches & weights excluded)
-├── paper/                  # Quarto manuscript source (.qmd), IEEE CSL, BibTeX, 300-DPI figures
-│   ├── manuscript.qmd
-│   ├── sections/           # 01_introduction.qmd ... 06_conclusion.qmd
-│   ├── figures/            # fig0_architecture.png ... fig6_ocr_comparison.png
-│   ├── references.bib
-│   └── build_docx.ps1      # Renders Word (.docx) manuscript via Quarto
-├── requirements.txt
-└── LICENSE
-```
-
-### Tracked JSON Summaries (`results/`)
-
-- `results/eval_unified_lastpt/summary_15runs_lastpt.json` — produced by `scripts/15_eval_unified_lastpt.py` (5-seed `last.pt` aggregates across SD7K, Kligler, and Jung).
-- `results/eval_final_lastpt/final_validation_lastpt.json` & `ocr_for_fig6_3models_lastpt.json` — produced by `scripts/16_eval_a1_ocr_and_clustered_fsenet.py` (epoch audit, stroke-edge gradient metrics, and 3-model OCR summary).
-- `results/eval_final_lastpt/two_level_bootstrap_summary.json` & `two_level_bootstrap_phash8.json` — produced by `scripts/17_cache_and_2level_bootstrap.py` (default filename-cluster summary from Step A and primary GT `pHash τ = 8` two-level bootstrap summary from Step B).
-- `results/eval_final_lastpt/two_level_ocr_kligler_train.json` — produced by `scripts/18_eval_ocr_2level_train.py` (two-level OCR bootstrap on Kligler `train`).
-- `results/eval_final_lastpt/stratification_phash8.json` — produced by `scripts/19_stratify_phash8.py` (GT `pHash τ = 8` exploratory CIELAB stratification).
-
-## Quick Start & Full Reproduction (`02 → 15 → 16 → 17 → 18 → 19 → 10`)
-
-### 1. Environment & External Baseline Weights
+## Reproducing v2.0 Experiments & Manuscript
 
 ```powershell
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-```
+# Phase 1 audits (pHash leakage, 80-test BH-FDR, physics & M_gate calibration)
+powershell -ExecutionPolicy Bypass -File .\run_phase1_audits.ps1
 
-Download the public benchmark datasets (`SD7K`, `Kligler`, `Jung`) into `data/` (pre-resized SD7K `1024px` cache under `data/sd7k_1024/` via `scripts/01b_prepare_cache.py`).  
-For the FSENet/DocShadow baseline, clone the official [DocShadow-SD7K](https://github.com/CXH-Research/DocShadow-SD7K) repository under `external/DocShadow-SD7K/` and place the official pretrained weight file at `external/DocShadow-SD7K/weights/SD7K.pth`.
+# Phase 2 leakage-free component isolation & 512px crop-scale ablation (float32)
+powershell -ExecutionPolicy Bypass -File .\run_phase2_1_2.ps1
+powershell -ExecutionPolicy Bypass -File .\run_phase2_3_4.ps1
 
-### 2. Train All 15 Primary Runs (`02_train.py`)
+# Phase 3 classical & DocRes external baselines
+powershell -ExecutionPolicy Bypass -File .\run_phase3_1_baselines.ps1 -ClassicalOnly -Device cuda
+powershell -ExecutionPolicy Bypass -File .\run_phase3_1_baselines.ps1 -EvalExternalDir -Device cuda
 
-```powershell
-foreach ($abl in @("A0_ssim", "A1", "A4")) {
-  foreach ($s in @(7, 42, 123, 999, 2026)) {
-    python scripts/02_train.py --config configs/base_sd7k.yaml --ablation $abl --seed $s --data-dir data/sd7k_1024
-  }
-}
-```
-
-### 3. Unified `last.pt` Evaluation & Two-Level Bootstrap (`15 → 16 → 17 → 18 → 19`)
-
-Large per-page `.npz` caches are excluded from this repository. Run script `17` **without** `--analyze-only` first to build `results/cache_lastpt_npz/cache_*.npz`, then re-run with `--analyze-only` for fast bootstrap recomputation:
-
-```powershell
-# Unified 15-run last.pt evaluation across SD7K, Kligler, and Jung
-python scripts/15_eval_unified_lastpt.py --fsenet-weight external/DocShadow-SD7K/weights/SD7K.pth
-
-# Epoch audit, stroke-edge gradient metrics, and 3-model OCR evaluation
-python scripts/16_eval_a1_ocr_and_clustered_fsenet.py --fsenet-weight external/DocShadow-SD7K/weights/SD7K.pth
-
-# Step A: Generate per-page/per-seed .npz caches + default two-level bootstrap summary
-python scripts/17_cache_and_2level_bootstrap.py --fsenet-weight external/DocShadow-SD7K/weights/SD7K.pth
-
-# Step B: Primary GT pHash (τ = 8) two-level bootstrap directly from generated .npz caches
-python scripts/17_cache_and_2level_bootstrap.py `
-  --analyze-only `
-  --cluster-mode phash `
-  --phash-thr 8 `
-  --out results/eval_final_lastpt/two_level_bootstrap_phash8.json
-
-# Two-level OCR bootstrap on Kligler train (builds cache_ocr_kligler_train.npz; add --analyze-only for fast re-runs)
-python scripts/18_eval_ocr_2level_train.py `
-  --fsenet-weight external/DocShadow-SD7K/weights/SD7K.pth `
-  --cluster-mode phash `
-  --phash-thr 8
-
-# GT pHash (τ = 8) exploratory CIELAB stratification (Kligler C=24, Jung C=84)
-python scripts/19_stratify_phash8.py
-```
-
-### 4. Regenerate Manuscript Figure Files (`fig4`–`fig6`, `10_generate_paper_assets.py`)
-
-Works immediately from the tracked JSON summaries in `results/eval_unified_lastpt/` and `results/eval_final_lastpt/`:
-
-```powershell
-python scripts/10_generate_paper_assets.py
-```
-
-*Figure provenance note:* `fig4_multiseed_stability.png`, `fig5_clustered_stratification.png`, and `fig6_ocr_comparison.png` are regenerated directly by `scripts/10_generate_paper_assets.py`. The architecture diagram (`fig0_architecture.png`), qualitative/interpretability panels (`fig1_qualitative_comparison.png`, `fig2_physics_interpretability.png`, originally generated via `scripts/06_make_figures.py`), and the Pareto plot (`fig3_efficiency_pareto.png`, plotted from the SD7K benchmark & `scripts/05_benchmark_speed.py` measurements) are provided as static 300-DPI assets in `paper/figures/`.
-
-### 5. Build the Manuscript (`.docx`)
-
-Requires [Quarto](https://quarto.org/) (`>= 1.4`).
-
-```powershell
+# Phase 4.4 CPU-only figure generation & Quarto Word (.docx) manuscript build
+python scripts/11_make_fig0_fig3_v2.py
+python scripts/12_make_v2_figures_cpu.py --a4-ckpt checkpoints_v2\A4_seed42_crop512\last.pt
 powershell -ExecutionPolicy Bypass -File .\paper\build_docx.ps1
 ```
 
-The compiled document is written to `paper/_output/PhysStroke-DSR_Manuscript.docx`.
-
 ## Citation
 
-If you use this code or evaluation protocol in your research, please cite:
-
-```bibtex
-@article{kayalarliogullari2026physstrokedsr,
-  title   = {PhysStroke-DSR: Physics-Guided Illumination Modeling and Structural Refinement for Mask-Free Document Shadow Removal},
-  author  = {Kayalarl{\i}o{\u{g}}ullar{\i}, Mehmet {\c{C}}a{\u{g}}da{\c{s}}},
-  year    = {2026},
-  doi     = {10.5281/zenodo.25733454},
-  note    = {Manuscript submitted for publication. Code and v1.0.1 archive available at https://github.com/cagdaskayalar/PhysStroke-DSR}
-}
-```
-
-## License
-
-This project is released under the [MIT License](LICENSE).
+If you use this codebase, the SD7K Clean-461 leakage-free split manifest, or our two-level statistical evaluation scripts, please cite `CITATION.cff` or the Zenodo archive (`https://doi.org/10.5281/zenodo.25733453`).
