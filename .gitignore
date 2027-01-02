@@ -25,3 +25,24 @@ paper/.quarto/
 *.log
 .DS_Store
 Thumbs.db
+
+# Local previews, caches, rendered Word outputs, and debug artifacts
+external/
+paper/_output/
+research_plan.html
+research_plan_files/
+visual_debug*
+results/**/previews/
+results/cache_lastpt_npz/
+results/eval_v2/external_caches/
+results/eval_v2/*.npz
+results/diag_*/
+results/eval_fsenet_sota/
+results/eval_multiseed/
+results/eval_ocr_multiseed/
+results/paper_tables/
+results/dataset_verification.json
+results/env_repro_info.txt
+results/pip_freeze.txt
+results/visual_debug_panel.png
+results/runs/*debug32/
