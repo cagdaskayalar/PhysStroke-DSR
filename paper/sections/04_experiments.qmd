@@ -17,9 +17,9 @@ All experiments were executed in PyTorch (`float32`, CUDA) on a single NVIDIA RT
 | `A4` Full (5-seed, 256px) | 2.17M | 281.01 | 21.78 / 121.73 ms | 1,361.3 MB | 31.33±0.09 | 0.9756±0.0001 | 0.9817 | 0.0219±0.0004 | 0.0958 |
 | **`A4_crop512` (LF, 512px, s42)** | **2.17M** | **281.01** | **21.78 / 121.73 ms** | **1,361.3 MB** | **32.83** *(Clean-461: 32.97)* | **0.9751** | --- | --- | **0.0954** |
 
-: In-domain SD7K `test` ($N=760$, $C=73$ `pHash` documents) accuracy and RTX 5080 `float32` computational efficiency. All compact NAF-UNet variants outperform the $13.5\times$ larger FSENet across every quality metric ($H_4 < 10^{-4}$), while using more GFLOPs, latency, and VRAM at $1024\text{px}$. {#tbl-sd7k-bench}
+: In-domain SD7K `test` ($N=760$, $C=73$ `pHash` documents) accuracy and RTX 5080 `float32` computational efficiency. All compact NAF-UNet variants outperform the $13.5\times$ larger FSENet across every quality metric (H₄<10⁻⁴), while using more GFLOPs, latency, and VRAM at $1024\text{px}$. {#tbl-sd7k-bench}
 
-At $256\text{px}$ training crops, `A4` surpasses FSENet by $+2.07\text{ dB}$ PSNR ($[+1.63, +2.52]$, $H_4 < 10^{-4}$), $+0.0172$ `sk_def` SSIM, and lower AlexNet/VGG LPIPS ($H_4 < 10^{-4}$), an in-domain gain shared with the matched-capacity additive control `A0_ssim` ($+2.05\text{ dB}$). Scaling training crops to $512\text{px}$ under the strictly leakage-free `5,770`-page split (`A4_crop512`) further elevates SD7K PSNR to **$32.83\text{ dB}$** ($+3.57\text{ dB}$ over FSENet) and **$32.97\text{ dB}$** on the strictly leakage-free Clean-461 subset ($d_{\min} > 8$).
+At $256\text{px}$ training crops, `A4` surpasses FSENet by $+2.07\text{ dB}$ PSNR ($[+1.63, +2.52]$, $H_4 < 10^{-4}$), $+0.0172$ `sk_def` SSIM, and lower AlexNet/VGG LPIPS (H₄<10⁻⁴), an in-domain gain shared with the matched-capacity additive control `A0_ssim` ($+2.05\text{ dB}$). Scaling training crops to $512\text{px}$ under the strictly leakage-free `5,770`-page split (`A4_crop512`) further elevates SD7K PSNR to **$32.83\text{ dB}$** ($+3.57\text{ dB}$ over FSENet) and **$32.97\text{ dB}$** on the strictly leakage-free Clean-461 subset ($d_{\min} > 8$).
 
 Runtime profiling highlights an important distinction between parameter compactness and compute cost: although `A4` has $13.5\times$ fewer parameters than FSENet ($2.17\text{M}$ vs. $29.40\text{M}$), its full-resolution NAF-UNet stem requires higher $1024\text{px}$ GFLOPs ($281.01$ vs. $160.03$), latency ($121.73$ vs. $48.40\text{ ms}$), and peak VRAM ($1{,}361.3$ vs. $568.9\text{ MB}$). Within our own family, `A1` adds negligible overhead over `A0_ssim` ($94.64$ vs. $94.47\text{ ms}$), whereas Stage 2 (`A4`) adds $+28.6\%$ latency ($+27.09\text{ ms}$) and $+188.1\text{ MB}$ VRAM.
 
@@ -81,17 +81,17 @@ Increasing training crop size from $256\text{px}$ to $512\text{px}$ yields a sub
 
 | Split ($N$ pages, $C$ `pHash` docs) | Model | PSNR (dB) $\uparrow$ | SSIM (`sk_def`) $\uparrow$ | SSIM (`gr_g11`) $\uparrow$ | RMSE $\downarrow$ | LP-Alex $\downarrow$ | LP-VGG $\downarrow$ |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **SD7K `test`** ($N=760, C=73$) | `A0_ssim` | 31.31±0.02 | 0.9754±0.0002 | 0.9811 | 7.18±0.02 | 0.0210±0.0002 | 0.0864 |
+| **SD7K `test`** (N=760, C=73) | `A0_ssim` | 31.31±0.02 | 0.9754±0.0002 | 0.9811 | 7.18±0.02 | 0.0210±0.0002 | 0.0864 |
 | | `A1` | 31.24±0.24 | 0.9747±0.0002 | 0.9808 | 7.25±0.19 | 0.0215±0.0003 | 0.0880 |
 | | `A4` | 31.33±0.09 | 0.9756±0.0001 | 0.9817 | 7.17±0.06 | 0.0219±0.0004 | 0.0958 |
-| **Kligler `test`** ($N=28, C=3$, *desc.*) | `A0_ssim` / `A1` / `A4` | 21.05 / 22.81 / 22.02 | 0.9227 / 0.9237 / 0.9253 | 0.9360 / 0.9381 / 0.9384 | 25.11 / 21.58 / 22.90 | 0.0778 / 0.0701 / 0.0719 | 0.1477 / 0.1399 / 0.1454 |
-| **Kligler `train`** ($N=272, C=21$) | `A0_ssim` | 24.11±1.25 | 0.9410±0.0014 | 0.9511 | 16.95±2.26 | 0.0653±0.0039 | 0.1792 |
+| **Kligler `test`** (N=28, C=3, *desc.*) | `A0_ssim` / `A1` / `A4` | 21.05 / 22.81 / 22.02 | 0.9227 / 0.9237 / 0.9253 | 0.9360 / 0.9381 / 0.9384 | 25.11 / 21.58 / 22.90 | 0.0778 / 0.0701 / 0.0719 | 0.1477 / 0.1399 / 0.1454 |
+| **Kligler `train`** (N=272, C=21) | `A0_ssim` | 24.11±1.25 | 0.9410±0.0014 | 0.9511 | 16.95±2.26 | 0.0653±0.0039 | 0.1792 |
 | | `A1` | 24.37±1.53 | 0.9406±0.0022 | 0.9509 | 16.52±2.90 | 0.0623±0.0048 | 0.1748 |
 | | `A4` | 24.10±0.81 | 0.9418±0.0008 | 0.9521 | 16.89±1.58 | 0.0654±0.0051 | 0.1817 |
-| **Jung `test`** ($N=20, C=20$) | `A0_ssim` | 16.55±0.59 | 0.8453±0.0035 | 0.8445 | 38.75±2.52 | 0.0797±0.0054 | 0.1650 |
+| **Jung `test`** (N=20, C=20) | `A0_ssim` | 16.55±0.59 | 0.8453±0.0035 | 0.8445 | 38.75±2.52 | 0.0797±0.0054 | 0.1650 |
 | | `A1` | 17.09±0.10 | 0.8477±0.0010 | 0.8471 | 36.51±0.41 | 0.0770±0.0015 | 0.1621 |
 | | `A4` | 17.08±0.22 | 0.8491±0.0012 | 0.8482 | 36.51±0.90 | 0.0776±0.0022 | 0.1646 |
-| **Jung `train`** ($N=67, C=65$) | `A0_ssim` | 18.42±0.42 | 0.9315±0.0026 | 0.9341 | 31.33±1.57 | 0.0656±0.0044 | 0.1660 |
+| **Jung `train`** (N=67, C=65) | `A0_ssim` | 18.42±0.42 | 0.9315±0.0026 | 0.9341 | 31.33±1.57 | 0.0656±0.0044 | 0.1660 |
 | | `A1` | 18.83±0.16 | 0.9333±0.0010 | 0.9358 | 29.80±0.47 | 0.0626±0.0027 | 0.1617 |
 | | `A4` | 18.82±0.18 | 0.9355±0.0008 | 0.9375 | 29.66±0.62 | 0.0613±0.0023 | 0.1600 |
 
@@ -99,14 +99,14 @@ Increasing training crop size from $256\text{px}$ to $512\text{px}$ yields a sub
 
 | Comparison & Metric | SD7K `test` ($C=73$) | Kligler `train` ($C=21$) | Jung `test` ($C=20$) | Jung `train` ($C=65$) |
 | :--- | :---: | :---: | :---: | :---: |
-| **`A1 − A0_ssim` PSNR** | $-0.07$ $[-0.31, +0.10]$ ($H_4=1.00$) | $+0.26$ $[-1.97, +2.40]$ ($H_4=1.00$) | $+0.54$ $[+0.00, +0.96]$ ($H_4=0.197$) | $+0.41$ $[-0.02, +0.79]$ ($H_4=0.197$) |
-| **`A1 − A0_ssim` SSIM** | **$-0.0007$ ($H_4<10^{-4}, q_{80}=0.0011$)** | $-0.0004$ ($H_4=0.768$) | $+0.0025$ ($H_4=0.375$) | $+0.0018$ ($H_4=0.375$) |
-| **`A1 − A0_ssim` LP-VGG** | $+0.0016$ ($H_4=0.203$) | **$-0.0045$ ($H_4=0.026, q_{80}=0.0251$)** | $-0.0029$ ($H_4=0.435$) | $-0.0043$ ($H_4=0.435$) |
-| **`A4 − A1` SSIM** | **$+0.0009$ ($H_4<10^{-4}$)** | $+0.0013$ ($H_4=0.283$) | $+0.0013$ ($H_4=0.283$) | **$+0.0022$ ($H_4<10^{-4}$)** |
-| **`A4 − A1` LP-VGG** | **$+0.0078$ ($H_4<10^{-4}$)** | $+0.0069$ ($H_4=0.080$) | $+0.0024$ ($H_4=0.326$) | $-0.0018$ ($H_4=0.357$) |
-| **`A4 − A0_ssim` PSNR** | $+0.02$ ($H_4=1.00$) | $-0.00$ ($H_4=1.00$) | **$+0.53$ ($H_4=0.032, q_{80}=0.0196$)** | $+0.41$ ($H_4=0.136$) |
-| **`A4 − A0_ssim` SSIM** | $+0.0002$ ($H_4=0.226$) | $+0.0009$ ($H_4=0.226$) | **$+0.0038$ ($H_4=0.016, q_{80}=0.0258$)** | **$+0.0040$ ($H_4=0.004, q_{80}=0.0017$)** |
-| **`A4 − A0_ssim` LP-VGG** | **$+0.0094$ ($H_4<10^{-4}, q_{80}=0.0004$)** | $+0.0025$ ($H_4=0.984$) | $-0.0005$ ($H_4=0.984$) | **$-0.0061$ ($H_4=0.016, q_{80}=0.0282$)** |
+| **`A1 − A0_ssim` PSNR** | $-0.07$ [-0.31, +0.10] (H₄=1.00) | $+0.26$ [-1.97, +2.40] (H₄=1.00) | $+0.54$ [+0.00, +0.96] (H₄=0.197) | $+0.41$ [-0.02, +0.79] (H₄=0.197) |
+| **`A1 − A0_ssim` SSIM** | **−0.0007 (H₄<10⁻⁴, q₈₀=0.0011)** | $-0.0004$ (H₄=0.768) | $+0.0025$ (H₄=0.375) | $+0.0018$ (H₄=0.375) |
+| **`A1 − A0_ssim` LP-VGG** | $+0.0016$ (H₄=0.203) | **$-0.0045$ (H₄=0.026, q₈₀=0.0251)** | $-0.0029$ (H₄=0.435) | $-0.0043$ (H₄=0.435) |
+| **`A4 − A1` SSIM** | **$+0.0009$ ($H_4<10^{-4}$)** | $+0.0013$ (H₄=0.283) | $+0.0013$ (H₄=0.283) | **$+0.0022$ ($H_4<10^{-4}$)** |
+| **`A4 − A1` LP-VGG** | **$+0.0078$ ($H_4<10^{-4}$)** | $+0.0069$ (H₄=0.080) | $+0.0024$ (H₄=0.326) | $-0.0018$ (H₄=0.357) |
+| **`A4 − A0_ssim` PSNR** | $+0.02$ (H₄=1.00) | $-0.00$ (H₄=1.00) | **$+0.53$ (H₄=0.032, q₈₀=0.0196)** | $+0.41$ (H₄=0.136) |
+| **`A4 − A0_ssim` SSIM** | $+0.0002$ (H₄=0.226) | $+0.0009$ (H₄=0.226) | **$+0.0038$ (H₄=0.016, q₈₀=0.0258)** | **$+0.0040$ (H₄=0.004, q₈₀=0.0017)** |
+| **`A4 − A0_ssim` LP-VGG** | **+0.0094 (H₄<10⁻⁴, q₈₀=0.0004)** | $+0.0025$ (H₄=0.984) | $-0.0005$ (H₄=0.984) | **$-0.0061$ (H₄=0.016, q₈₀=0.0282)** |
 
 : Two-level hierarchical bootstrap (`pHash` $\tau=8$, $B=10{,}000$) and paired cluster sign-flip permutation inference with per-family Holm ($H_4$) and global cross-family Benjamini--Hochberg FDR ($q_{80}$, $m=80$ tests). Bold entries survive both $H_4 < 0.05$ and $q_{80} < 0.05$. {#tbl-2level-stats}
 
@@ -143,7 +143,7 @@ To test whether the learned Retinex branch recovers physically meaningful illumi
 Evaluating both classical methods and official DocRes under the identical protocol reveals a **symmetric cross-domain white-balance effect**:
 
 - **Symmetric affine shift:** Kligler/Jung-trained **DocRes** drops to $21.46\text{ dB}$ raw PSNR when evaluated zero-shot on SD7K ($21.72\text{ dB}$ Clean-461), yet jumps by **$+6.74\text{ dB}$** to $28.20\text{ dB}$ under per-channel affine calibration—mirroring the $+6.20$--$8.88\text{ dB}$ affine gain of SD7K-trained PhysStroke-DSR on Kligler and Jung. Similarly, training-free `bako_bg` avoids SD7K paper-tone bias on raw Kligler/Jung PSNR but trails PhysStroke-DSR sharply on SSIM, LP-VGG, calibrated PSNR (Kligler `train`: $31.30$ vs. $28.45\text{ dB}$), and in-domain SD7K Clean-461 ($32.97$ vs. $19.99\text{ dB}$, $+12.98\text{ dB}$).
-- **Zero-shot structural fidelity vs. larger models:** Despite being $7\times$ smaller than DocRes and $13.5\times$ smaller than FSENet, zero-shot `A4_crop512` surpasses in-domain DocRes on calibrated Kligler `train` PSNR ($31.30$ vs. $31.13\text{ dB}$), while zero-shot `A4` surpasses both in-domain DocRes ($0.8491$ vs. $0.7866$ on Jung `test`; $0.9355$ vs. $0.9319$ on Jung `train`) and FSENet ($H_4 \le 0.0414$ across both `sk_def` and `gr_g11` SSIM definitions) on Jung structural fidelity, alongside lower AlexNet/VGG LPIPS than FSENet across all four qualifying splits ($H_4 < 10^{-4}$). Conversely, FSENet retains higher raw zero-shot PSNR on Kligler `train` ($-2.94\text{ dB}$, $H_4=0.0012$) and Jung `train` ($-3.12\text{ dB}$, $H_4 < 10^{-4}$).
+- **Zero-shot structural fidelity vs. larger models:** Despite being $7\times$ smaller than DocRes and $13.5\times$ smaller than FSENet, zero-shot `A4_crop512` surpasses in-domain DocRes on calibrated Kligler `train` PSNR ($31.30$ vs. $31.13\text{ dB}$), while zero-shot `A4` surpasses both in-domain DocRes ($0.8491$ vs. $0.7866$ on Jung `test`; $0.9355$ vs. $0.9319$ on Jung `train`) and FSENet ($H_4 \le 0.0414$ across both `sk_def` and `gr_g11` SSIM definitions) on Jung structural fidelity, alongside lower AlexNet/VGG LPIPS than FSENet across all four qualifying splits (H₄<10⁻⁴). Conversely, FSENet retains higher raw zero-shot PSNR on Kligler `train` ($-2.94\text{ dB}$, $H_4=0.0012$) and Jung `train` ($-3.12\text{ dB}$, $H_4 < 10^{-4}$).
 
 For broader literature context, @tbl-lit-sd7k summarizes published SD7K results from Li et al. [@li2023high] ($1024\times 1024$) and Liu et al. [@liu2025contrast] ($768\times 768$). Because published tables differ in resolution, SSIM implementation, and training split, @tbl-lit-sd7k is reported strictly as a contextual reference rather than a direct protocol-matched ranking.
 
