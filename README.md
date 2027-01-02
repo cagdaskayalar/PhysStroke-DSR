@@ -3,6 +3,7 @@
 **Physics-Guided Multiplicative Illumination Recovery and Gradient-Gated Stroke Refinement for Parameter-Efficient Document Shadow Removal**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![DOI v2.0.0](https://zenodo.org/badge/DOI/10.5281/zenodo.25893574.svg)](https://doi.org/10.5281/zenodo.25893574)
 [![Concept DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25733453.svg)](https://doi.org/10.5281/zenodo.25733453)
 
 **Author:** Mehmet Çağdaş Kayalarlıoğulları (Department of Software Engineering, İzmir Kâtip Çelebi University, İzmir, Türkiye)  
@@ -61,4 +62,4 @@ powershell -ExecutionPolicy Bypass -File .\paper\build_docx.ps1
 
 ## Citation
 
-If you use this codebase, the SD7K Clean-461 leakage-free split manifest, or our two-level statistical evaluation scripts, please cite `CITATION.cff` or the Zenodo archive (`https://doi.org/10.5281/zenodo.25733453`).
+If you use this codebase, the SD7K Clean-461 leakage-free split manifest, or our two-level statistical evaluation scripts, please cite `CITATION.cff` or the Zenodo archive (`v2.0.0`: `https://doi.org/10.5281/zenodo.25893574`; all versions: `https://doi.org/10.5281/zenodo.25733453`).

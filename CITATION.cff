@@ -1,9 +1,16 @@
 cff-version: 1.2.0
 message: "If you use PhysStroke-DSR, the SD7K Clean-461 split manifest, or the statistical audit scripts, please cite this software."
-title: "PhysStroke-DSR: Physics-Guided Multiplicative Illumination Recovery and Gradient-Gated Stroke Refinement for Document Shadow Removal"
+title: "PhysStroke-DSR: Retinex-Inspired Illumination Modeling, Parameter-Efficient Restoration, and Document-Clustered Evaluation for Mask-Free Document Shadow Removal"
 version: "2.0.0"
 date-released: "2027-01-02"
-doi: "10.5281/zenodo.25733453"
+doi: "10.5281/zenodo.25893574"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25893574"
+    description: "Version 2.0.0 archive on Zenodo"
+  - type: doi
+    value: "10.5281/zenodo.25733453"
+    description: "Concept DOI (all versions) on Zenodo"
 url: "https://github.com/cagdaskayalar/PhysStroke-DSR"
 license: "MIT"
 authors:
